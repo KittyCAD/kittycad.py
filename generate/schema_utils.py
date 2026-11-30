@@ -358,6 +358,10 @@ def get_type_name(schema: dict) -> str:
         return "Any"
     if "type" in schema:
         if schema["type"] == "string":
+            if "enum" in schema:
+                values = [repr(value) for value in schema["enum"] if value is not None]
+                if values:
+                    return "Literal[" + ", ".join(values) + "]"
             if "format" in schema:
                 if (
                     schema["format"] == "date-time"

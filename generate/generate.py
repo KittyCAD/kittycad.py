@@ -179,11 +179,14 @@ def generate_type_and_example_python(
             schema["type"] == "string" and "enum" in schema and len(schema["enum"]) > 0
         ):
             if name == "":
-                if len(schema["enum"]) == 1:
-                    name = schema["enum"][0]
-                else:
-                    logging.error("schema: %s", json.dumps(schema, indent=4))
-                    raise Exception("Unknown type name for enum")
+                from .schema_utils import get_type_name
+
+                values = [value for value in schema["enum"] if value is not None]
+                return (
+                    get_type_name(schema),
+                    repr(values[0]),
+                    "from typing import Literal\n",
+                )
 
             parameter_type = name
 

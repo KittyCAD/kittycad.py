@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 from ..models.uuid import Uuid
 from .base import KittyCadBaseModel
@@ -19,6 +19,6 @@ class UpdateProjectRequest(KittyCadBaseModel):
 
     library_id: Optional[str] = None
 
-    publication_status: Optional[str] = None
+    publication_status: Optional[Literal["private", "draft"]] = None
 
     title: str
