@@ -4,6 +4,7 @@ from ..models.annotation_line_end import AnnotationLineEnd
 from ..models.annotation_mbd_leader_position import AnnotationMbdLeaderPosition
 from ..models.edge_specifier import EdgeSpecifier
 from ..models.point2d import Point2d
+from ..models.uuid import Uuid
 from .base import KittyCadBaseModel
 
 
@@ -12,7 +13,7 @@ class AnnotationFeatureTag(KittyCadBaseModel):
 
     edge_reference: Optional[EdgeSpecifier] = None
 
-    entity_id: Optional[str] = None
+    entity_id: Optional[Uuid] = None
 
     entity_leader_pos: Optional[AnnotationMbdLeaderPosition] = None
 
@@ -30,7 +31,7 @@ class AnnotationFeatureTag(KittyCadBaseModel):
 
     offset: Point2d
 
-    plane_id: str
+    plane_id: Uuid
 
     show_key: bool
 

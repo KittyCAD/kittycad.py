@@ -13,6 +13,7 @@ import ast
 import inspect
 import json
 from pathlib import Path
+from uuid import UUID
 
 import pytest
 
@@ -182,13 +183,13 @@ class TestModelClassBehaviors:
         # Test UUID type
         test_uuid = Uuid("123e4567-e89b-12d3-a456-426614174000")
         assert str(test_uuid) == "123e4567-e89b-12d3-a456-426614174000"
-        assert isinstance(test_uuid, str)
+        assert isinstance(test_uuid, UUID)
 
     def test_model_inheritance_structure(self):
         """Test that model classes have proper inheritance."""
 
-        # String-based models should inherit from str
-        assert issubclass(Uuid, str)
+        # The compatibility import names Python's native UUID type.
+        assert Uuid is UUID
 
         # Enum classes should inherit from str and Enum
         from enum import Enum

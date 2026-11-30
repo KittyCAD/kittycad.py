@@ -4,6 +4,7 @@ from pydantic import RootModel, model_serializer, model_validator
 
 from ..models.angle import Angle
 from ..models.length_unit import LengthUnit
+from ..models.uuid import Uuid
 from .base import KittyCadBaseModel
 
 
@@ -70,7 +71,7 @@ class Chamfer(KittyCadBaseModel):
 class Custom(KittyCadBaseModel):
     """A custom cut profile."""
 
-    path: str
+    path: Uuid
 
     @model_validator(mode="before")
     @classmethod

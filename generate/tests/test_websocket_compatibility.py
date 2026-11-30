@@ -13,6 +13,7 @@ from websockets.sync.client import connect
 from websockets.sync.server import ServerConnection, serve
 
 from kittycad import AsyncKittyCAD, KittyCAD
+from kittycad.models import Uuid
 from kittycad.models.ml_copilot_client_message import MlCopilotClientMessage, OptionUser
 from kittycad.models.ml_copilot_server_message import Delta, MlCopilotServerMessage
 
@@ -58,7 +59,9 @@ def test_sync_websocket_round_trip(websocket_server: str, custom_factory: bool) 
     with ExitStack() as connections, warnings.catch_warnings():
         warnings.simplefilter("error", DeprecationWarning)
         with client.ml.ml_reasoning_ws(
-            id="test", recv_timeout=5, ws_factory=factory if custom_factory else None
+            id=Uuid("00000000-0000-4000-8000-000000000001"),
+            recv_timeout=5,
+            ws_factory=factory if custom_factory else None,
         ) as websocket:
             request = MlCopilotClientMessage(OptionUser(content="hello"))
             websocket.send(request)
@@ -77,7 +80,9 @@ def test_sync_websocket_round_trip(websocket_server: str, custom_factory: bool) 
 @pytest.mark.asyncio
 async def test_async_websocket_round_trip(websocket_server: str) -> None:
     client = AsyncKittyCAD(token="test-token", base_url=websocket_server)
-    websocket = await client.ml.ml_reasoning_ws(id="test")
+    websocket = await client.ml.ml_reasoning_ws(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
     try:
         request = MlCopilotClientMessage(OptionUser(content="hello"))
         await websocket.send(request.model_dump_json(exclude_none=True))

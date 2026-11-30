@@ -276,7 +276,7 @@ from .models.zoo_product_subscriptions_user_request import (
 )
 from .pagination import AsyncPageIterator, SyncPageIterator
 from .response_helpers import raise_for_status
-from .types import serialize_request_body
+from .types import serialize_bson_body, serialize_request_body
 
 
 def _ws_connect_sync(*args: Any, **kwargs: Any) -> ClientConnectionSync:
@@ -742,7 +742,7 @@ class ApiCallsAPI:
 
     def get_api_call(
         self,
-        id: str,
+        id: Uuid,
     ) -> ApiCallWithPrice:
         """This endpoint requires authentication by any Zoo user. It returns details of the requested API call for the user.
 
@@ -774,7 +774,7 @@ class ApiCallsAPI:
 
     def get_async_operation(
         self,
-        id: str,
+        id: Uuid,
     ) -> AsyncApiCallOutput:
         """Get the status and output of an async operation.
 
@@ -895,7 +895,7 @@ class ApiCallsAPI:
 
     def get_api_call_for_org(
         self,
-        id: str,
+        id: Uuid,
     ) -> ApiCallWithPrice:
         """This endpoint requires authentication by an org admin. It returns details of the requested API call for the user's org."""
 
@@ -1008,7 +1008,7 @@ class ApiCallsAPI:
 
     def get_api_call_for_user(
         self,
-        id: str,
+        id: Uuid,
     ) -> ApiCallWithPrice:
         """This endpoint requires authentication by any Zoo user. It returns details of the requested API call for the user."""
 
@@ -1137,7 +1137,7 @@ class AsyncApiCallsAPI:
 
     async def get_api_call(
         self,
-        id: str,
+        id: Uuid,
     ) -> ApiCallWithPrice:
         """This endpoint requires authentication by any Zoo user. It returns details of the requested API call for the user.
 
@@ -1169,7 +1169,7 @@ class AsyncApiCallsAPI:
 
     async def get_async_operation(
         self,
-        id: str,
+        id: Uuid,
     ) -> AsyncApiCallOutput:
         """Get the status and output of an async operation.
 
@@ -1292,7 +1292,7 @@ class AsyncApiCallsAPI:
 
     async def get_api_call_for_org(
         self,
-        id: str,
+        id: Uuid,
     ) -> ApiCallWithPrice:
         """This endpoint requires authentication by an org admin. It returns details of the requested API call for the user's org."""
 
@@ -1407,7 +1407,7 @@ class AsyncApiCallsAPI:
 
     async def get_api_call_for_user(
         self,
-        id: str,
+        id: Uuid,
     ) -> ApiCallWithPrice:
         """This endpoint requires authentication by any Zoo user. It returns details of the requested API call for the user."""
 
@@ -1758,7 +1758,7 @@ class HiddenAPI:
         key: str,
         *,
         format: Optional[ProjectArchiveFormat] = None,
-        file_ids: Optional[List[str]] = None,
+        file_ids: Optional[List[Uuid]] = None,
     ) -> Iterator[httpx.Response]:
         """File IDs must belong to the version pinned by this link. Manifest downloads retain the same public-data sanitization when selected individually."""
 
@@ -2035,7 +2035,7 @@ class AsyncHiddenAPI:
         key: str,
         *,
         format: Optional[ProjectArchiveFormat] = None,
-        file_ids: Optional[List[str]] = None,
+        file_ids: Optional[List[Uuid]] = None,
     ) -> AsyncIterator[httpx.Response]:
         """File IDs must belong to the version pinned by this link. Manifest downloads retain the same public-data sanitization when selected individually."""
 
@@ -4224,7 +4224,7 @@ class MlAPI:
 
     def get_text_to_cad_part_for_user(
         self,
-        id: str,
+        id: Uuid,
     ) -> TextToCadResponse:
         """This endpoint requires authentication by any Zoo user. The user must be the owner of the text-to-CAD model."""
 
@@ -4252,7 +4252,7 @@ class MlAPI:
 
     def create_text_to_cad_part_feedback(
         self,
-        id: str,
+        id: Uuid,
         feedback: MlFeedback,
     ):
         """This can be a text-to-CAD creation or iteration.
@@ -4281,7 +4281,7 @@ class MlAPI:
     def ml_copilot_ws(
         self,
         replay: Optional[bool] = None,
-        conversation_id: Optional[str] = None,
+        conversation_id: Optional[Uuid] = None,
         replay_attachment_mode: Optional[MlCopilotReplayAttachmentMode] = None,
         replay_pagination: Optional[bool] = None,
         pr: Optional[int] = None,
@@ -4305,7 +4305,7 @@ class MlAPI:
 
     def ml_reasoning_ws(
         self,
-        id: str,
+        id: Uuid,
         recv_timeout: Optional[float] = None,
         ws_factory: Optional[Callable[..., ClientConnectionSync]] = None,
     ) -> "WebSocketMlReasoningWs":
@@ -4695,7 +4695,7 @@ class AsyncMlAPI:
 
     async def get_text_to_cad_part_for_user(
         self,
-        id: str,
+        id: Uuid,
     ) -> TextToCadResponse:
         """This endpoint requires authentication by any Zoo user. The user must be the owner of the text-to-CAD model."""
 
@@ -4723,7 +4723,7 @@ class AsyncMlAPI:
 
     async def create_text_to_cad_part_feedback(
         self,
-        id: str,
+        id: Uuid,
         feedback: MlFeedback,
     ):
         """This can be a text-to-CAD creation or iteration.
@@ -4752,7 +4752,7 @@ class AsyncMlAPI:
     async def ml_copilot_ws(
         self,
         replay: Optional[bool] = None,
-        conversation_id: Optional[str] = None,
+        conversation_id: Optional[Uuid] = None,
         replay_attachment_mode: Optional[MlCopilotReplayAttachmentMode] = None,
         replay_pagination: Optional[bool] = None,
         pr: Optional[int] = None,
@@ -4768,7 +4768,7 @@ class AsyncMlAPI:
             self,
             *,
             replay: Optional[bool] = None,
-            conversation_id: Optional[str] = None,
+            conversation_id: Optional[Uuid] = None,
             replay_attachment_mode: Optional[MlCopilotReplayAttachmentMode] = None,
             replay_pagination: Optional[bool] = None,
             pr: Optional[int] = None,
@@ -4823,7 +4823,7 @@ class AsyncMlAPI:
             pr=pr,
         )
 
-    async def ml_reasoning_ws(self, id: str):
+    async def ml_reasoning_ws(self, id: Uuid):
         """Open a websocket to prompt the ML copilot.
 
         Returns an async WebSocket connection for sending/receiving data.
@@ -4833,7 +4833,7 @@ class AsyncMlAPI:
         # This supports await websocket.send() and async for message in websocket
         async def ml_reasoning_ws(
             self,
-            id: str,
+            id: Uuid,
         ) -> ClientConnectionAsync:
             """Open a websocket to prompt the ML copilot."""
 
@@ -4954,7 +4954,7 @@ class Oauth2API:
     def oauth2_authorize(
         self,
         response_type: OAuth2AuthorizationResponseType,
-        client_id: str,
+        client_id: Uuid,
         redirect_uri: str,
         state: str,
         code_challenge: str,
@@ -5792,7 +5792,7 @@ class AsyncOauth2API:
     async def oauth2_authorize(
         self,
         response_type: OAuth2AuthorizationResponseType,
-        client_id: str,
+        client_id: Uuid,
         redirect_uri: str,
         state: str,
         code_challenge: str,
@@ -14927,7 +14927,7 @@ class ProjectsAPI:
         id: Uuid,
         *,
         format: Optional[ProjectArchiveFormat] = None,
-        file_ids: Optional[List[str]] = None,
+        file_ids: Optional[List[Uuid]] = None,
     ) -> Iterator[httpx.Response]:
         """Download all or selected files from a published public project."""
 
@@ -15430,7 +15430,6 @@ class ProjectsAPI:
         ```python
         from kittycad.models.create_project_request import CreateProjectRequest
         from kittycad.models.uuid import Uuid
-        from kittycad.models.uuid import Uuid
         from typing import List
         from pathlib import Path
         from typing import Dict
@@ -15442,7 +15441,7 @@ class ProjectsAPI:
             client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
             result: ProjectResponse = client.projects.create_project(body=CreateProjectRequest(
-                category_ids=[Uuid("<string>")],
+                category_ids=[Uuid("00000000-0000-4000-8000-000000000001")],
                 description="<string>",
                 entrypoint_path="<string>",
                 title="<string>",
@@ -15531,9 +15530,7 @@ class ProjectsAPI:
         Examples:
         ```python
         from kittycad.models.uuid import Uuid
-        from kittycad.models.uuid import Uuid
         from kittycad.models.update_project_request import UpdateProjectRequest
-        from kittycad.models.uuid import Uuid
         from kittycad.models.uuid import Uuid
         from typing import List
         from pathlib import Path
@@ -15545,9 +15542,9 @@ class ProjectsAPI:
         def example_update_project():
             client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-            result: ProjectResponse = client.projects.update_project(id=Uuid("<string>"),
+            result: ProjectResponse = client.projects.update_project(id=Uuid("00000000-0000-4000-8000-000000000001"),
                 body=UpdateProjectRequest(
-                category_ids=[Uuid("<string>")],
+                category_ids=[Uuid("00000000-0000-4000-8000-000000000001")],
                 description="<string>",
                 entrypoint_path="<string>",
                 title="<string>",
@@ -15625,7 +15622,7 @@ class ProjectsAPI:
         id: Uuid,
         *,
         format: Optional[ProjectArchiveFormat] = None,
-        file_ids: Optional[List[str]] = None,
+        file_ids: Optional[List[Uuid]] = None,
     ) -> Iterator[httpx.Response]:
         """Use `file_ids=<UUID>,<UUID>` to select files from the current version. This endpoint resolves the project's current version at request time, so file IDs from before a save may no longer belong to it. To download those files, use `/user/projects/{id}/versions/{version_id}/download` with `version_id` set to the `summary.revision` returned alongside that file list. A single selected file still uses the requested tar or zip archive format."""
 
@@ -16049,9 +16046,7 @@ class ProjectsAPI:
         Examples:
         ```python
         from kittycad.models.uuid import Uuid
-        from kittycad.models.uuid import Uuid
         from kittycad.models.create_project_version_request import CreateProjectVersionRequest
-        from kittycad.models.uuid import Uuid
         from kittycad.models.uuid import Uuid
         from pathlib import Path
         from typing import Dict
@@ -16062,12 +16057,12 @@ class ProjectsAPI:
         def example_create_project_version():
             client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-            result: CreateProjectVersionResponse = client.projects.create_project_version(id=Uuid("<string>"),
+            result: CreateProjectVersionResponse = client.projects.create_project_version(id=Uuid("00000000-0000-4000-8000-000000000001"),
                 idempotency_key="<string>",
                 body=CreateProjectVersionRequest(
                 description="<string>",
                 entrypoint_path="<string>",
-                parent_version_id=Uuid("<string>"),
+                parent_version_id=Uuid("00000000-0000-4000-8000-000000000001"),
                 title="<string>",
                 ),
                 file_attachments={
@@ -16156,7 +16151,7 @@ class ProjectsAPI:
         version_id: Uuid,
         *,
         format: Optional[ProjectArchiveFormat] = None,
-        file_ids: Optional[List[str]] = None,
+        file_ids: Optional[List[Uuid]] = None,
     ) -> Iterator[httpx.Response]:
         """Select files with `file_ids=<UUID>,<UUID>`. IDs must belong to this version; omitted files are excluded, including the manifest unless explicitly selected. The response is a tar or zip archive even when selecting one file."""
 
@@ -16450,7 +16445,7 @@ class AsyncProjectsAPI:
         id: Uuid,
         *,
         format: Optional[ProjectArchiveFormat] = None,
-        file_ids: Optional[List[str]] = None,
+        file_ids: Optional[List[Uuid]] = None,
     ) -> AsyncIterator[httpx.Response]:
         """Download all or selected files from a published public project."""
 
@@ -16957,7 +16952,6 @@ class AsyncProjectsAPI:
         ```python
         from kittycad.models.create_project_request import CreateProjectRequest
         from kittycad.models.uuid import Uuid
-        from kittycad.models.uuid import Uuid
         from typing import List
         from pathlib import Path
         from typing import Dict
@@ -16969,7 +16963,7 @@ class AsyncProjectsAPI:
             client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
             result: ProjectResponse = client.projects.create_project(body=CreateProjectRequest(
-                category_ids=[Uuid("<string>")],
+                category_ids=[Uuid("00000000-0000-4000-8000-000000000001")],
                 description="<string>",
                 entrypoint_path="<string>",
                 title="<string>",
@@ -17058,9 +17052,7 @@ class AsyncProjectsAPI:
         Examples:
         ```python
         from kittycad.models.uuid import Uuid
-        from kittycad.models.uuid import Uuid
         from kittycad.models.update_project_request import UpdateProjectRequest
-        from kittycad.models.uuid import Uuid
         from kittycad.models.uuid import Uuid
         from typing import List
         from pathlib import Path
@@ -17072,9 +17064,9 @@ class AsyncProjectsAPI:
         def example_update_project():
             client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-            result: ProjectResponse = client.projects.update_project(id=Uuid("<string>"),
+            result: ProjectResponse = client.projects.update_project(id=Uuid("00000000-0000-4000-8000-000000000001"),
                 body=UpdateProjectRequest(
-                category_ids=[Uuid("<string>")],
+                category_ids=[Uuid("00000000-0000-4000-8000-000000000001")],
                 description="<string>",
                 entrypoint_path="<string>",
                 title="<string>",
@@ -17152,7 +17144,7 @@ class AsyncProjectsAPI:
         id: Uuid,
         *,
         format: Optional[ProjectArchiveFormat] = None,
-        file_ids: Optional[List[str]] = None,
+        file_ids: Optional[List[Uuid]] = None,
     ) -> AsyncIterator[httpx.Response]:
         """Use `file_ids=<UUID>,<UUID>` to select files from the current version. This endpoint resolves the project's current version at request time, so file IDs from before a save may no longer belong to it. To download those files, use `/user/projects/{id}/versions/{version_id}/download` with `version_id` set to the `summary.revision` returned alongside that file list. A single selected file still uses the requested tar or zip archive format."""
 
@@ -17578,9 +17570,7 @@ class AsyncProjectsAPI:
         Examples:
         ```python
         from kittycad.models.uuid import Uuid
-        from kittycad.models.uuid import Uuid
         from kittycad.models.create_project_version_request import CreateProjectVersionRequest
-        from kittycad.models.uuid import Uuid
         from kittycad.models.uuid import Uuid
         from pathlib import Path
         from typing import Dict
@@ -17591,12 +17581,12 @@ class AsyncProjectsAPI:
         def example_create_project_version():
             client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-            result: CreateProjectVersionResponse = client.projects.create_project_version(id=Uuid("<string>"),
+            result: CreateProjectVersionResponse = client.projects.create_project_version(id=Uuid("00000000-0000-4000-8000-000000000001"),
                 idempotency_key="<string>",
                 body=CreateProjectVersionRequest(
                 description="<string>",
                 entrypoint_path="<string>",
-                parent_version_id=Uuid("<string>"),
+                parent_version_id=Uuid("00000000-0000-4000-8000-000000000001"),
                 title="<string>",
                 ),
                 file_attachments={
@@ -17685,7 +17675,7 @@ class AsyncProjectsAPI:
         version_id: Uuid,
         *,
         format: Optional[ProjectArchiveFormat] = None,
-        file_ids: Optional[List[str]] = None,
+        file_ids: Optional[List[Uuid]] = None,
     ) -> AsyncIterator[httpx.Response]:
         """Select files with `file_ids=<UUID>,<UUID>`. IDs must belong to this version; omitted files are excluded, including the manifest unless explicitly selected. The response is a tar or zip archive even when selecting one file."""
 
@@ -21243,13 +21233,11 @@ class WebSocketCreateExecutorTerm:
 
     def send(self, data: Dict[str, Any]):
         """Send data to the websocket."""
-
-        self.ws.send(json.dumps(data))
+        self.ws.send(serialize_request_body(data))
 
     def send_binary(self, data: Dict[str, Any]):
         """Send data as bson to the websocket."""
-
-        self.ws.send(bson.encode(data))
+        self.ws.send(bson.encode(serialize_bson_body(data)))
 
     def recv(self) -> Dict[str, Any]:
         """Receive data from the websocket."""
@@ -21270,7 +21258,7 @@ class WebSocketMlCopilotWs:
     def __init__(
         self,
         replay: Optional[bool] = None,
-        conversation_id: Optional[str] = None,
+        conversation_id: Optional[Uuid] = None,
         replay_attachment_mode: Optional[MlCopilotReplayAttachmentMode] = None,
         replay_pagination: Optional[bool] = None,
         pr: Optional[int] = None,
@@ -21347,13 +21335,11 @@ class WebSocketMlCopilotWs:
 
     def send(self, data: MlCopilotClientMessage):
         """Send data to the websocket."""
-
-        self.ws.send(json.dumps(data.model_dump(exclude_none=True)))
+        self.ws.send(serialize_request_body(data))
 
     def send_binary(self, data: MlCopilotClientMessage):
         """Send data as bson to the websocket."""
-
-        self.ws.send(bson.encode(data.model_dump(exclude_none=True)))
+        self.ws.send(bson.encode(serialize_bson_body(data)))
 
     def recv(self) -> MlCopilotServerMessage:
         """Receive data from the websocket."""
@@ -21373,7 +21359,7 @@ class WebSocketMlReasoningWs:
 
     def __init__(
         self,
-        id: str,
+        id: Uuid,
         recv_timeout: Optional[float] = None,
         ws_factory: Optional[Callable[..., ClientConnectionSync]] = None,
         *,
@@ -21417,13 +21403,11 @@ class WebSocketMlReasoningWs:
 
     def send(self, data: MlCopilotClientMessage):
         """Send data to the websocket."""
-
-        self.ws.send(json.dumps(data.model_dump(exclude_none=True)))
+        self.ws.send(serialize_request_body(data))
 
     def send_binary(self, data: MlCopilotClientMessage):
         """Send data as bson to the websocket."""
-
-        self.ws.send(bson.encode(data.model_dump(exclude_none=True)))
+        self.ws.send(bson.encode(serialize_bson_body(data)))
 
     def recv(self) -> MlCopilotServerMessage:
         """Receive data from the websocket."""
@@ -21592,13 +21576,11 @@ class WebSocketModelingCommandsWs:
 
     def send(self, data: WebSocketRequest):
         """Send data to the websocket."""
-
-        self.ws.send(json.dumps(data.model_dump(exclude_none=True)))
+        self.ws.send(serialize_request_body(data))
 
     def send_binary(self, data: WebSocketRequest):
         """Send data as bson to the websocket."""
-
-        self.ws.send(bson.encode(data.model_dump(exclude_none=True)))
+        self.ws.send(bson.encode(serialize_bson_body(data)))
 
     def recv(self) -> WebSocketResponse:
         """Receive data from the websocket."""

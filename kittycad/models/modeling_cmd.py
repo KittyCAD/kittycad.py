@@ -56,6 +56,7 @@ from ..models.unit_density import UnitDensity
 from ..models.unit_length import UnitLength
 from ..models.unit_mass import UnitMass
 from ..models.unit_volume import UnitVolume
+from ..models.uuid import Uuid
 from .base import KittyCadBaseModel
 
 
@@ -216,11 +217,11 @@ class OptionRevolve(KittyCadBaseModel):
 class OptionSolid3dShellFace(KittyCadBaseModel):
     """Command for shelling a solid3d face"""
 
-    face_ids: List[str]
+    face_ids: List[Uuid]
 
     hollow: Optional[bool] = False
 
-    object_id: str
+    object_id: Uuid
 
     shell_thickness: LengthUnit
 
@@ -230,7 +231,7 @@ class OptionSolid3dShellFace(KittyCadBaseModel):
 class OptionSolid3dJoin(KittyCadBaseModel):
     """Command for joining a Surface (non-manifold) body back to a Solid. All of the surfaces should already be contained within the body mated topologically. This operation should be the final step after a sequence of Solid modeling commands such as BooleanImprint, EntityDeleteChildren, Solid3dFlipFace If successful, the new body type will become \"Solid\"."""
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["solid3d_join"] = "solid3d_join"
 
@@ -238,7 +239,7 @@ class OptionSolid3dJoin(KittyCadBaseModel):
 class OptionSolid3dMultiJoin(KittyCadBaseModel):
     """Command for joining multiple Surfaces (non-manifold) to a Solid."""
 
-    object_ids: List[str]
+    object_ids: List[Uuid]
 
     tolerance: LengthUnit
 
@@ -260,7 +261,7 @@ class OptionSolid3dGetEdgeUuid(KittyCadBaseModel):
 
     edge_index: int
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["solid3d_get_edge_uuid"] = "solid3d_get_edge_uuid"
 
@@ -270,7 +271,7 @@ class OptionSolid3dGetFaceUuid(KittyCadBaseModel):
 
     face_index: int
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["solid3d_get_face_uuid"] = "solid3d_get_face_uuid"
 
@@ -278,7 +279,7 @@ class OptionSolid3dGetFaceUuid(KittyCadBaseModel):
 class OptionSolid3dGetBodyType(KittyCadBaseModel):
     """Retrieves the body type."""
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["solid3d_get_body_type"] = "solid3d_get_body_type"
 
@@ -290,7 +291,7 @@ class OptionRevolveAboutEdge(KittyCadBaseModel):
 
     body_type: Optional[BodyType] = "solid"  # type: ignore[assignment]
 
-    edge_id: Optional[str] = None
+    edge_id: Optional[Uuid] = None
 
     edge_reference: Optional[EdgeSpecifier] = None
 
@@ -312,7 +313,7 @@ class OptionLoft(KittyCadBaseModel):
 
     body_type: Optional[BodyType] = "solid"  # type: ignore[assignment]
 
-    section_ids: List[str]
+    section_ids: List[Uuid]
 
     tolerance: LengthUnit
 
@@ -324,7 +325,7 @@ class OptionLoft(KittyCadBaseModel):
 class OptionClosePath(KittyCadBaseModel):
     """Closes a path, converting it to a 2D solid."""
 
-    path_id: str
+    path_id: Uuid
 
     type: Literal["close_path"] = "close_path"
 
@@ -428,7 +429,7 @@ class OptionDefaultCameraZoom(KittyCadBaseModel):
 class OptionExport2d(KittyCadBaseModel):
     """Export a sketch to a file."""
 
-    entity_ids: List[str]
+    entity_ids: List[Uuid]
 
     format: OutputFormat2d
 
@@ -442,7 +443,7 @@ class OptionExport3d(KittyCadBaseModel):
 
     compression: Optional[CompressionType] = None
 
-    entity_ids: List[str]
+    entity_ids: List[Uuid]
 
     format: OutputFormat3d
 
@@ -456,7 +457,7 @@ class OptionExport(KittyCadBaseModel):
 
     The response is a MsgPack-encoded message in a WebSocket binary frame."""
 
-    entity_ids: List[str]
+    entity_ids: List[Uuid]
 
     format: OutputFormat3d
 
@@ -468,7 +469,7 @@ class OptionExport(KittyCadBaseModel):
 class OptionEntityGetParentId(KittyCadBaseModel):
     """What is this entity's parent?"""
 
-    entity_id: str
+    entity_id: Uuid
 
     type: Literal["entity_get_parent_id"] = "entity_get_parent_id"
 
@@ -476,7 +477,7 @@ class OptionEntityGetParentId(KittyCadBaseModel):
 class OptionEntityGetNumChildren(KittyCadBaseModel):
     """How many children does the entity have?"""
 
-    entity_id: str
+    entity_id: Uuid
 
     type: Literal["entity_get_num_children"] = "entity_get_num_children"
 
@@ -486,7 +487,7 @@ class OptionEntityGetChildUuid(KittyCadBaseModel):
 
     child_index: int
 
-    entity_id: str
+    entity_id: Uuid
 
     type: Literal["entity_get_child_uuid"] = "entity_get_child_uuid"
 
@@ -494,7 +495,7 @@ class OptionEntityGetChildUuid(KittyCadBaseModel):
 class OptionEntityGetIndex(KittyCadBaseModel):
     """What is this entity's child index within its parent"""
 
-    entity_id: str
+    entity_id: Uuid
 
     type: Literal["entity_get_index"] = "entity_get_index"
 
@@ -502,7 +503,7 @@ class OptionEntityGetIndex(KittyCadBaseModel):
 class OptionEntityGetPrimitiveIndex(KittyCadBaseModel):
     """What is this edge or face entity's primitive index within its parent body's edges or faces array respectively"""
 
-    entity_id: str
+    entity_id: Uuid
 
     type: Literal["entity_get_primitive_index"] = "entity_get_primitive_index"
 
@@ -510,9 +511,9 @@ class OptionEntityGetPrimitiveIndex(KittyCadBaseModel):
 class OptionEntityDeleteChildren(KittyCadBaseModel):
     """Attempts to delete children entity from an entity. Note that this API may change the body type of certain entities from Solid to Surface."""
 
-    child_entity_ids: List[str]
+    child_entity_ids: List[Uuid]
 
-    entity_id: str
+    entity_id: Uuid
 
     type: Literal["entity_delete_children"] = "entity_delete_children"
 
@@ -520,7 +521,7 @@ class OptionEntityDeleteChildren(KittyCadBaseModel):
 class OptionEntityGetAllChildUuids(KittyCadBaseModel):
     """What are all UUIDs of this entity's children?"""
 
-    entity_id: str
+    entity_id: Uuid
 
     type: Literal["entity_get_all_child_uuids"] = "entity_get_all_child_uuids"
 
@@ -528,7 +529,7 @@ class OptionEntityGetAllChildUuids(KittyCadBaseModel):
 class OptionEntityGetSketchPaths(KittyCadBaseModel):
     """What are all UUIDs of all the paths sketched on top of this entity?"""
 
-    entity_id: str
+    entity_id: Uuid
 
     type: Literal["entity_get_sketch_paths"] = "entity_get_sketch_paths"
 
@@ -538,9 +539,9 @@ class OptionEntityGetDistance(KittyCadBaseModel):
 
     distance_type: DistanceType
 
-    entity_id1: str
+    entity_id1: Uuid
 
-    entity_id2: str
+    entity_id2: Uuid
 
     type: Literal["entity_get_distance"] = "entity_get_distance"
 
@@ -548,7 +549,7 @@ class OptionEntityGetDistance(KittyCadBaseModel):
 class OptionEdgeGetLength(KittyCadBaseModel):
     """What is the length of this edge?"""
 
-    edge_id: str
+    edge_id: Uuid
 
     type: Literal["edge_get_length"] = "edge_get_length"
 
@@ -556,7 +557,7 @@ class OptionEdgeGetLength(KittyCadBaseModel):
 class OptionEntityClone(KittyCadBaseModel):
     """Create a pattern using this entity by specifying the transform for each desired repetition. Transformations are performed in the following order (first applied to last applied): scale, rotate, translate."""
 
-    entity_id: str
+    entity_id: Uuid
 
     type: Literal["entity_clone"] = "entity_clone"
 
@@ -564,7 +565,7 @@ class OptionEntityClone(KittyCadBaseModel):
 class OptionEntityLinearPatternTransform(KittyCadBaseModel):
     """Create a pattern using this entity by specifying the transform for each desired repetition. Transformations are performed in the following order (first applied to last applied): scale, rotate, translate."""
 
-    entity_id: str
+    entity_id: Uuid
 
     transform: Optional[List[Transform]] = []
 
@@ -578,7 +579,7 @@ class OptionEntityLinearPattern(KittyCadBaseModel):
 
     axis: Point3d
 
-    entity_id: str
+    entity_id: Uuid
 
     num_repetitions: int
 
@@ -596,7 +597,7 @@ class OptionEntityCircularPattern(KittyCadBaseModel):
 
     center: Point3d
 
-    entity_id: str
+    entity_id: Uuid
 
     num_repetitions: int
 
@@ -608,7 +609,7 @@ class OptionEntityCircularPattern(KittyCadBaseModel):
 class OptionEntityMakeHelix(KittyCadBaseModel):
     """Create a helix using the input cylinder and other specified parameters."""
 
-    cylinder_id: str
+    cylinder_id: Uuid
 
     is_clockwise: bool
 
@@ -644,7 +645,7 @@ class OptionEntityMakeHelixFromParams(KittyCadBaseModel):
 class OptionEntityMakeHelixFromEdge(KittyCadBaseModel):
     """Create a helix using the specified parameters."""
 
-    edge_id: Optional[str] = None
+    edge_id: Optional[Uuid] = None
 
     edge_reference: Optional[EdgeSpecifier] = None
 
@@ -666,7 +667,7 @@ class OptionEntityMirrorAcross(KittyCadBaseModel):
 
     across: MirrorAcross
 
-    ids: List[str]
+    ids: List[Uuid]
 
     type: Literal["entity_mirror_across"] = "entity_mirror_across"
 
@@ -676,7 +677,7 @@ class OptionEntityMirror(KittyCadBaseModel):
 
     axis: Point3d
 
-    ids: List[str]
+    ids: List[Uuid]
 
     point: Point3d
 
@@ -686,11 +687,11 @@ class OptionEntityMirror(KittyCadBaseModel):
 class OptionEntityMirrorAcrossEdge(KittyCadBaseModel):
     """Mirror the input entities over the specified edge. Deprecated; please use `EntityMirrorAcross`"""
 
-    edge_id: Optional[str] = None
+    edge_id: Optional[Uuid] = None
 
     edge_reference: Optional[EdgeSpecifier] = None
 
-    ids: List[str]
+    ids: List[Uuid]
 
     type: Literal["entity_mirror_across_edge"] = "entity_mirror_across_edge"
 
@@ -718,7 +719,7 @@ class OptionQueryEntityTypeWithPoint(KittyCadBaseModel):
 class OptionQueryEntityType(KittyCadBaseModel):
     """Query the type of entity given its id. E.g. if a face is selected the face id is returned, if an edge/vertex is selected then the face ids that uniquely define the edge/vertex are returned (typically two)."""
 
-    entity_id: str
+    entity_id: Uuid
 
     type: Literal["query_entity_type"] = "query_entity_type"
 
@@ -726,7 +727,7 @@ class OptionQueryEntityType(KittyCadBaseModel):
 class OptionSelectAdd(KittyCadBaseModel):
     """Adds one or more entities (by UUID) to the selection."""
 
-    entities: List[str]
+    entities: List[Uuid]
 
     type: Literal["select_add"] = "select_add"
 
@@ -734,7 +735,7 @@ class OptionSelectAdd(KittyCadBaseModel):
 class OptionSelectRemove(KittyCadBaseModel):
     """Removes one or more entities (by UUID) from the selection."""
 
-    entities: List[str]
+    entities: List[Uuid]
 
     type: Literal["select_remove"] = "select_remove"
 
@@ -748,7 +749,7 @@ class OptionSceneClearAll(KittyCadBaseModel):
 class OptionSelectReplace(KittyCadBaseModel):
     """Replaces current selection with these entities (by UUID)."""
 
-    entities: List[str]
+    entities: List[Uuid]
 
     type: Literal["select_replace"] = "select_replace"
 
@@ -766,7 +767,7 @@ class OptionHighlightSetEntity(KittyCadBaseModel):
 class OptionHighlightSetEntities(KittyCadBaseModel):
     """Changes the current highlighted entity to these entities."""
 
-    entities: List[str]
+    entities: List[Uuid]
 
     type: Literal["highlight_set_entities"] = "highlight_set_entities"
 
@@ -786,7 +787,7 @@ class OptionNewAnnotation(KittyCadBaseModel):
 class OptionUpdateAnnotation(KittyCadBaseModel):
     """Update an annotation"""
 
-    annotation_id: str
+    annotation_id: Uuid
 
     options: AnnotationOptions
 
@@ -806,7 +807,7 @@ class OptionObjectVisible(KittyCadBaseModel):
 
     hidden: bool
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["object_visible"] = "object_visible"
 
@@ -814,7 +815,7 @@ class OptionObjectVisible(KittyCadBaseModel):
 class OptionObjectIsHidden(KittyCadBaseModel):
     """Query whether each object is hidden, preserving input order. Missing objects are reported as `no_such_object` in the response."""
 
-    object_ids: List[str]
+    object_ids: List[Uuid]
 
     type: Literal["object_is_hidden"] = "object_is_hidden"
 
@@ -822,7 +823,7 @@ class OptionObjectIsHidden(KittyCadBaseModel):
 class OptionObjectBringToFront(KittyCadBaseModel):
     """Bring an object to the front of the scene"""
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["object_bring_to_front"] = "object_bring_to_front"
 
@@ -838,7 +839,7 @@ class OptionObjectSetMaterialParamsPbr(KittyCadBaseModel):
 
     metalness: float
 
-    object_id: str
+    object_id: Uuid
 
     roughness: float
 
@@ -850,7 +851,7 @@ class OptionObjectSetName(KittyCadBaseModel):
 
     name: Optional[str] = None
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["object_set_name"] = "object_set_name"
 
@@ -858,7 +859,7 @@ class OptionObjectSetName(KittyCadBaseModel):
 class OptionGetEntityType(KittyCadBaseModel):
     """What type of entity is this?"""
 
-    entity_id: str
+    entity_id: Uuid
 
     type: Literal["get_entity_type"] = "get_entity_type"
 
@@ -866,9 +867,9 @@ class OptionGetEntityType(KittyCadBaseModel):
 class OptionSolid3dGetAllEdgeFaces(KittyCadBaseModel):
     """Gets all faces which use the given edge."""
 
-    edge_id: str
+    edge_id: Uuid
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["solid3d_get_all_edge_faces"] = "solid3d_get_all_edge_faces"
 
@@ -876,7 +877,7 @@ class OptionSolid3dGetAllEdgeFaces(KittyCadBaseModel):
 class OptionSolid3dFlip(KittyCadBaseModel):
     """Flips (reverses) a brep that is \"inside-out\"."""
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["solid3d_flip"] = "solid3d_flip"
 
@@ -884,9 +885,9 @@ class OptionSolid3dFlip(KittyCadBaseModel):
 class OptionSolid3dFlipFace(KittyCadBaseModel):
     """Flips (reverses) a face.  If the solid3d body type is \"Solid\", then body type will become non-manifold (\"Surface\")."""
 
-    face_id: str
+    face_id: Uuid
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["solid3d_flip_face"] = "solid3d_flip_face"
 
@@ -894,9 +895,9 @@ class OptionSolid3dFlipFace(KittyCadBaseModel):
 class OptionSolid2dAddHole(KittyCadBaseModel):
     """Add a hole to a Solid2d object before extruding it."""
 
-    hole_id: str
+    hole_id: Uuid
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["solid2d_add_hole"] = "solid2d_add_hole"
 
@@ -906,9 +907,9 @@ class OptionSolid3dGetAllOppositeEdges(KittyCadBaseModel):
 
     along_vector: Optional[Point3d] = None
 
-    edge_id: str
+    edge_id: Uuid
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["solid3d_get_all_opposite_edges"] = "solid3d_get_all_opposite_edges"
 
@@ -916,11 +917,11 @@ class OptionSolid3dGetAllOppositeEdges(KittyCadBaseModel):
 class OptionSolid3dGetOppositeEdge(KittyCadBaseModel):
     """Gets the edge opposite the given edge, along the given face."""
 
-    edge_id: str
+    edge_id: Uuid
 
-    face_id: str
+    face_id: Uuid
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["solid3d_get_opposite_edge"] = "solid3d_get_opposite_edge"
 
@@ -928,11 +929,11 @@ class OptionSolid3dGetOppositeEdge(KittyCadBaseModel):
 class OptionSolid3dGetNextAdjacentEdge(KittyCadBaseModel):
     """Gets the next adjacent edge for the given edge, along the given face."""
 
-    edge_id: str
+    edge_id: Uuid
 
-    face_id: str
+    face_id: Uuid
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["solid3d_get_next_adjacent_edge"] = "solid3d_get_next_adjacent_edge"
 
@@ -940,11 +941,11 @@ class OptionSolid3dGetNextAdjacentEdge(KittyCadBaseModel):
 class OptionSolid3dGetPrevAdjacentEdge(KittyCadBaseModel):
     """Gets the previous adjacent edge for the given edge, along the given face."""
 
-    edge_id: str
+    edge_id: Uuid
 
-    face_id: str
+    face_id: Uuid
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["solid3d_get_prev_adjacent_edge"] = "solid3d_get_prev_adjacent_edge"
 
@@ -952,9 +953,9 @@ class OptionSolid3dGetPrevAdjacentEdge(KittyCadBaseModel):
 class OptionSolid3dGetCommonEdge(KittyCadBaseModel):
     """Gets the shared edge between these two faces if it exists"""
 
-    face_ids: List[str]
+    face_ids: List[Uuid]
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["solid3d_get_common_edge"] = "solid3d_get_common_edge"
 
@@ -964,15 +965,15 @@ class OptionSolid3dFilletEdge(KittyCadBaseModel):
 
     cut_type: Optional[CutType] = "fillet"  # type: ignore[assignment]
 
-    edge_id: Optional[str] = None
+    edge_id: Optional[Uuid] = None
 
-    edge_ids: Optional[List[str]] = []
+    edge_ids: Optional[List[Uuid]] = []
 
     edges_references: Optional[List[EdgeSpecifier]] = None
 
-    extra_face_ids: Optional[List[str]] = []
+    extra_face_ids: Optional[List[Uuid]] = []
 
-    object_id: str
+    object_id: Uuid
 
     radius: LengthUnit
 
@@ -994,9 +995,9 @@ class OptionSolid3dCutEdgeReferences(KittyCadBaseModel):
 
     edges_references: Optional[List[EdgeSpecifier]] = []
 
-    extra_face_ids: Optional[List[str]] = []
+    extra_face_ids: Optional[List[Uuid]] = []
 
-    object_id: str
+    object_id: Uuid
 
     strategy: Optional[CutStrategy] = "automatic"  # type: ignore[assignment]
 
@@ -1016,11 +1017,11 @@ class OptionSolid3dCutEdges(KittyCadBaseModel):
 
     cut_type: CutTypeV2
 
-    edge_ids: Optional[List[str]] = []
+    edge_ids: Optional[List[Uuid]] = []
 
-    extra_face_ids: Optional[List[str]] = []
+    extra_face_ids: Optional[List[Uuid]] = []
 
-    object_id: str
+    object_id: Uuid
 
     strategy: Optional[CutStrategy] = "automatic"  # type: ignore[assignment]
 
@@ -1038,7 +1039,7 @@ class OptionSolid3dCutEdges(KittyCadBaseModel):
 class OptionFaceIsPlanar(KittyCadBaseModel):
     """Determines whether a brep face is planar and returns its surface-local planar axes if so"""
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["face_is_planar"] = "face_is_planar"
 
@@ -1046,7 +1047,7 @@ class OptionFaceIsPlanar(KittyCadBaseModel):
 class OptionFaceGetPosition(KittyCadBaseModel):
     """Determines a position on a brep face evaluated by parameters u,v"""
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["face_get_position"] = "face_get_position"
 
@@ -1056,7 +1057,7 @@ class OptionFaceGetPosition(KittyCadBaseModel):
 class OptionFaceGetCenter(KittyCadBaseModel):
     """Obtains the surface \"center of mass\""""
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["face_get_center"] = "face_get_center"
 
@@ -1064,7 +1065,7 @@ class OptionFaceGetCenter(KittyCadBaseModel):
 class OptionFaceGetGradient(KittyCadBaseModel):
     """Determines the gradient (dFdu, dFdv) + normal vector on a brep face evaluated by parameters u,v"""
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["face_get_gradient"] = "face_get_gradient"
 
@@ -1076,7 +1077,7 @@ class OptionSendObject(KittyCadBaseModel):
 
     front: bool
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["send_object"] = "send_object"
 
@@ -1084,7 +1085,7 @@ class OptionSendObject(KittyCadBaseModel):
 class OptionEntitySetOpacity(KittyCadBaseModel):
     """Set opacity of the entity."""
 
-    entity_id: str
+    entity_id: Uuid
 
     opacity: float
 
@@ -1096,7 +1097,7 @@ class OptionEntityFade(KittyCadBaseModel):
 
     duration_seconds: Optional[float] = 0.4
 
-    entity_id: str
+    entity_id: Uuid
 
     fade_in: bool
 
@@ -1126,7 +1127,7 @@ class OptionPlaneSetColor(KittyCadBaseModel):
 
     color: Color
 
-    plane_id: str
+    plane_id: Uuid
 
     type: Literal["plane_set_color"] = "plane_set_color"
 
@@ -1176,7 +1177,7 @@ class OptionCurveSetConstraint(KittyCadBaseModel):
 
     constraint_type: PathComponentConstraintType
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["curve_set_constraint"] = "curve_set_constraint"
 
@@ -1188,7 +1189,7 @@ class OptionEnableSketchMode(KittyCadBaseModel):
 
     animated: bool
 
-    entity_id: str
+    entity_id: Uuid
 
     ortho: bool
 
@@ -1234,7 +1235,7 @@ class OptionSetDefaultSystemProperties(KittyCadBaseModel):
 class OptionCurveGetType(KittyCadBaseModel):
     """Get type of the given curve."""
 
-    curve_id: str
+    curve_id: Uuid
 
     type: Literal["curve_get_type"] = "curve_get_type"
 
@@ -1242,7 +1243,7 @@ class OptionCurveGetType(KittyCadBaseModel):
 class OptionCurveGetControlPoints(KittyCadBaseModel):
     """Get control points of the given curve."""
 
-    curve_id: str
+    curve_id: Uuid
 
     type: Literal["curve_get_control_points"] = "curve_get_control_points"
 
@@ -1250,11 +1251,11 @@ class OptionCurveGetControlPoints(KittyCadBaseModel):
 class OptionProjectEntityToPlane(KittyCadBaseModel):
     """Project an entity on to a plane."""
 
-    entity_id: Optional[str] = None
+    entity_id: Optional[Uuid] = None
 
     entity_reference: Optional[EntityReference] = None
 
-    plane_id: str
+    plane_id: Uuid
 
     type: Literal["project_entity_to_plane"] = "project_entity_to_plane"
 
@@ -1264,7 +1265,7 @@ class OptionProjectEntityToPlane(KittyCadBaseModel):
 class OptionProjectPointsToPlane(KittyCadBaseModel):
     """Project a list of points on to a plane."""
 
-    plane_id: str
+    plane_id: Uuid
 
     points: List[Point3d]
 
@@ -1294,7 +1295,7 @@ class OptionMakeAxesGizmo(KittyCadBaseModel):
 class OptionPathGetInfo(KittyCadBaseModel):
     """Query the given path."""
 
-    path_id: str
+    path_id: Uuid
 
     type: Literal["path_get_info"] = "path_get_info"
 
@@ -1302,13 +1303,13 @@ class OptionPathGetInfo(KittyCadBaseModel):
 class OptionPathGetCurveUuidsForVertices(KittyCadBaseModel):
     """Obtain curve ids for vertex ids"""
 
-    path_id: str
+    path_id: Uuid
 
     type: Literal["path_get_curve_uuids_for_vertices"] = (
         "path_get_curve_uuids_for_vertices"
     )
 
-    vertex_ids: List[str]
+    vertex_ids: List[Uuid]
 
 
 class OptionPathGetCurveUuid(KittyCadBaseModel):
@@ -1316,7 +1317,7 @@ class OptionPathGetCurveUuid(KittyCadBaseModel):
 
     index: int
 
-    path_id: str
+    path_id: Uuid
 
     type: Literal["path_get_curve_uuid"] = "path_get_curve_uuid"
 
@@ -1324,7 +1325,7 @@ class OptionPathGetCurveUuid(KittyCadBaseModel):
 class OptionPathGetVertexUuids(KittyCadBaseModel):
     """Obtain vertex ids for a path"""
 
-    path_id: str
+    path_id: Uuid
 
     type: Literal["path_get_vertex_uuids"] = "path_get_vertex_uuids"
 
@@ -1332,7 +1333,7 @@ class OptionPathGetVertexUuids(KittyCadBaseModel):
 class OptionPathGetSketchTargetUuid(KittyCadBaseModel):
     """Obtain the sketch target id (if the path was drawn in sketchmode) for a path"""
 
-    path_id: str
+    path_id: Uuid
 
     type: Literal["path_get_sketch_target_uuid"] = "path_get_sketch_target_uuid"
 
@@ -1366,7 +1367,7 @@ class OptionHandleMouseDragEnd(KittyCadBaseModel):
 class OptionRemoveSceneObjects(KittyCadBaseModel):
     """Remove scene objects."""
 
-    object_ids: List[str]
+    object_ids: List[Uuid]
 
     type: Literal["remove_scene_objects"] = "remove_scene_objects"
 
@@ -1374,7 +1375,7 @@ class OptionRemoveSceneObjects(KittyCadBaseModel):
 class OptionPlaneIntersectAndProject(KittyCadBaseModel):
     """Utility method. Performs both a ray cast and projection to plane-local coordinates. Returns the plane coordinates for the given window coordinates."""
 
-    plane_id: str
+    plane_id: Uuid
 
     type: Literal["plane_intersect_and_project"] = "plane_intersect_and_project"
 
@@ -1384,7 +1385,7 @@ class OptionPlaneIntersectAndProject(KittyCadBaseModel):
 class OptionCurveGetEndPoints(KittyCadBaseModel):
     """Find the start and end of a curve."""
 
-    curve_id: str
+    curve_id: Uuid
 
     type: Literal["curve_get_end_points"] = "curve_get_end_points"
 
@@ -1428,7 +1429,7 @@ class OptionSetSceneUnits(KittyCadBaseModel):
 class OptionMass(KittyCadBaseModel):
     """Get the mass of entities in the scene or the default scene."""
 
-    entity_ids: List[str]
+    entity_ids: List[Uuid]
 
     material_density: float
 
@@ -1442,7 +1443,7 @@ class OptionMass(KittyCadBaseModel):
 class OptionDensity(KittyCadBaseModel):
     """Get the density of entities in the scene or the default scene."""
 
-    entity_ids: List[str]
+    entity_ids: List[Uuid]
 
     material_mass: float
 
@@ -1456,7 +1457,7 @@ class OptionDensity(KittyCadBaseModel):
 class OptionVolume(KittyCadBaseModel):
     """Get the volume of entities in the scene or the default scene."""
 
-    entity_ids: List[str]
+    entity_ids: List[Uuid]
 
     output_unit: UnitVolume
 
@@ -1466,7 +1467,7 @@ class OptionVolume(KittyCadBaseModel):
 class OptionCenterOfMass(KittyCadBaseModel):
     """Get the center of mass of entities in the scene or the default scene."""
 
-    entity_ids: List[str]
+    entity_ids: List[Uuid]
 
     output_unit: UnitLength
 
@@ -1476,7 +1477,7 @@ class OptionCenterOfMass(KittyCadBaseModel):
 class OptionSurfaceArea(KittyCadBaseModel):
     """Get the surface area of entities in the scene or the default scene."""
 
-    entity_ids: List[str]
+    entity_ids: List[Uuid]
 
     output_unit: UnitArea
 
@@ -1492,7 +1493,7 @@ class OptionPhysicalProperties(KittyCadBaseModel):
 
     density_output_unit: UnitDensity
 
-    entity_ids: List[str]
+    entity_ids: List[Uuid]
 
     mass_output_unit: UnitMass
 
@@ -1516,7 +1517,7 @@ class OptionDefaultCameraFocusOn(KittyCadBaseModel):
 
     type: Literal["default_camera_focus_on"] = "default_camera_focus_on"
 
-    uuid: str
+    uuid: Uuid
 
 
 class OptionSetSelectionType(KittyCadBaseModel):
@@ -1584,7 +1585,7 @@ class OptionZoomToFit(KittyCadBaseModel):
 
     animated: Optional[bool] = False
 
-    object_ids: Optional[List[str]] = []
+    object_ids: Optional[List[Uuid]] = []
 
     padding: Optional[float] = 0.0
 
@@ -1596,7 +1597,7 @@ class OptionOrientToFace(KittyCadBaseModel):
 
     animated: Optional[bool] = False
 
-    face_id: str
+    face_id: Uuid
 
     padding: Optional[float] = 0.0
 
@@ -1614,9 +1615,9 @@ class OptionViewIsometric(KittyCadBaseModel):
 class OptionSolid3dGetExtrusionFaceInfo(KittyCadBaseModel):
     """Get a concise description of all of an extrusion's faces."""
 
-    edge_id: Optional[str] = None
+    edge_id: Optional[Uuid] = None
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["solid3d_get_extrusion_face_info"] = "solid3d_get_extrusion_face_info"
 
@@ -1624,9 +1625,9 @@ class OptionSolid3dGetExtrusionFaceInfo(KittyCadBaseModel):
 class OptionSolid3dGetAdjacencyInfo(KittyCadBaseModel):
     """Get a concise description of all of solids edges."""
 
-    edge_id: Optional[str] = None
+    edge_id: Optional[Uuid] = None
 
-    object_id: str
+    object_id: Uuid
 
     type: Literal["solid3d_get_adjacency_info"] = "solid3d_get_adjacency_info"
 
@@ -1660,7 +1661,7 @@ class OptionGetNumObjects(KittyCadBaseModel):
 class OptionSetObjectTransform(KittyCadBaseModel):
     """Set the transform of an object."""
 
-    object_id: str
+    object_id: Uuid
 
     transforms: List[ComponentTransform]
 
@@ -1680,7 +1681,7 @@ class OptionBooleanUnion(KittyCadBaseModel):
 
     separate_bodies: Optional[bool] = False
 
-    solid_ids: List[str]
+    solid_ids: List[Uuid]
 
     tolerance: LengthUnit
 
@@ -1694,7 +1695,7 @@ class OptionBooleanIntersection(KittyCadBaseModel):
 
     separate_bodies: Optional[bool] = False
 
-    solid_ids: List[str]
+    solid_ids: List[Uuid]
 
     tolerance: LengthUnit
 
@@ -1720,11 +1721,11 @@ class OptionBooleanSubtract(KittyCadBaseModel):
 
     separate_bodies: Optional[bool] = False
 
-    target_ids: List[str]
+    target_ids: List[Uuid]
 
     tolerance: LengthUnit
 
-    tool_ids: List[str]
+    tool_ids: List[Uuid]
 
     type: Literal["boolean_subtract"] = "boolean_subtract"
 
@@ -1734,7 +1735,7 @@ class OptionBooleanSubtract(KittyCadBaseModel):
 class OptionBooleanImprint(KittyCadBaseModel):
     """Create a new non-manifold body by intersecting all the input bodies, cutting and splitting all the faces at the intersection boundaries."""
 
-    body_ids: List[str]
+    body_ids: List[Uuid]
 
     keep_tools: Optional[bool] = False
 
@@ -1742,7 +1743,7 @@ class OptionBooleanImprint(KittyCadBaseModel):
 
     tolerance: LengthUnit
 
-    tool_ids: Optional[List[str]] = None
+    tool_ids: Optional[List[Uuid]] = None
 
     type: Literal["boolean_imprint"] = "boolean_imprint"
 
@@ -1752,9 +1753,9 @@ class OptionBooleanImprint(KittyCadBaseModel):
 class OptionMakeOffsetPath(KittyCadBaseModel):
     """Make a new path by offsetting an object by a given distance. The new path's ID will be the ID of this command."""
 
-    face_id: Optional[str] = None
+    face_id: Optional[Uuid] = None
 
-    object_id: str
+    object_id: Uuid
 
     offset: LengthUnit
 
@@ -1764,7 +1765,7 @@ class OptionMakeOffsetPath(KittyCadBaseModel):
 class OptionAddHoleFromOffset(KittyCadBaseModel):
     """Add a hole to a closed path by offsetting it a uniform distance inward."""
 
-    object_id: str
+    object_id: Uuid
 
     offset: LengthUnit
 
@@ -1774,9 +1775,9 @@ class OptionAddHoleFromOffset(KittyCadBaseModel):
 class OptionSetGridReferencePlane(KittyCadBaseModel):
     """Align the grid with a plane or a planar face."""
 
-    grid_id: str
+    grid_id: Uuid
 
-    reference_id: str
+    reference_id: Uuid
 
     type: Literal["set_grid_reference_plane"] = "set_grid_reference_plane"
 
@@ -1814,11 +1815,11 @@ class OptionCreateRegion(KittyCadBaseModel):
 
     intersection_index: Optional[int] = -1
 
-    intersection_segment: str
+    intersection_segment: Uuid
 
-    object_id: str
+    object_id: Uuid
 
-    segment: str
+    segment: Uuid
 
     type: Literal["create_region"] = "create_region"
 
@@ -1836,7 +1837,7 @@ class OptionToggleGraphics(KittyCadBaseModel):
 class OptionCreatePlanarSurface(KittyCadBaseModel):
     """Create a planar surface bounded by the connection of various paths and curves. 'CreatePlanarSurface' modeling command."""
 
-    curve_ids: List[str]
+    curve_ids: List[Uuid]
 
     tolerance: LengthUnit
 
@@ -1846,7 +1847,7 @@ class OptionCreatePlanarSurface(KittyCadBaseModel):
 class OptionRegionGetResolvableIntersectionInfo(KittyCadBaseModel):
     """Finds a suitable set of arguments that can be passed to CreateRegion to resolve this very region."""
 
-    region_id: str
+    region_id: Uuid
 
     type: Literal["region_get_resolvable_intersection_info"] = (
         "region_get_resolvable_intersection_info"
@@ -1856,7 +1857,7 @@ class OptionRegionGetResolvableIntersectionInfo(KittyCadBaseModel):
 class OptionCreateRegionFromQueryPoint(KittyCadBaseModel):
     """Create a region with a query point. The region should have an ID taken from the ID of the 'CreateRegionFromQueryPoint' modeling command."""
 
-    object_id: str
+    object_id: Uuid
 
     query_point: Point2d
 
@@ -1868,7 +1869,7 @@ class OptionCreateRegionFromQueryPoint(KittyCadBaseModel):
 class OptionRegionGetQueryPoint(KittyCadBaseModel):
     """Finds a suitable point inside the region for calling such that CreateRegionFromQueryPoint will generate an identical region."""
 
-    region_id: str
+    region_id: Uuid
 
     type: Literal["region_get_query_point"] = "region_get_query_point"
 
@@ -1884,7 +1885,7 @@ class OptionSelectRegionFromPoint(KittyCadBaseModel):
 class OptionBoundingBox(KittyCadBaseModel):
     """Get the smallest box that could contain the given parts."""
 
-    entity_ids: List[str]
+    entity_ids: List[Uuid]
 
     output_unit: Optional[UnitLength] = "mm"  # type: ignore[assignment]
 
@@ -1898,7 +1899,7 @@ class OptionOffsetSurface(KittyCadBaseModel):
 
     flip: bool
 
-    surface_id: str
+    surface_id: Uuid
 
     type: Literal["offset_surface"] = "offset_surface"
 
@@ -1922,7 +1923,7 @@ class OptionClosestEdge(KittyCadBaseModel):
 
     closest_to: Point3d
 
-    object_id: Optional[str] = None
+    object_id: Optional[Uuid] = None
 
     type: Literal["closest_edge"] = "closest_edge"
 

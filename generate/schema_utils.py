@@ -11,6 +11,9 @@ def get_refs(schema: dict) -> List[str]:
     if "$ref" in schema:
         refs.append(resolve_schema_ref(schema["$ref"]))
 
+    elif schema.get("type") == "string" and schema.get("format") == "uuid":
+        refs.append("Uuid")
+
     else:
         # Generate the type.
         if "type" not in schema:
@@ -145,17 +148,13 @@ def get_endpoint_refs(endpoint: dict, data: dict) -> List[str]:
 
 
 def get_parameter_refs(endpoint: dict) -> List[str]:
-    refs = []
-
-    if "parameters" in endpoint:
-        parameters = endpoint["parameters"]
-        for parameter in parameters:
-            parameter["name"]
-            if "$ref" in parameter["schema"]:
-                parameter_type = resolve_schema_ref(parameter["schema"]["$ref"])
-                refs.append(parameter_type)
-
-    return refs
+    return list(
+        dict.fromkeys(
+            ref
+            for parameter in endpoint.get("parameters", [])
+            for ref in get_refs(parameter.get("schema", {}))
+        )
+    )
 
 
 def get_request_body_refs(endpoint: dict) -> List[str]:
@@ -371,7 +370,7 @@ def get_type_name(schema: dict) -> str:
                 elif schema["format"] == "byte":
                     return "Base64Data"
                 elif schema["format"] == "uuid":
-                    return "str"
+                    return "Uuid"
                 elif schema["format"] == "url":
                     return "AnyUrl"
                 elif schema["format"] == "phone":

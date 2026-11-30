@@ -63,7 +63,7 @@ class TestRequestSerialization:
         client_file = Path(kittycad.__file__)
         content = client_file.read_text()
 
-        assert "from .types import serialize_request_body" in content
+        assert "serialize_request_body" in content
         assert "content=serialize_request_body(body)" in content
         assert "content=body.model_dump_json(exclude_unset=True)" not in content
 

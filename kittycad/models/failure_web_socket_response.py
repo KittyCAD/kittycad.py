@@ -1,6 +1,7 @@
 from typing import List, Optional
 
 from ..models.api_error import ApiError
+from ..models.uuid import Uuid
 from .base import KittyCadBaseModel
 
 
@@ -9,6 +10,6 @@ class FailureWebSocketResponse(KittyCadBaseModel):
 
     errors: List[ApiError]
 
-    request_id: Optional[str] = None
+    request_id: Optional[Uuid] = None
 
     success: bool

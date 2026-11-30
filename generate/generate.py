@@ -93,30 +93,14 @@ def generate_type_and_example_python(
     if import_path is not None:
         ip = import_path
     if "type" in schema:
-        if "format" in schema and schema["format"] == "uuid":
-            if name != "":
-                parameter_type = name
-                if import_path is None:
-                    example_imports = example_imports + (
-                        "from kittycad.models."
-                        + camel_to_snake(parameter_type)
-                        + " import "
-                        + parameter_type
-                        + "\n"
-                    )
-                else:
-                    example_imports = example_imports + (
-                        "from kittycad.models."
-                        + ip
-                        + " import "
-                        + parameter_type
-                        + "\n"
-                    )
-
-                parameter_example = parameter_type + '("<uuid>")'
-            else:
-                parameter_type = "str"
-                parameter_example = '"<uuid>"'
+        if schema.get("format") == "uuid":
+            parameter_type = name or "Uuid"
+            module_name = import_path or camel_to_snake(parameter_type)
+            return (
+                parameter_type,
+                parameter_type + '("00000000-0000-4000-8000-000000000001")',
+                f"from kittycad.models.{module_name} import {parameter_type}\n",
+            )
         if "format" in schema and schema["format"] == "date-time":
             if name != "":
                 parameter_type = name

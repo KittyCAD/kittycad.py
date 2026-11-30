@@ -25,7 +25,6 @@ from kittycad.models import (
     ImportFile,
     InputFormat3d,
     ModelingCmd,
-    ModelingCmdId,
     OutputFormat3d,
     Pong,
     PostEffectType,
@@ -35,6 +34,7 @@ from kittycad.models import (
     UnitMass,
     UnitVolume,
     UserResponse,
+    Uuid,
     WebSocketRequest,
     WebSocketResponse,
 )
@@ -647,9 +647,7 @@ def test_ws_simple():
         # Send a message.
         id = uuid.uuid4()
         req = WebSocketRequest(
-            OptionModelingCmdReq(
-                cmd=ModelingCmd(OptionStartPath()), cmd_id=ModelingCmdId(id)
-            )
+            OptionModelingCmdReq(cmd=ModelingCmd(OptionStartPath()), cmd_id=id)
         )
         websocket.send(req)
 
@@ -708,7 +706,7 @@ def test_ws_import():
                                 ),
                             )
                         ),
-                        cmd_id=ModelingCmdId(cmd_id),
+                        cmd_id=cmd_id,
                     )
                 )
                 # Import files request must be sent as binary, because the file contents might be binary.
@@ -743,8 +741,10 @@ def test_ws_import():
                 # form the request
                 req = WebSocketRequest(
                     OptionModelingCmdReq(
-                        cmd=ModelingCmd(OptionDefaultCameraFocusOn(uuid=object_id)),
-                        cmd_id=ModelingCmdId(cmd_id),
+                        cmd=ModelingCmd(
+                            OptionDefaultCameraFocusOn(uuid=Uuid(object_id))
+                        ),
+                        cmd_id=cmd_id,
                     )
                 )
                 websocket.send(req)
@@ -768,7 +768,7 @@ def test_ws_import():
                 req = WebSocketRequest(
                     OptionModelingCmdReq(
                         cmd=ModelingCmd(OptionTakeSnapshot(format=ImageFormat.PNG)),
-                        cmd_id=ModelingCmdId(cmd_id),
+                        cmd_id=cmd_id,
                     )
                 )
                 websocket.send(req)

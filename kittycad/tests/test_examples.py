@@ -158,7 +158,7 @@ from kittycad.models.ml_copilot_replay_attachment_mode import (
     MlCopilotReplayAttachmentMode,
 )
 from kittycad.models.ml_feedback import MlFeedback
-from kittycad.models.modeling_cmd import ModelingCmd, OptionEdgeGetLength
+from kittycad.models.modeling_cmd import ModelingCmd, OptionEdgeGetLength, Uuid
 from kittycad.models.modeling_cmd_id import ModelingCmdId
 from kittycad.models.o_auth2_app_grant_type import OAuth2AppGrantType
 from kittycad.models.org_dataset_source import OrgDatasetSource
@@ -209,7 +209,6 @@ from kittycad.models.update_shortlink_request import UpdateShortlinkRequest
 from kittycad.models.update_user import UpdateUser
 from kittycad.models.user_identifier import UserIdentifier
 from kittycad.models.user_org_role import UserOrgRole
-from kittycad.models.uuid import Uuid
 from kittycad.models.web_socket_request import OptionModelingCmdReq
 from kittycad.models.website_sales_form import WebsiteSalesForm
 from kittycad.models.website_support_form import WebsiteSupportForm
@@ -288,7 +287,9 @@ async def test_get_announcements_async():
 def test_get_api_call():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: ApiCallWithPrice = client.api_calls.get_api_call(id="<string>")
+    result: ApiCallWithPrice = client.api_calls.get_api_call(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
     body: ApiCallWithPrice = result
     print(body)
@@ -301,14 +302,18 @@ async def test_get_api_call_async():
 
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: ApiCallWithPrice = await client.api_calls.get_api_call(id="<string>")
+    result: ApiCallWithPrice = await client.api_calls.get_api_call(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
 
 @pytest.mark.skip
 def test_get_async_operation():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: AsyncApiCallOutput = client.api_calls.get_async_operation(id="<string>")
+    result: AsyncApiCallOutput = client.api_calls.get_async_operation(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
     body: AsyncApiCallOutput = result
     print(body)
@@ -322,7 +327,7 @@ async def test_get_async_operation_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: AsyncApiCallOutput = await client.api_calls.get_async_operation(
-        id="<string>"
+        id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
 
@@ -425,7 +430,8 @@ def test_get_auth_saml_by_org():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     client.hidden.get_auth_saml_by_org(
-        org_id=Uuid("<string>"), callback_url=LenientUrl("<string>")
+        org_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        callback_url=LenientUrl("<string>"),
     )
 
 
@@ -437,7 +443,8 @@ async def test_get_auth_saml_by_org_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     await client.hidden.get_auth_saml_by_org(
-        org_id=Uuid("<string>"), callback_url=LenientUrl("<string>")
+        org_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        callback_url=LenientUrl("<string>"),
     )
 
 
@@ -446,7 +453,8 @@ def test_get_auth_saml():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     client.hidden.get_auth_saml(
-        provider_id=Uuid("<string>"), callback_url=LenientUrl("<string>")
+        provider_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        callback_url=LenientUrl("<string>"),
     )
 
 
@@ -458,7 +466,8 @@ async def test_get_auth_saml_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     await client.hidden.get_auth_saml(
-        provider_id=Uuid("<string>"), callback_url=LenientUrl("<string>")
+        provider_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        callback_url=LenientUrl("<string>"),
     )
 
 
@@ -467,7 +476,8 @@ def test_post_auth_saml():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     client.hidden.post_auth_saml(
-        provider_id=Uuid("<string>"), body=bytes("some bytes", "utf-8")
+        provider_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        body=bytes("some bytes", "utf-8"),
     )
 
 
@@ -479,7 +489,8 @@ async def test_post_auth_saml_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     await client.hidden.post_auth_saml(
-        provider_id=Uuid("<string>"), body=bytes("some bytes", "utf-8")
+        provider_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        body=bytes("some bytes", "utf-8"),
     )
 
 
@@ -574,7 +585,7 @@ def test_create_execution_job():
             environment={"<string>": "<string>"},
             inputs=[
                 ExecutionJobInput(
-                    artifact_id=Uuid("<string>"),
+                    artifact_id=Uuid("00000000-0000-4000-8000-000000000001"),
                     path="<string>",
                 )
             ],
@@ -608,7 +619,7 @@ async def test_create_execution_job_async():
             environment={"<string>": "<string>"},
             inputs=[
                 ExecutionJobInput(
-                    artifact_id=Uuid("<string>"),
+                    artifact_id=Uuid("00000000-0000-4000-8000-000000000001"),
                     path="<string>",
                 )
             ],
@@ -629,7 +640,7 @@ def test_get_execution_job():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ExecutionJobResponse = client.executor.get_execution_job(
-        id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
     body: ExecutionJobResponse = result
@@ -644,7 +655,7 @@ async def test_get_execution_job_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ExecutionJobResponse = await client.executor.get_execution_job(
-        id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
 
@@ -653,7 +664,7 @@ def test_list_execution_job_artifacts():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ExecutionArtifactsResponse = client.executor.list_execution_job_artifacts(
-        id=Uuid("<string>"),
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
         sort_by=IdSortMode.ID_ASCENDING,
         limit=None,
         page_token=None,
@@ -672,7 +683,7 @@ async def test_list_execution_job_artifacts_async():
 
     result: ExecutionArtifactsResponse = (
         await client.executor.list_execution_job_artifacts(
-            id=Uuid("<string>"),
+            id=Uuid("00000000-0000-4000-8000-000000000001"),
             sort_by=IdSortMode.ID_ASCENDING,
             limit=None,
             page_token=None,
@@ -684,7 +695,8 @@ async def test_list_execution_job_artifacts_async():
 def test_download_execution_job_artifact():
     client = KittyCAD()
     with client.executor.download_execution_job_artifact(
-        id=Uuid("<string>"), artifact_id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
+        artifact_id=Uuid("00000000-0000-4000-8000-000000000001"),
     ) as response:
         for chunk in response.iter_bytes():
             print(len(chunk))
@@ -695,7 +707,8 @@ def test_download_execution_job_artifact():
 async def test_download_execution_job_artifact_async():
     async with AsyncKittyCAD() as client:
         async with client.executor.download_execution_job_artifact(
-            id=Uuid("<string>"), artifact_id=Uuid("<string>")
+            id=Uuid("00000000-0000-4000-8000-000000000001"),
+            artifact_id=Uuid("00000000-0000-4000-8000-000000000001"),
         ) as response:
             async for chunk in response.aiter_bytes():
                 print(len(chunk))
@@ -706,7 +719,7 @@ def test_cancel_execution_job():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ExecutionJobResponse = client.executor.cancel_execution_job(
-        id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
     body: ExecutionJobResponse = result
@@ -721,7 +734,7 @@ async def test_cancel_execution_job_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ExecutionJobResponse = await client.executor.cancel_execution_job(
-        id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
 
@@ -730,7 +743,10 @@ def test_get_execution_job_logs():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ExecutionLogResponse = client.executor.get_execution_job_logs(
-        id=Uuid("<string>"), stream=ExecutionLogStream.STDOUT, offset=10, limit=None
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
+        stream=ExecutionLogStream.STDOUT,
+        offset=10,
+        limit=None,
     )
 
     body: ExecutionLogResponse = result
@@ -745,7 +761,10 @@ async def test_get_execution_job_logs_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ExecutionLogResponse = await client.executor.get_execution_job_logs(
-        id=Uuid("<string>"), stream=ExecutionLogStream.STDOUT, offset=10, limit=None
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
+        stream=ExecutionLogStream.STDOUT,
+        offset=10,
+        limit=None,
     )
 
 
@@ -754,7 +773,9 @@ def test_get_execution_job_specification():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ExecutionJobSpecificationResponse = (
-        client.executor.get_execution_job_specification(id=Uuid("<string>"))
+        client.executor.get_execution_job_specification(
+            id=Uuid("00000000-0000-4000-8000-000000000001")
+        )
     )
 
     body: ExecutionJobSpecificationResponse = result
@@ -769,7 +790,9 @@ async def test_get_execution_job_specification_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ExecutionJobSpecificationResponse = (
-        await client.executor.get_execution_job_specification(id=Uuid("<string>"))
+        await client.executor.get_execution_job_specification(
+            id=Uuid("00000000-0000-4000-8000-000000000001")
+        )
     )
 
 
@@ -1148,7 +1171,7 @@ def test_create_custom_model():
 
     result: CustomModel = client.ml.create_custom_model(
         body=CreateCustomModel(
-            dataset_ids=[Uuid("<string>")],
+            dataset_ids=[Uuid("00000000-0000-4000-8000-000000000001")],
             name="<string>",
         )
     )
@@ -1166,7 +1189,7 @@ async def test_create_custom_model_async():
 
     result: CustomModel = await client.ml.create_custom_model(
         body=CreateCustomModel(
-            dataset_ids=[Uuid("<string>")],
+            dataset_ids=[Uuid("00000000-0000-4000-8000-000000000001")],
             name="<string>",
         )
     )
@@ -1176,7 +1199,9 @@ async def test_create_custom_model_async():
 def test_get_custom_model():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: CustomModel = client.ml.get_custom_model(id=Uuid("<string>"))
+    result: CustomModel = client.ml.get_custom_model(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
     body: CustomModel = result
     print(body)
@@ -1189,7 +1214,9 @@ async def test_get_custom_model_async():
 
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: CustomModel = await client.ml.get_custom_model(id=Uuid("<string>"))
+    result: CustomModel = await client.ml.get_custom_model(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
 
 @pytest.mark.skip
@@ -1197,7 +1224,7 @@ def test_update_custom_model():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: CustomModel = client.ml.update_custom_model(
-        id=Uuid("<string>"), body=UpdateCustomModel()
+        id=Uuid("00000000-0000-4000-8000-000000000001"), body=UpdateCustomModel()
     )
 
     body: CustomModel = result
@@ -1212,7 +1239,7 @@ async def test_update_custom_model_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: CustomModel = await client.ml.update_custom_model(
-        id=Uuid("<string>"), body=UpdateCustomModel()
+        id=Uuid("00000000-0000-4000-8000-000000000001"), body=UpdateCustomModel()
     )
 
 
@@ -1446,7 +1473,8 @@ def test_delete_org_address():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     client.addresses.delete_org_address(
-        id=Uuid("<string>"), expected_revision=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
+        expected_revision=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
 
@@ -1458,7 +1486,8 @@ async def test_delete_org_address_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     await client.addresses.delete_org_address(
-        id=Uuid("<string>"), expected_revision=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
+        expected_revision=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
 
@@ -1466,7 +1495,9 @@ async def test_delete_org_address_async():
 def test_get_org_address():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: AddressResponse = client.addresses.get_org_address(id=Uuid("<string>"))
+    result: AddressResponse = client.addresses.get_org_address(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
     body: AddressResponse = result
     print(body)
@@ -1480,7 +1511,7 @@ async def test_get_org_address_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: AddressResponse = await client.addresses.get_org_address(
-        id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
 
@@ -1489,14 +1520,14 @@ def test_update_org_address():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: AddressResponse = client.addresses.update_org_address(
-        id=Uuid("<string>"),
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
         body=UpdateAddressRequest(
             contact=AddressContact(
                 company="<string>",
                 phone="<string>",
                 recipient="<string>",
             ),
-            expected_revision=Uuid("<string>"),
+            expected_revision=Uuid("00000000-0000-4000-8000-000000000001"),
             is_default_shipping=False,
             label="<string>",
             postal=AddressDetails(
@@ -1522,14 +1553,14 @@ async def test_update_org_address_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: AddressResponse = await client.addresses.update_org_address(
-        id=Uuid("<string>"),
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
         body=UpdateAddressRequest(
             contact=AddressContact(
                 company="<string>",
                 phone="<string>",
                 recipient="<string>",
             ),
-            expected_revision=Uuid("<string>"),
+            expected_revision=Uuid("00000000-0000-4000-8000-000000000001"),
             is_default_shipping=False,
             label="<string>",
             postal=AddressDetails(
@@ -1576,7 +1607,9 @@ async def test_org_list_api_calls_async():
 def test_get_api_call_for_org():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: ApiCallWithPrice = client.api_calls.get_api_call_for_org(id="<string>")
+    result: ApiCallWithPrice = client.api_calls.get_api_call_for_org(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
     body: ApiCallWithPrice = result
     print(body)
@@ -1590,7 +1623,7 @@ async def test_get_api_call_for_org_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ApiCallWithPrice = await client.api_calls.get_api_call_for_org(
-        id="<string>"
+        id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
 
@@ -1774,7 +1807,7 @@ async def test_create_org_dataset_async():
 def test_delete_org_dataset():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    client.orgs.delete_org_dataset(id=Uuid("<string>"))
+    client.orgs.delete_org_dataset(id=Uuid("00000000-0000-4000-8000-000000000001"))
 
 
 # OR run async
@@ -1784,14 +1817,18 @@ async def test_delete_org_dataset_async():
 
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    await client.orgs.delete_org_dataset(id=Uuid("<string>"))
+    await client.orgs.delete_org_dataset(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
 
 @pytest.mark.skip
 def test_get_org_dataset():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: OrgDataset = client.orgs.get_org_dataset(id=Uuid("<string>"))
+    result: OrgDataset = client.orgs.get_org_dataset(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
     body: OrgDataset = result
     print(body)
@@ -1804,7 +1841,9 @@ async def test_get_org_dataset_async():
 
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: OrgDataset = await client.orgs.get_org_dataset(id=Uuid("<string>"))
+    result: OrgDataset = await client.orgs.get_org_dataset(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
 
 @pytest.mark.skip
@@ -1812,7 +1851,7 @@ def test_update_org_dataset():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: OrgDataset = client.orgs.update_org_dataset(
-        id=Uuid("<string>"), body=UpdateOrgDataset()
+        id=Uuid("00000000-0000-4000-8000-000000000001"), body=UpdateOrgDataset()
     )
 
     body: OrgDataset = result
@@ -1827,7 +1866,7 @@ async def test_update_org_dataset_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: OrgDataset = await client.orgs.update_org_dataset(
-        id=Uuid("<string>"), body=UpdateOrgDataset()
+        id=Uuid("00000000-0000-4000-8000-000000000001"), body=UpdateOrgDataset()
     )
 
 
@@ -1835,7 +1874,9 @@ async def test_update_org_dataset_async():
 def test_download_org_dataset_successful_kcl_bulk():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    client.orgs.download_org_dataset_successful_kcl_bulk(id=Uuid("<string>"))
+    client.orgs.download_org_dataset_successful_kcl_bulk(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
 
 # OR run async
@@ -1845,7 +1886,9 @@ async def test_download_org_dataset_successful_kcl_bulk_async():
 
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    await client.orgs.download_org_dataset_successful_kcl_bulk(id=Uuid("<string>"))
+    await client.orgs.download_org_dataset_successful_kcl_bulk(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
 
 @pytest.mark.skip
@@ -1855,7 +1898,7 @@ def test_list_org_dataset_conversions():
     # Iterate through all pages automatically
     item: OrgDatasetFileConversionSummary
     for item in client.orgs.list_org_dataset_conversions(
-        id=Uuid("<string>"),
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
         sort_by=ConversionSortMode.CREATED_AT_ASCENDING,
         limit=None,
         page_token=None,
@@ -1875,7 +1918,7 @@ async def test_list_org_dataset_conversions_async():
 
     # Iterate through all pages automatically
     iterator = client.orgs.list_org_dataset_conversions(
-        id=Uuid("<string>"),
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
         sort_by=ConversionSortMode.CREATED_AT_ASCENDING,
         limit=None,
         page_token=None,
@@ -1893,7 +1936,8 @@ def test_get_org_dataset_conversion():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: OrgDatasetFileConversionDetails = client.orgs.get_org_dataset_conversion(
-        id=Uuid("<string>"), conversion_id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
+        conversion_id=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
     body: OrgDatasetFileConversionDetails = result
@@ -1909,7 +1953,8 @@ async def test_get_org_dataset_conversion_async():
 
     result: OrgDatasetFileConversionDetails = (
         await client.orgs.get_org_dataset_conversion(
-            id=Uuid("<string>"), conversion_id=Uuid("<string>")
+            id=Uuid("00000000-0000-4000-8000-000000000001"),
+            conversion_id=Uuid("00000000-0000-4000-8000-000000000001"),
         )
     )
 
@@ -1919,7 +1964,8 @@ def test_download_org_dataset_conversion_original():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     client.orgs.download_org_dataset_conversion_original(
-        id=Uuid("<string>"), conversion_id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
+        conversion_id=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
 
@@ -1931,7 +1977,8 @@ async def test_download_org_dataset_conversion_original_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     await client.orgs.download_org_dataset_conversion_original(
-        id=Uuid("<string>"), conversion_id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
+        conversion_id=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
 
@@ -1940,7 +1987,8 @@ def test_retrigger_org_dataset_conversion():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     client.orgs.retrigger_org_dataset_conversion(
-        id=Uuid("<string>"), conversion_id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
+        conversion_id=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
 
@@ -1952,7 +2000,8 @@ async def test_retrigger_org_dataset_conversion_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     await client.orgs.retrigger_org_dataset_conversion(
-        id=Uuid("<string>"), conversion_id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
+        conversion_id=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
 
@@ -1960,7 +2009,9 @@ async def test_retrigger_org_dataset_conversion_async():
 def test_retrigger_org_dataset():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    client.orgs.retrigger_org_dataset(id=Uuid("<string>"), statuses=None)
+    client.orgs.retrigger_org_dataset(
+        id=Uuid("00000000-0000-4000-8000-000000000001"), statuses=None
+    )
 
 
 # OR run async
@@ -1970,7 +2021,9 @@ async def test_retrigger_org_dataset_async():
 
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    await client.orgs.retrigger_org_dataset(id=Uuid("<string>"), statuses=None)
+    await client.orgs.retrigger_org_dataset(
+        id=Uuid("00000000-0000-4000-8000-000000000001"), statuses=None
+    )
 
 
 @pytest.mark.skip
@@ -1980,7 +2033,7 @@ def test_search_org_dataset_conversions():
     # Iterate through all pages automatically
     item: OrgDatasetFileConversionSummary
     for item in client.orgs.search_org_dataset_conversions(
-        id=Uuid("<string>"),
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
         q="<string>",
         sort_by=ConversionSortMode.CREATED_AT_ASCENDING,
         limit=None,
@@ -2000,7 +2053,7 @@ async def test_search_org_dataset_conversions_async():
 
     # Iterate through all pages automatically
     iterator = client.orgs.search_org_dataset_conversions(
-        id=Uuid("<string>"),
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
         q="<string>",
         sort_by=ConversionSortMode.CREATED_AT_ASCENDING,
         limit=None,
@@ -2019,7 +2072,7 @@ def test_search_org_dataset_semantic():
 
     result: List[OrgDatasetSemanticSearchMatch] = (
         client.orgs.search_org_dataset_semantic(
-            id=Uuid("<string>"), q="<string>", limit=None
+            id=Uuid("00000000-0000-4000-8000-000000000001"), q="<string>", limit=None
         )
     )
 
@@ -2037,7 +2090,7 @@ async def test_search_org_dataset_semantic_async():
     result: List[
         OrgDatasetSemanticSearchMatch
     ] = await client.orgs.search_org_dataset_semantic(
-        id=Uuid("<string>"), q="<string>", limit=None
+        id=Uuid("00000000-0000-4000-8000-000000000001"), q="<string>", limit=None
     )
 
 
@@ -2046,7 +2099,9 @@ def test_get_org_dataset_conversion_stats():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: OrgDatasetConversionStatsResponse = (
-        client.orgs.get_org_dataset_conversion_stats(id=Uuid("<string>"))
+        client.orgs.get_org_dataset_conversion_stats(
+            id=Uuid("00000000-0000-4000-8000-000000000001")
+        )
     )
 
     body: OrgDatasetConversionStatsResponse = result
@@ -2061,7 +2116,9 @@ async def test_get_org_dataset_conversion_stats_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: OrgDatasetConversionStatsResponse = (
-        await client.orgs.get_org_dataset_conversion_stats(id=Uuid("<string>"))
+        await client.orgs.get_org_dataset_conversion_stats(
+            id=Uuid("00000000-0000-4000-8000-000000000001")
+        )
     )
 
 
@@ -2070,7 +2127,7 @@ def test_upload_org_dataset_files():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: UploadOrgDatasetFilesResponse = client.orgs.upload_org_dataset_files(
-        id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
     body: UploadOrgDatasetFilesResponse = result
@@ -2085,7 +2142,7 @@ async def test_upload_org_dataset_files_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: UploadOrgDatasetFilesResponse = await client.orgs.upload_org_dataset_files(
-        id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
 
@@ -2122,7 +2179,7 @@ def test_get_org_factory_job():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryCustomerJobDetail = client.factory.get_org_factory_job(
-        job_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
     body: FactoryCustomerJobDetail = result
@@ -2137,7 +2194,7 @@ async def test_get_org_factory_job_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryCustomerJobDetail = await client.factory.get_org_factory_job(
-        job_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
 
@@ -2146,7 +2203,7 @@ def test_cancel_org_factory_job():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryCustomerJobSummary = client.factory.cancel_org_factory_job(
-        job_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
     body: FactoryCustomerJobSummary = result
@@ -2161,7 +2218,7 @@ async def test_cancel_org_factory_job_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryCustomerJobSummary = await client.factory.cancel_org_factory_job(
-        job_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
 
@@ -2170,7 +2227,8 @@ def test_get_org_factory_job_file():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     client.factory.get_org_factory_job_file(
-        job_id=Uuid("<string>"), file_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        file_id=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
 
@@ -2182,7 +2240,8 @@ async def test_get_org_factory_job_file_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     await client.factory.get_org_factory_job_file(
-        job_id=Uuid("<string>"), file_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        file_id=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
 
@@ -2191,9 +2250,9 @@ def test_get_org_factory_quote():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryQuoteDetail = client.factory.get_org_factory_quote(
-        job_id=Uuid("<string>"),
-        quote_id=Uuid("<string>"),
-        payment_attempt_id=Uuid("<string>"),
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        quote_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        payment_attempt_id=Uuid("00000000-0000-4000-8000-000000000001"),
         use_credits=False,
     )
 
@@ -2209,9 +2268,9 @@ async def test_get_org_factory_quote_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryQuoteDetail = await client.factory.get_org_factory_quote(
-        job_id=Uuid("<string>"),
-        quote_id=Uuid("<string>"),
-        payment_attempt_id=Uuid("<string>"),
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        quote_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        payment_attempt_id=Uuid("00000000-0000-4000-8000-000000000001"),
         use_credits=False,
     )
 
@@ -2221,9 +2280,9 @@ def test_accept_org_factory_quote():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryQuoteAcceptance = client.factory.accept_org_factory_quote(
-        job_id=Uuid("<string>"),
-        quote_id=Uuid("<string>"),
-        payment_attempt_id=Uuid("<string>"),
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        quote_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        payment_attempt_id=Uuid("00000000-0000-4000-8000-000000000001"),
         use_credits=False,
         max_amount_due_cents=None,
     )
@@ -2240,9 +2299,9 @@ async def test_accept_org_factory_quote_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryQuoteAcceptance = await client.factory.accept_org_factory_quote(
-        job_id=Uuid("<string>"),
-        quote_id=Uuid("<string>"),
-        payment_attempt_id=Uuid("<string>"),
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        quote_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        payment_attempt_id=Uuid("00000000-0000-4000-8000-000000000001"),
         use_credits=False,
         max_amount_due_cents=None,
     )
@@ -2253,7 +2312,8 @@ def test_decline_org_factory_quote():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryCustomerJobSummary = client.factory.decline_org_factory_quote(
-        job_id=Uuid("<string>"), quote_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        quote_id=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
     body: FactoryCustomerJobSummary = result
@@ -2268,7 +2328,8 @@ async def test_decline_org_factory_quote_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryCustomerJobSummary = await client.factory.decline_org_factory_quote(
-        job_id=Uuid("<string>"), quote_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        quote_id=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
 
@@ -2279,7 +2340,7 @@ def test_list_org_factory_job_versions():
     # Iterate through all pages automatically
     item: FactoryCustomerJobVersion
     for item in client.factory.list_org_factory_job_versions(
-        job_id=Uuid("<string>"),
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
         sort_by=CreatedAtSortMode.CREATED_AT_ASCENDING,
         limit=None,
         page_token=None,
@@ -2296,7 +2357,7 @@ async def test_list_org_factory_job_versions_async():
 
     # Iterate through all pages automatically
     iterator = client.factory.list_org_factory_job_versions(
-        job_id=Uuid("<string>"),
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
         sort_by=CreatedAtSortMode.CREATED_AT_ASCENDING,
         limit=None,
         page_token=None,
@@ -2311,7 +2372,7 @@ def test_create_org_factory_job_version():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryJobResponse = client.factory.create_org_factory_job_version(
-        job_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
     body: FactoryJobResponse = result
@@ -2326,7 +2387,7 @@ async def test_create_org_factory_job_version_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryJobResponse = await client.factory.create_org_factory_job_version(
-        job_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
 
@@ -2335,7 +2396,8 @@ def test_get_org_factory_job_thumbnail():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     client.factory.get_org_factory_job_thumbnail(
-        job_id=Uuid("<string>"), version_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        version_id=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
 
@@ -2347,7 +2409,8 @@ async def test_get_org_factory_job_thumbnail_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     await client.factory.get_org_factory_job_thumbnail(
-        job_id=Uuid("<string>"), version_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        version_id=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
 
@@ -2419,7 +2482,7 @@ async def test_create_org_member_async():
 def test_delete_org_member():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    client.orgs.delete_org_member(user_id=Uuid("<string>"))
+    client.orgs.delete_org_member(user_id=Uuid("00000000-0000-4000-8000-000000000001"))
 
 
 # OR run async
@@ -2429,14 +2492,18 @@ async def test_delete_org_member_async():
 
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    await client.orgs.delete_org_member(user_id=Uuid("<string>"))
+    await client.orgs.delete_org_member(
+        user_id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
 
 @pytest.mark.skip
 def test_get_org_member():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: OrgMember = client.orgs.get_org_member(user_id=Uuid("<string>"))
+    result: OrgMember = client.orgs.get_org_member(
+        user_id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
     body: OrgMember = result
     print(body)
@@ -2449,7 +2516,9 @@ async def test_get_org_member_async():
 
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: OrgMember = await client.orgs.get_org_member(user_id=Uuid("<string>"))
+    result: OrgMember = await client.orgs.get_org_member(
+        user_id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
 
 @pytest.mark.skip
@@ -2457,7 +2526,7 @@ def test_update_org_member():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: OrgMember = client.orgs.update_org_member(
-        user_id=Uuid("<string>"),
+        user_id=Uuid("00000000-0000-4000-8000-000000000001"),
         body=UpdateMemberToOrgBody(
             role=UserOrgRole.ADMIN,
         ),
@@ -2475,7 +2544,7 @@ async def test_update_org_member_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: OrgMember = await client.orgs.update_org_member(
-        user_id=Uuid("<string>"),
+        user_id=Uuid("00000000-0000-4000-8000-000000000001"),
         body=UpdateMemberToOrgBody(
             role=UserOrgRole.ADMIN,
         ),
@@ -2546,7 +2615,9 @@ async def test_create_org_oauth2_app_async():
 def test_delete_org_oauth2_app():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    client.oauth2.delete_org_oauth2_app(client_id=Uuid("<string>"))
+    client.oauth2.delete_org_oauth2_app(
+        client_id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
 
 # OR run async
@@ -2556,7 +2627,9 @@ async def test_delete_org_oauth2_app_async():
 
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    await client.oauth2.delete_org_oauth2_app(client_id=Uuid("<string>"))
+    await client.oauth2.delete_org_oauth2_app(
+        client_id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
 
 @pytest.mark.skip
@@ -2564,7 +2637,7 @@ def test_get_org_oauth2_app():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: OAuth2AppResponse = client.oauth2.get_org_oauth2_app(
-        client_id=Uuid("<string>")
+        client_id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
     body: OAuth2AppResponse = result
@@ -2579,7 +2652,7 @@ async def test_get_org_oauth2_app_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: OAuth2AppResponse = await client.oauth2.get_org_oauth2_app(
-        client_id=Uuid("<string>")
+        client_id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
 
@@ -2588,7 +2661,8 @@ def test_update_org_oauth2_app():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: OAuth2AppResponse = client.oauth2.update_org_oauth2_app(
-        client_id=Uuid("<string>"), body=UpdateOAuth2AppRequest()
+        client_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        body=UpdateOAuth2AppRequest(),
     )
 
     body: OAuth2AppResponse = result
@@ -2603,7 +2677,8 @@ async def test_update_org_oauth2_app_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: OAuth2AppResponse = await client.oauth2.update_org_oauth2_app(
-        client_id=Uuid("<string>"), body=UpdateOAuth2AppRequest()
+        client_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        body=UpdateOAuth2AppRequest(),
     )
 
 
@@ -3355,7 +3430,9 @@ def test_list_public_projects():
     # Iterate through all pages automatically
     item: PublicProjectResponse
     for item in client.projects.list_public_projects(
-        category_id=Uuid("<string>"), limit=None, page_token=None
+        category_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        limit=None,
+        page_token=None,
     ):
         print(item)
 
@@ -3369,7 +3446,9 @@ async def test_list_public_projects_async():
 
     # Iterate through all pages automatically
     iterator = client.projects.list_public_projects(
-        category_id=Uuid("<string>"), limit=None, page_token=None
+        category_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        limit=None,
+        page_token=None,
     )
     item: PublicProjectResponse
     async for item in iterator:
@@ -3381,7 +3460,7 @@ def test_get_public_project():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: PublicProjectResponse = client.projects.get_public_project(
-        id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
     body: PublicProjectResponse = result
@@ -3396,7 +3475,7 @@ async def test_get_public_project_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: PublicProjectResponse = await client.projects.get_public_project(
-        id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
 
@@ -3404,7 +3483,9 @@ async def test_get_public_project_async():
 def test_download_public_project():
     client = KittyCAD()
     with client.projects.download_public_project(
-        id=Uuid("<string>"), format=ProjectArchiveFormat.TAR, file_ids=["<string>"]
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
+        format=ProjectArchiveFormat.TAR,
+        file_ids=[Uuid("00000000-0000-4000-8000-000000000001")],
     ) as response:
         for chunk in response.iter_bytes():
             print(len(chunk))
@@ -3415,7 +3496,9 @@ def test_download_public_project():
 async def test_download_public_project_async():
     async with AsyncKittyCAD() as client:
         async with client.projects.download_public_project(
-            id=Uuid("<string>"), format=ProjectArchiveFormat.TAR, file_ids=["<string>"]
+            id=Uuid("00000000-0000-4000-8000-000000000001"),
+            format=ProjectArchiveFormat.TAR,
+            file_ids=[Uuid("00000000-0000-4000-8000-000000000001")],
         ) as response:
             async for chunk in response.aiter_bytes():
                 print(len(chunk))
@@ -3425,7 +3508,9 @@ async def test_download_public_project_async():
 def test_get_public_project_thumbnail():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    client.projects.get_public_project_thumbnail(id=Uuid("<string>"))
+    client.projects.get_public_project_thumbnail(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
 
 # OR run async
@@ -3435,7 +3520,9 @@ async def test_get_public_project_thumbnail_async():
 
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    await client.projects.get_public_project_thumbnail(id=Uuid("<string>"))
+    await client.projects.get_public_project_thumbnail(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
 
 @pytest.mark.skip
@@ -3443,7 +3530,7 @@ def test_delete_public_project_vote():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: PublicProjectVoteResponse = client.projects.delete_public_project_vote(
-        id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
     body: PublicProjectVoteResponse = result
@@ -3458,7 +3545,9 @@ async def test_delete_public_project_vote_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: PublicProjectVoteResponse = (
-        await client.projects.delete_public_project_vote(id=Uuid("<string>"))
+        await client.projects.delete_public_project_vote(
+            id=Uuid("00000000-0000-4000-8000-000000000001")
+        )
     )
 
 
@@ -3467,7 +3556,7 @@ def test_create_public_project_vote():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: PublicProjectVoteResponse = client.projects.create_public_project_vote(
-        id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
     body: PublicProjectVoteResponse = result
@@ -3482,7 +3571,9 @@ async def test_create_public_project_vote_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: PublicProjectVoteResponse = (
-        await client.projects.create_public_project_vote(id=Uuid("<string>"))
+        await client.projects.create_public_project_vote(
+            id=Uuid("00000000-0000-4000-8000-000000000001")
+        )
     )
 
 
@@ -3490,7 +3581,9 @@ async def test_create_public_project_vote_async():
 def test_download_shared_project():
     client = KittyCAD()
     with client.hidden.download_shared_project(
-        key="<string>", format=ProjectArchiveFormat.TAR, file_ids=["<string>"]
+        key="<string>",
+        format=ProjectArchiveFormat.TAR,
+        file_ids=[Uuid("00000000-0000-4000-8000-000000000001")],
     ) as response:
         for chunk in response.iter_bytes():
             print(len(chunk))
@@ -3501,7 +3594,9 @@ def test_download_shared_project():
 async def test_download_shared_project_async():
     async with AsyncKittyCAD() as client:
         async with client.hidden.download_shared_project(
-            key="<string>", format=ProjectArchiveFormat.TAR, file_ids=["<string>"]
+            key="<string>",
+            format=ProjectArchiveFormat.TAR,
+            file_ids=[Uuid("00000000-0000-4000-8000-000000000001")],
         ) as response:
             async for chunk in response.aiter_bytes():
                 print(len(chunk))
@@ -4007,7 +4102,8 @@ def test_delete_user_address():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     client.addresses.delete_user_address(
-        id=Uuid("<string>"), expected_revision=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
+        expected_revision=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
 
@@ -4019,7 +4115,8 @@ async def test_delete_user_address_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     await client.addresses.delete_user_address(
-        id=Uuid("<string>"), expected_revision=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
+        expected_revision=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
 
@@ -4027,7 +4124,9 @@ async def test_delete_user_address_async():
 def test_get_user_address():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: AddressResponse = client.addresses.get_user_address(id=Uuid("<string>"))
+    result: AddressResponse = client.addresses.get_user_address(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
     body: AddressResponse = result
     print(body)
@@ -4041,7 +4140,7 @@ async def test_get_user_address_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: AddressResponse = await client.addresses.get_user_address(
-        id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
 
@@ -4050,14 +4149,14 @@ def test_update_user_address():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: AddressResponse = client.addresses.update_user_address(
-        id=Uuid("<string>"),
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
         body=UpdateAddressRequest(
             contact=AddressContact(
                 company="<string>",
                 phone="<string>",
                 recipient="<string>",
             ),
-            expected_revision=Uuid("<string>"),
+            expected_revision=Uuid("00000000-0000-4000-8000-000000000001"),
             is_default_shipping=False,
             label="<string>",
             postal=AddressDetails(
@@ -4083,14 +4182,14 @@ async def test_update_user_address_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: AddressResponse = await client.addresses.update_user_address(
-        id=Uuid("<string>"),
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
         body=UpdateAddressRequest(
             contact=AddressContact(
                 company="<string>",
                 phone="<string>",
                 recipient="<string>",
             ),
-            expected_revision=Uuid("<string>"),
+            expected_revision=Uuid("00000000-0000-4000-8000-000000000001"),
             is_default_shipping=False,
             label="<string>",
             postal=AddressDetails(
@@ -4137,7 +4236,9 @@ async def test_user_list_api_calls_async():
 def test_get_api_call_for_user():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: ApiCallWithPrice = client.api_calls.get_api_call_for_user(id="<string>")
+    result: ApiCallWithPrice = client.api_calls.get_api_call_for_user(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
     body: ApiCallWithPrice = result
     print(body)
@@ -4151,7 +4252,7 @@ async def test_get_api_call_for_user_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ApiCallWithPrice = await client.api_calls.get_api_call_for_user(
-        id="<string>"
+        id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
 
@@ -4569,7 +4670,7 @@ def test_get_user_factory_job():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryCustomerJobDetail = client.factory.get_user_factory_job(
-        job_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
     body: FactoryCustomerJobDetail = result
@@ -4584,7 +4685,7 @@ async def test_get_user_factory_job_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryCustomerJobDetail = await client.factory.get_user_factory_job(
-        job_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
 
@@ -4593,7 +4694,7 @@ def test_cancel_user_factory_job():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryCustomerJobSummary = client.factory.cancel_user_factory_job(
-        job_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
     body: FactoryCustomerJobSummary = result
@@ -4608,7 +4709,7 @@ async def test_cancel_user_factory_job_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryCustomerJobSummary = await client.factory.cancel_user_factory_job(
-        job_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
 
@@ -4617,7 +4718,8 @@ def test_get_user_factory_job_file():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     client.factory.get_user_factory_job_file(
-        job_id=Uuid("<string>"), file_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        file_id=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
 
@@ -4629,7 +4731,8 @@ async def test_get_user_factory_job_file_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     await client.factory.get_user_factory_job_file(
-        job_id=Uuid("<string>"), file_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        file_id=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
 
@@ -4638,9 +4741,9 @@ def test_get_user_factory_quote():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryQuoteDetail = client.factory.get_user_factory_quote(
-        job_id=Uuid("<string>"),
-        quote_id=Uuid("<string>"),
-        payment_attempt_id=Uuid("<string>"),
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        quote_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        payment_attempt_id=Uuid("00000000-0000-4000-8000-000000000001"),
         use_credits=False,
     )
 
@@ -4656,9 +4759,9 @@ async def test_get_user_factory_quote_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryQuoteDetail = await client.factory.get_user_factory_quote(
-        job_id=Uuid("<string>"),
-        quote_id=Uuid("<string>"),
-        payment_attempt_id=Uuid("<string>"),
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        quote_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        payment_attempt_id=Uuid("00000000-0000-4000-8000-000000000001"),
         use_credits=False,
     )
 
@@ -4668,9 +4771,9 @@ def test_accept_user_factory_quote():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryQuoteAcceptance = client.factory.accept_user_factory_quote(
-        job_id=Uuid("<string>"),
-        quote_id=Uuid("<string>"),
-        payment_attempt_id=Uuid("<string>"),
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        quote_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        payment_attempt_id=Uuid("00000000-0000-4000-8000-000000000001"),
         use_credits=False,
         max_amount_due_cents=None,
     )
@@ -4687,9 +4790,9 @@ async def test_accept_user_factory_quote_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryQuoteAcceptance = await client.factory.accept_user_factory_quote(
-        job_id=Uuid("<string>"),
-        quote_id=Uuid("<string>"),
-        payment_attempt_id=Uuid("<string>"),
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        quote_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        payment_attempt_id=Uuid("00000000-0000-4000-8000-000000000001"),
         use_credits=False,
         max_amount_due_cents=None,
     )
@@ -4700,7 +4803,8 @@ def test_decline_user_factory_quote():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryCustomerJobSummary = client.factory.decline_user_factory_quote(
-        job_id=Uuid("<string>"), quote_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        quote_id=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
     body: FactoryCustomerJobSummary = result
@@ -4715,7 +4819,8 @@ async def test_decline_user_factory_quote_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryCustomerJobSummary = await client.factory.decline_user_factory_quote(
-        job_id=Uuid("<string>"), quote_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        quote_id=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
 
@@ -4726,7 +4831,7 @@ def test_list_user_factory_job_versions():
     # Iterate through all pages automatically
     item: FactoryCustomerJobVersion
     for item in client.factory.list_user_factory_job_versions(
-        job_id=Uuid("<string>"),
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
         sort_by=CreatedAtSortMode.CREATED_AT_ASCENDING,
         limit=None,
         page_token=None,
@@ -4743,7 +4848,7 @@ async def test_list_user_factory_job_versions_async():
 
     # Iterate through all pages automatically
     iterator = client.factory.list_user_factory_job_versions(
-        job_id=Uuid("<string>"),
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
         sort_by=CreatedAtSortMode.CREATED_AT_ASCENDING,
         limit=None,
         page_token=None,
@@ -4758,7 +4863,7 @@ def test_create_user_factory_job_version():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryJobResponse = client.factory.create_user_factory_job_version(
-        job_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
     body: FactoryJobResponse = result
@@ -4773,7 +4878,7 @@ async def test_create_user_factory_job_version_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryJobResponse = await client.factory.create_user_factory_job_version(
-        job_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
 
@@ -4782,7 +4887,8 @@ def test_get_user_factory_job_thumbnail():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     client.factory.get_user_factory_job_thumbnail(
-        job_id=Uuid("<string>"), version_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        version_id=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
 
@@ -4794,7 +4900,8 @@ async def test_get_user_factory_job_thumbnail_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     await client.factory.get_user_factory_job_thumbnail(
-        job_id=Uuid("<string>"), version_id=Uuid("<string>")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        version_id=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
 
@@ -4906,7 +5013,9 @@ async def test_create_user_oauth2_app_async():
 def test_delete_user_oauth2_app():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    client.oauth2.delete_user_oauth2_app(client_id=Uuid("<string>"))
+    client.oauth2.delete_user_oauth2_app(
+        client_id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
 
 # OR run async
@@ -4916,7 +5025,9 @@ async def test_delete_user_oauth2_app_async():
 
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    await client.oauth2.delete_user_oauth2_app(client_id=Uuid("<string>"))
+    await client.oauth2.delete_user_oauth2_app(
+        client_id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
 
 @pytest.mark.skip
@@ -4924,7 +5035,7 @@ def test_get_user_oauth2_app():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: OAuth2AppResponse = client.oauth2.get_user_oauth2_app(
-        client_id=Uuid("<string>")
+        client_id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
     body: OAuth2AppResponse = result
@@ -4939,7 +5050,7 @@ async def test_get_user_oauth2_app_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: OAuth2AppResponse = await client.oauth2.get_user_oauth2_app(
-        client_id=Uuid("<string>")
+        client_id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
 
@@ -4948,7 +5059,8 @@ def test_update_user_oauth2_app():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: OAuth2AppResponse = client.oauth2.update_user_oauth2_app(
-        client_id=Uuid("<string>"), body=UpdateOAuth2AppRequest()
+        client_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        body=UpdateOAuth2AppRequest(),
     )
 
     body: OAuth2AppResponse = result
@@ -4963,7 +5075,8 @@ async def test_update_user_oauth2_app_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: OAuth2AppResponse = await client.oauth2.update_user_oauth2_app(
-        client_id=Uuid("<string>"), body=UpdateOAuth2AppRequest()
+        client_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        body=UpdateOAuth2AppRequest(),
     )
 
 
@@ -5453,7 +5566,7 @@ def test_delete_project_library():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     client.projects.delete_project_library(
-        id=Uuid("<string>"), expected_revision="<string>"
+        id=Uuid("00000000-0000-4000-8000-000000000001"), expected_revision="<string>"
     )
 
 
@@ -5465,7 +5578,7 @@ async def test_delete_project_library_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     await client.projects.delete_project_library(
-        id=Uuid("<string>"), expected_revision="<string>"
+        id=Uuid("00000000-0000-4000-8000-000000000001"), expected_revision="<string>"
     )
 
 
@@ -5474,7 +5587,7 @@ def test_rename_project_library():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ProjectLibraryResponse = client.projects.rename_project_library(
-        id=Uuid("<string>"),
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
         body=RenameProjectLibraryRequest(
             expected_revision="<string>",
             name="<string>",
@@ -5493,7 +5606,7 @@ async def test_rename_project_library_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ProjectLibraryResponse = await client.projects.rename_project_library(
-        id=Uuid("<string>"),
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
         body=RenameProjectLibraryRequest(
             expected_revision="<string>",
             name="<string>",
@@ -5508,7 +5621,7 @@ def test_list_library_projects():
     # Iterate through all pages automatically
     item: ProjectSummaryResponse
     for item in client.projects.list_library_projects(
-        id=Uuid("<string>"), limit=None, page_token=None
+        id=Uuid("00000000-0000-4000-8000-000000000001"), limit=None, page_token=None
     ):
         print(item)
 
@@ -5522,7 +5635,7 @@ async def test_list_library_projects_async():
 
     # Iterate through all pages automatically
     iterator = client.projects.list_library_projects(
-        id=Uuid("<string>"), limit=None, page_token=None
+        id=Uuid("00000000-0000-4000-8000-000000000001"), limit=None, page_token=None
     )
     item: ProjectSummaryResponse
     async for item in iterator:
@@ -5563,7 +5676,7 @@ def test_create_project():
 
     result: ProjectResponse = client.projects.create_project(
         body=CreateProjectRequest(
-            category_ids=[Uuid("<string>")],
+            category_ids=[Uuid("00000000-0000-4000-8000-000000000001")],
             description="<string>",
             entrypoint_path="<string>",
             title="<string>",
@@ -5587,7 +5700,7 @@ async def test_create_project_async():
 
     result: ProjectResponse = await client.projects.create_project(
         body=CreateProjectRequest(
-            category_ids=[Uuid("<string>")],
+            category_ids=[Uuid("00000000-0000-4000-8000-000000000001")],
             description="<string>",
             entrypoint_path="<string>",
             title="<string>",
@@ -5603,7 +5716,7 @@ async def test_create_project_async():
 def test_delete_project():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    client.projects.delete_project(id=Uuid("<string>"))
+    client.projects.delete_project(id=Uuid("00000000-0000-4000-8000-000000000001"))
 
 
 # OR run async
@@ -5613,14 +5726,18 @@ async def test_delete_project_async():
 
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    await client.projects.delete_project(id=Uuid("<string>"))
+    await client.projects.delete_project(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
 
 @pytest.mark.skip
 def test_get_project():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: ProjectResponse = client.projects.get_project(id=Uuid("<string>"))
+    result: ProjectResponse = client.projects.get_project(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
     body: ProjectResponse = result
     print(body)
@@ -5633,7 +5750,9 @@ async def test_get_project_async():
 
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: ProjectResponse = await client.projects.get_project(id=Uuid("<string>"))
+    result: ProjectResponse = await client.projects.get_project(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
 
 @pytest.mark.skip
@@ -5641,9 +5760,9 @@ def test_update_project():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ProjectResponse = client.projects.update_project(
-        id=Uuid("<string>"),
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
         body=UpdateProjectRequest(
-            category_ids=[Uuid("<string>")],
+            category_ids=[Uuid("00000000-0000-4000-8000-000000000001")],
             description="<string>",
             entrypoint_path="<string>",
             title="<string>",
@@ -5666,9 +5785,9 @@ async def test_update_project_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ProjectResponse = await client.projects.update_project(
-        id=Uuid("<string>"),
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
         body=UpdateProjectRequest(
-            category_ids=[Uuid("<string>")],
+            category_ids=[Uuid("00000000-0000-4000-8000-000000000001")],
             description="<string>",
             entrypoint_path="<string>",
             title="<string>",
@@ -5684,7 +5803,9 @@ async def test_update_project_async():
 def test_download_project():
     client = KittyCAD()
     with client.projects.download_project(
-        id=Uuid("<string>"), format=ProjectArchiveFormat.TAR, file_ids=["<string>"]
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
+        format=ProjectArchiveFormat.TAR,
+        file_ids=[Uuid("00000000-0000-4000-8000-000000000001")],
     ) as response:
         for chunk in response.iter_bytes():
             print(len(chunk))
@@ -5695,7 +5816,9 @@ def test_download_project():
 async def test_download_project_async():
     async with AsyncKittyCAD() as client:
         async with client.projects.download_project(
-            id=Uuid("<string>"), format=ProjectArchiveFormat.TAR, file_ids=["<string>"]
+            id=Uuid("00000000-0000-4000-8000-000000000001"),
+            format=ProjectArchiveFormat.TAR,
+            file_ids=[Uuid("00000000-0000-4000-8000-000000000001")],
         ) as response:
             async for chunk in response.aiter_bytes():
                 print(len(chunk))
@@ -5706,7 +5829,7 @@ def test_update_project_library():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ProjectResponse = client.projects.update_project_library(
-        id=Uuid("<string>"),
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
         body=UpdateProjectLibraryRequest(
             expected_revision="<string>",
         ),
@@ -5724,7 +5847,7 @@ async def test_update_project_library_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ProjectResponse = await client.projects.update_project_library(
-        id=Uuid("<string>"),
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
         body=UpdateProjectLibraryRequest(
             expected_revision="<string>",
         ),
@@ -5735,7 +5858,9 @@ async def test_update_project_library_async():
 def test_delete_project_organization():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    client.projects.delete_project_organization(id=Uuid("<string>"))
+    client.projects.delete_project_organization(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
 
 # OR run async
@@ -5745,7 +5870,9 @@ async def test_delete_project_organization_async():
 
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    await client.projects.delete_project_organization(id=Uuid("<string>"))
+    await client.projects.delete_project_organization(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
 
 @pytest.mark.skip
@@ -5753,7 +5880,7 @@ def test_update_project_organization():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ProjectResponse = client.projects.update_project_organization(
-        id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
     body: ProjectResponse = result
@@ -5768,7 +5895,7 @@ async def test_update_project_organization_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ProjectResponse = await client.projects.update_project_organization(
-        id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
 
@@ -5776,7 +5903,9 @@ async def test_update_project_organization_async():
 def test_publish_project():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: ProjectResponse = client.projects.publish_project(id=Uuid("<string>"))
+    result: ProjectResponse = client.projects.publish_project(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
     body: ProjectResponse = result
     print(body)
@@ -5789,7 +5918,9 @@ async def test_publish_project_async():
 
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: ProjectResponse = await client.projects.publish_project(id=Uuid("<string>"))
+    result: ProjectResponse = await client.projects.publish_project(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
 
 @pytest.mark.skip
@@ -5799,7 +5930,7 @@ def test_list_project_share_links():
     # Iterate through all pages automatically
     item: ProjectShareLinkResponse
     for item in client.projects.list_project_share_links(
-        id=Uuid("<string>"), limit=None, page_token=None
+        id=Uuid("00000000-0000-4000-8000-000000000001"), limit=None, page_token=None
     ):
         print(item)
 
@@ -5813,7 +5944,7 @@ async def test_list_project_share_links_async():
 
     # Iterate through all pages automatically
     iterator = client.projects.list_project_share_links(
-        id=Uuid("<string>"), limit=None, page_token=None
+        id=Uuid("00000000-0000-4000-8000-000000000001"), limit=None, page_token=None
     )
     item: ProjectShareLinkResponse
     async for item in iterator:
@@ -5825,7 +5956,7 @@ def test_create_project_share_link():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ProjectShareLinkResponse = client.projects.create_project_share_link(
-        id=Uuid("<string>"),
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
         body=CreateProjectShareLinkRequest(
             access_mode=KclProjectShareLinkAccessMode.ANYONE_WITH_LINK,
         ),
@@ -5843,7 +5974,7 @@ async def test_create_project_share_link_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ProjectShareLinkResponse = await client.projects.create_project_share_link(
-        id=Uuid("<string>"),
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
         body=CreateProjectShareLinkRequest(
             access_mode=KclProjectShareLinkAccessMode.ANYONE_WITH_LINK,
         ),
@@ -5854,7 +5985,9 @@ async def test_create_project_share_link_async():
 def test_delete_project_share_link():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    client.projects.delete_project_share_link(id=Uuid("<string>"), key="<string>")
+    client.projects.delete_project_share_link(
+        id=Uuid("00000000-0000-4000-8000-000000000001"), key="<string>"
+    )
 
 
 # OR run async
@@ -5864,14 +5997,18 @@ async def test_delete_project_share_link_async():
 
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    await client.projects.delete_project_share_link(id=Uuid("<string>"), key="<string>")
+    await client.projects.delete_project_share_link(
+        id=Uuid("00000000-0000-4000-8000-000000000001"), key="<string>"
+    )
 
 
 @pytest.mark.skip
 def test_get_project_thumbnail():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    client.projects.get_project_thumbnail(id=Uuid("<string>"))
+    client.projects.get_project_thumbnail(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
 
 # OR run async
@@ -5881,7 +6018,9 @@ async def test_get_project_thumbnail_async():
 
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    await client.projects.get_project_thumbnail(id=Uuid("<string>"))
+    await client.projects.get_project_thumbnail(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
 
 @pytest.mark.skip
@@ -5891,7 +6030,7 @@ def test_list_project_versions():
     # Iterate through all pages automatically
     item: ProjectVersionSummaryResponse
     for item in client.projects.list_project_versions(
-        id=Uuid("<string>"), limit=None, page_token=None
+        id=Uuid("00000000-0000-4000-8000-000000000001"), limit=None, page_token=None
     ):
         print(item)
 
@@ -5905,7 +6044,7 @@ async def test_list_project_versions_async():
 
     # Iterate through all pages automatically
     iterator = client.projects.list_project_versions(
-        id=Uuid("<string>"), limit=None, page_token=None
+        id=Uuid("00000000-0000-4000-8000-000000000001"), limit=None, page_token=None
     )
     item: ProjectVersionSummaryResponse
     async for item in iterator:
@@ -5917,12 +6056,12 @@ def test_create_project_version():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: CreateProjectVersionResponse = client.projects.create_project_version(
-        id=Uuid("<string>"),
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
         idempotency_key="<string>",
         body=CreateProjectVersionRequest(
             description="<string>",
             entrypoint_path="<string>",
-            parent_version_id=Uuid("<string>"),
+            parent_version_id=Uuid("00000000-0000-4000-8000-000000000001"),
             title="<string>",
         ),
         file_attachments={
@@ -5943,12 +6082,12 @@ async def test_create_project_version_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: CreateProjectVersionResponse = await client.projects.create_project_version(
-        id=Uuid("<string>"),
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
         idempotency_key="<string>",
         body=CreateProjectVersionRequest(
             description="<string>",
             entrypoint_path="<string>",
-            parent_version_id=Uuid("<string>"),
+            parent_version_id=Uuid("00000000-0000-4000-8000-000000000001"),
             title="<string>",
         ),
         file_attachments={
@@ -5963,7 +6102,8 @@ def test_get_project_version():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ProjectVersionDetailResponse = client.projects.get_project_version(
-        id=Uuid("<string>"), version_id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
+        version_id=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
     body: ProjectVersionDetailResponse = result
@@ -5978,7 +6118,8 @@ async def test_get_project_version_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ProjectVersionDetailResponse = await client.projects.get_project_version(
-        id=Uuid("<string>"), version_id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
+        version_id=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
 
@@ -5986,10 +6127,10 @@ async def test_get_project_version_async():
 def test_download_project_version():
     client = KittyCAD()
     with client.projects.download_project_version(
-        id=Uuid("<string>"),
-        version_id=Uuid("<string>"),
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
+        version_id=Uuid("00000000-0000-4000-8000-000000000001"),
         format=ProjectArchiveFormat.TAR,
-        file_ids=["<string>"],
+        file_ids=[Uuid("00000000-0000-4000-8000-000000000001")],
     ) as response:
         for chunk in response.iter_bytes():
             print(len(chunk))
@@ -6000,10 +6141,10 @@ def test_download_project_version():
 async def test_download_project_version_async():
     async with AsyncKittyCAD() as client:
         async with client.projects.download_project_version(
-            id=Uuid("<string>"),
-            version_id=Uuid("<string>"),
+            id=Uuid("00000000-0000-4000-8000-000000000001"),
+            version_id=Uuid("00000000-0000-4000-8000-000000000001"),
             format=ProjectArchiveFormat.TAR,
-            file_ids=["<string>"],
+            file_ids=[Uuid("00000000-0000-4000-8000-000000000001")],
         ) as response:
             async for chunk in response.aiter_bytes():
                 print(len(chunk))
@@ -6014,7 +6155,8 @@ def test_get_project_version_thumbnail():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     client.projects.get_project_version_thumbnail(
-        id=Uuid("<string>"), version_id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
+        version_id=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
 
@@ -6026,7 +6168,8 @@ async def test_get_project_version_thumbnail_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     await client.projects.get_project_version_thumbnail(
-        id=Uuid("<string>"), version_id=Uuid("<string>")
+        id=Uuid("00000000-0000-4000-8000-000000000001"),
+        version_id=Uuid("00000000-0000-4000-8000-000000000001"),
     )
 
 
@@ -6179,7 +6322,7 @@ def test_list_text_to_cad_parts_for_user():
     item: TextToCadResponse
     for item in client.ml.list_text_to_cad_parts_for_user(
         sort_by=CreatedAtSortMode.CREATED_AT_ASCENDING,
-        conversation_id=Uuid("<string>"),
+        conversation_id=Uuid("00000000-0000-4000-8000-000000000001"),
         limit=None,
         page_token=None,
         no_models=None,
@@ -6198,7 +6341,7 @@ async def test_list_text_to_cad_parts_for_user_async():
     # Iterate through all pages automatically
     iterator = client.ml.list_text_to_cad_parts_for_user(
         sort_by=CreatedAtSortMode.CREATED_AT_ASCENDING,
-        conversation_id=Uuid("<string>"),
+        conversation_id=Uuid("00000000-0000-4000-8000-000000000001"),
         limit=None,
         page_token=None,
         no_models=None,
@@ -6213,7 +6356,9 @@ async def test_list_text_to_cad_parts_for_user_async():
 def test_get_text_to_cad_part_for_user():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: TextToCadResponse = client.ml.get_text_to_cad_part_for_user(id="<string>")
+    result: TextToCadResponse = client.ml.get_text_to_cad_part_for_user(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
     body: TextToCadResponse = result
     print(body)
@@ -6227,7 +6372,7 @@ async def test_get_text_to_cad_part_for_user_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: TextToCadResponse = await client.ml.get_text_to_cad_part_for_user(
-        id="<string>"
+        id=Uuid("00000000-0000-4000-8000-000000000001")
     )
 
 
@@ -6236,7 +6381,7 @@ def test_create_text_to_cad_part_feedback():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     client.ml.create_text_to_cad_part_feedback(
-        id="<string>", feedback=MlFeedback.THUMBS_UP
+        id=Uuid("00000000-0000-4000-8000-000000000001"), feedback=MlFeedback.THUMBS_UP
     )
 
 
@@ -6248,7 +6393,7 @@ async def test_create_text_to_cad_part_feedback_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     await client.ml.create_text_to_cad_part_feedback(
-        id="<string>", feedback=MlFeedback.THUMBS_UP
+        id=Uuid("00000000-0000-4000-8000-000000000001"), feedback=MlFeedback.THUMBS_UP
     )
 
 
@@ -6577,7 +6722,9 @@ def test_ml_reasoning_ws():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     # Connect to the websocket.
-    with client.ml.ml_reasoning_ws(id="<string>") as websocket:
+    with client.ml.ml_reasoning_ws(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    ) as websocket:
         # Send a message.
         websocket.send(
             MlCopilotClientMessage(
@@ -6600,7 +6747,9 @@ async def test_ml_reasoning_ws_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     # Connect to the websocket.
-    websocket = await client.ml.ml_reasoning_ws(id="<string>")
+    websocket = await client.ml.ml_reasoning_ws(
+        id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
 
     # Send a message.
     await websocket.send("{}")
@@ -6637,10 +6786,10 @@ def test_modeling_commands_ws():
                 OptionModelingCmdReq(
                     cmd=ModelingCmd(
                         OptionEdgeGetLength(
-                            edge_id="<string>",
+                            edge_id=Uuid("00000000-0000-4000-8000-000000000001"),
                         )
                     ),
-                    cmd_id=ModelingCmdId("<string>"),
+                    cmd_id=ModelingCmdId("00000000-0000-4000-8000-000000000001"),
                 )
             )
         )

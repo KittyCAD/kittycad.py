@@ -12,6 +12,7 @@ from typing import (
     TypeVar,
     Union,
 )
+from uuid import UUID
 
 import attr
 from pydantic import BaseModel, RootModel
@@ -60,7 +61,28 @@ def serialize_request_body(body: Any) -> str:
         payload = _restore_explicit_nulls(body, payload)
         return json.dumps(payload, separators=(",", ":"))
 
-    return json.dumps(body, separators=(",", ":"))
+    return json.dumps(_stringify_uuids(body), separators=(",", ":"))
+
+
+def serialize_bson_body(body: Any) -> Any:
+    """Keep BSON bytes and dates while encoding UUIDs as API strings."""
+    if isinstance(body, BaseModel):
+        body = _restore_explicit_nulls(
+            body, body.model_dump(by_alias=True, exclude_none=True)
+        )
+    return _stringify_uuids(body)
+
+
+def _stringify_uuids(value: Any) -> Any:
+    if isinstance(value, UUID):
+        return str(value)
+    if isinstance(value, dict):
+        return {
+            _stringify_uuids(key): _stringify_uuids(item) for key, item in value.items()
+        }
+    if isinstance(value, (list, tuple)):
+        return [_stringify_uuids(item) for item in value]
+    return value
 
 
 def _restore_explicit_nulls(value: Any, payload: Any) -> Any:
@@ -101,4 +123,10 @@ def _serialized_field_name(field_name: str, field: Any) -> str:
     return field_name
 
 
-__all__ = ["File", "Response", "FileJsonType", "serialize_request_body"]
+__all__ = [
+    "File",
+    "Response",
+    "FileJsonType",
+    "serialize_request_body",
+    "serialize_bson_body",
+]

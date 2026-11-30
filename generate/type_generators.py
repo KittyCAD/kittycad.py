@@ -133,7 +133,8 @@ def generate_primitive_type(path: str, name: str, schema: dict, template_name: s
 
 def generate_string_type(path: str, name: str, schema: dict, type_name: str):
     """Generate a string type using the generic primitive generator."""
-    generate_primitive_type(path, name, schema, "str.py.jinja2")
+    template = "uuid.py.jinja2" if schema.get("format") == "uuid" else "str.py.jinja2"
+    generate_primitive_type(path, name, schema, template)
 
 
 def generate_integer_type(path: str, name: str, schema: dict, type_name: str):

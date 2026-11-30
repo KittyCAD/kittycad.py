@@ -20,7 +20,7 @@ from kittycad.models import (
 ID = Uuid(str(uuid4()))
 NOW = "2026-11-17T00:00:00Z"
 JOB = dict(
-    id=ID,
+    id=str(ID),
     status="queued",
     runtime_id="cad",
     compute_profile_id="cpu",
@@ -30,7 +30,7 @@ JOB = dict(
     created_at=NOW,
     updated_at=NOW,
 )
-INPUT = {"id": ID, "byte_length": 4, "sha256": "0" * 64}
+INPUT = {"id": str(ID), "byte_length": 4, "sha256": "0" * 64}
 BODY = ExecutionJobCreateRequest(
     command=["tool"], compute_profile_id="cpu", runtime_id="cad", timeout_seconds=60
 )
