@@ -7,6 +7,7 @@ from kittycad import AsyncKittyCAD, KittyCAD
 from kittycad.models import (
     AccountProvider,
     AddressResponse,
+    AddressVerificationResponse,
     AggregateUsageCollectionThresholdView,
     Announcement,
     ApiCallWithPrice,
@@ -100,6 +101,7 @@ from kittycad.models import (
 )
 from kittycad.models.add_org_member import AddOrgMember
 from kittycad.models.address_contact import AddressContact
+from kittycad.models.address_content import AddressContent
 from kittycad.models.address_details import AddressDetails
 from kittycad.models.aggregate_usage_collection_threshold_set import (
     AggregateUsageCollectionThresholdSet,
@@ -107,8 +109,10 @@ from kittycad.models.aggregate_usage_collection_threshold_set import (
 from kittycad.models.api_token_uuid import ApiTokenUuid
 from kittycad.models.axis import Axis
 from kittycad.models.axis_direction_pair import AxisDirectionPair
+from kittycad.models.base64data import Base64Data
 from kittycad.models.billing_info import BillingInfo
 from kittycad.models.client_error_report import ClientErrorReport
+from kittycad.models.client_metrics import ClientMetrics
 from kittycad.models.code_language import CodeLanguage
 from kittycad.models.code_option import CodeOption
 from kittycad.models.conversion_params import ConversionParams
@@ -136,12 +140,14 @@ from kittycad.models.execution_job_input import ExecutionJobInput
 from kittycad.models.execution_job_output import ExecutionJobOutput
 from kittycad.models.execution_job_status import ExecutionJobStatus
 from kittycad.models.execution_log_stream import ExecutionLogStream
-from kittycad.models.fbx_storage import FbxStorage
 from kittycad.models.file_export_format import FileExportFormat
 from kittycad.models.file_import_format import FileImportFormat
 from kittycad.models.id_sort_mode import IdSortMode
-from kittycad.models.idp_metadata_source import IdpMetadataSource, OptionUrl
-from kittycad.models.input_format3d import InputFormat3d, OptionCatia
+from kittycad.models.idp_metadata_source import (
+    IdpMetadataSource,
+    OptionBase64EncodedXml,
+)
+from kittycad.models.input_format3d import InputFormat3d, OptionObj
 from kittycad.models.kcl_code_completion_params import KclCodeCompletionParams
 from kittycad.models.kcl_code_completion_request import KclCodeCompletionRequest
 from kittycad.models.kcl_project_library_source import KclProjectLibrarySource
@@ -150,20 +156,22 @@ from kittycad.models.kcl_project_share_link_access_mode import (
 )
 from kittycad.models.kcl_version import KclVersion
 from kittycad.models.lenient_url import LenientUrl
+from kittycad.models.ml_copilot_client_command import MlCopilotClientCommand
 from kittycad.models.ml_copilot_client_message import (
     OptionHeaders,
-    OptionProjectContext,
+    OptionUpdateClientCommandSchema,
 )
 from kittycad.models.ml_copilot_replay_attachment_mode import (
     MlCopilotReplayAttachmentMode,
 )
 from kittycad.models.ml_feedback import MlFeedback
-from kittycad.models.modeling_cmd import ModelingCmd, OptionEdgeGetLength, Uuid
-from kittycad.models.modeling_cmd_id import ModelingCmdId
 from kittycad.models.o_auth2_app_grant_type import OAuth2AppGrantType
 from kittycad.models.org_dataset_source import OrgDatasetSource
 from kittycad.models.org_details import OrgDetails
-from kittycad.models.output_format3d import OptionFbx, OutputFormat3d
+from kittycad.models.output_format3d import (
+    OptionObj as OutputFormat3dOptionObj,
+    OutputFormat3d,
+)
 from kittycad.models.post_effect_type import PostEffectType
 from kittycad.models.privacy_settings import PrivacySettings
 from kittycad.models.project_access_scope import ProjectAccessScope
@@ -209,7 +217,8 @@ from kittycad.models.update_shortlink_request import UpdateShortlinkRequest
 from kittycad.models.update_user import UpdateUser
 from kittycad.models.user_identifier import UserIdentifier
 from kittycad.models.user_org_role import UserOrgRole
-from kittycad.models.web_socket_request import OptionModelingCmdReq
+from kittycad.models.uuid import Uuid
+from kittycad.models.web_socket_request import OptionMetricsResponse
 from kittycad.models.website_sales_form import WebsiteSalesForm
 from kittycad.models.website_support_form import WebsiteSupportForm
 from kittycad.models.zoo_product_subscriptions_org_request import (
@@ -859,12 +868,7 @@ def test_create_file_conversion_options():
     result: FileConversion = client.file.create_file_conversion_options(
         body=ConversionParams(
             output_format=OutputFormat3d(
-                OptionFbx(
-                    storage=FbxStorage.ASCII,
-                )
-            ),
-            src_format=InputFormat3d(
-                OptionCatia(
+                OutputFormat3dOptionObj(
                     coords=System(
                         forward=AxisDirectionPair(
                             axis=Axis.Y,
@@ -875,7 +879,22 @@ def test_create_file_conversion_options():
                             direction=Direction.POSITIVE,
                         ),
                     ),
-                    split_closed_faces=False,
+                    units=UnitLength.CM,
+                )
+            ),
+            src_format=InputFormat3d(
+                OptionObj(
+                    coords=System(
+                        forward=AxisDirectionPair(
+                            axis=Axis.Y,
+                            direction=Direction.POSITIVE,
+                        ),
+                        up=AxisDirectionPair(
+                            axis=Axis.Y,
+                            direction=Direction.POSITIVE,
+                        ),
+                    ),
+                    units=UnitLength.CM,
                 )
             ),
         ),
@@ -899,12 +918,7 @@ async def test_create_file_conversion_options_async():
     result: FileConversion = await client.file.create_file_conversion_options(
         body=ConversionParams(
             output_format=OutputFormat3d(
-                OptionFbx(
-                    storage=FbxStorage.ASCII,
-                )
-            ),
-            src_format=InputFormat3d(
-                OptionCatia(
+                OutputFormat3dOptionObj(
                     coords=System(
                         forward=AxisDirectionPair(
                             axis=Axis.Y,
@@ -915,7 +929,22 @@ async def test_create_file_conversion_options_async():
                             direction=Direction.POSITIVE,
                         ),
                     ),
-                    split_closed_faces=False,
+                    units=UnitLength.CM,
+                )
+            ),
+            src_format=InputFormat3d(
+                OptionObj(
+                    coords=System(
+                        forward=AxisDirectionPair(
+                            axis=Axis.Y,
+                            direction=Direction.POSITIVE,
+                        ),
+                        up=AxisDirectionPair(
+                            axis=Axis.Y,
+                            direction=Direction.POSITIVE,
+                        ),
+                    ),
+                    units=UnitLength.CM,
                 )
             ),
         ),
@@ -1872,23 +1901,23 @@ async def test_update_org_dataset_async():
 
 @pytest.mark.skip
 def test_download_org_dataset_successful_kcl_bulk():
-    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
-
-    client.orgs.download_org_dataset_successful_kcl_bulk(
+    client = KittyCAD()
+    with client.orgs.download_org_dataset_successful_kcl_bulk(
         id=Uuid("00000000-0000-4000-8000-000000000001")
-    )
+    ) as response:
+        for chunk in response.iter_bytes():
+            print(len(chunk))
 
 
-# OR run async
 @pytest.mark.asyncio
 @pytest.mark.skip
 async def test_download_org_dataset_successful_kcl_bulk_async():
-
-    client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
-
-    await client.orgs.download_org_dataset_successful_kcl_bulk(
-        id=Uuid("00000000-0000-4000-8000-000000000001")
-    )
+    async with AsyncKittyCAD() as client:
+        async with client.orgs.download_org_dataset_successful_kcl_bulk(
+            id=Uuid("00000000-0000-4000-8000-000000000001")
+        ) as response:
+            async for chunk in response.aiter_bytes():
+                print(len(chunk))
 
 
 @pytest.mark.skip
@@ -1961,25 +1990,25 @@ async def test_get_org_dataset_conversion_async():
 
 @pytest.mark.skip
 def test_download_org_dataset_conversion_original():
-    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
-
-    client.orgs.download_org_dataset_conversion_original(
+    client = KittyCAD()
+    with client.orgs.download_org_dataset_conversion_original(
         id=Uuid("00000000-0000-4000-8000-000000000001"),
         conversion_id=Uuid("00000000-0000-4000-8000-000000000001"),
-    )
+    ) as response:
+        for chunk in response.iter_bytes():
+            print(len(chunk))
 
 
-# OR run async
 @pytest.mark.asyncio
 @pytest.mark.skip
 async def test_download_org_dataset_conversion_original_async():
-
-    client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
-
-    await client.orgs.download_org_dataset_conversion_original(
-        id=Uuid("00000000-0000-4000-8000-000000000001"),
-        conversion_id=Uuid("00000000-0000-4000-8000-000000000001"),
-    )
+    async with AsyncKittyCAD() as client:
+        async with client.orgs.download_org_dataset_conversion_original(
+            id=Uuid("00000000-0000-4000-8000-000000000001"),
+            conversion_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        ) as response:
+            async for chunk in response.aiter_bytes():
+                print(len(chunk))
 
 
 @pytest.mark.skip
@@ -3142,8 +3171,8 @@ def test_create_org_saml_idp():
         body=SamlIdentityProviderCreate(
             idp_entity_id="<string>",
             idp_metadata_source=IdpMetadataSource(
-                OptionUrl(
-                    url="<string>",
+                OptionBase64EncodedXml(
+                    data=Base64Data(b"<bytes>"),
                 )
             ),
             technical_contact_email="<string>",
@@ -3165,8 +3194,8 @@ async def test_create_org_saml_idp_async():
         body=SamlIdentityProviderCreate(
             idp_entity_id="<string>",
             idp_metadata_source=IdpMetadataSource(
-                OptionUrl(
-                    url="<string>",
+                OptionBase64EncodedXml(
+                    data=Base64Data(b"<bytes>"),
                 )
             ),
             technical_contact_email="<string>",
@@ -3182,8 +3211,8 @@ def test_update_org_saml_idp():
         body=SamlIdentityProviderCreate(
             idp_entity_id="<string>",
             idp_metadata_source=IdpMetadataSource(
-                OptionUrl(
-                    url="<string>",
+                OptionBase64EncodedXml(
+                    data=Base64Data(b"<bytes>"),
                 )
             ),
             technical_contact_email="<string>",
@@ -3205,8 +3234,8 @@ async def test_update_org_saml_idp_async():
         body=SamlIdentityProviderCreate(
             idp_entity_id="<string>",
             idp_metadata_source=IdpMetadataSource(
-                OptionUrl(
-                    url="<string>",
+                OptionBase64EncodedXml(
+                    data=Base64Data(b"<bytes>"),
                 )
             ),
             technical_contact_email="<string>",
@@ -3506,23 +3535,23 @@ async def test_download_public_project_async():
 
 @pytest.mark.skip
 def test_get_public_project_thumbnail():
-    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
-
-    client.projects.get_public_project_thumbnail(
+    client = KittyCAD()
+    with client.projects.get_public_project_thumbnail(
         id=Uuid("00000000-0000-4000-8000-000000000001")
-    )
+    ) as response:
+        for chunk in response.iter_bytes():
+            print(len(chunk))
 
 
-# OR run async
 @pytest.mark.asyncio
 @pytest.mark.skip
 async def test_get_public_project_thumbnail_async():
-
-    client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
-
-    await client.projects.get_public_project_thumbnail(
-        id=Uuid("00000000-0000-4000-8000-000000000001")
-    )
+    async with AsyncKittyCAD() as client:
+        async with client.projects.get_public_project_thumbnail(
+            id=Uuid("00000000-0000-4000-8000-000000000001")
+        ) as response:
+            async for chunk in response.aiter_bytes():
+                print(len(chunk))
 
 
 @pytest.mark.skip
@@ -4011,6 +4040,58 @@ async def test_update_user_self_async():
             last_name="<string>",
             phone="<string>",
             username="<string>",
+        )
+    )
+
+
+@pytest.mark.skip
+def test_verify_user_address():
+    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+    result: AddressVerificationResponse = client.addresses.verify_user_address(
+        body=AddressContent(
+            contact=AddressContact(
+                company="<string>",
+                phone="<string>",
+                recipient="<string>",
+            ),
+            postal=AddressDetails(
+                city="<string>",
+                country=CountryCode("<string>"),
+                state="<string>",
+                street1="<string>",
+                street2="<string>",
+                zip="<string>",
+            ),
+        )
+    )
+
+    body: AddressVerificationResponse = result
+    print(body)
+
+
+# OR run async
+@pytest.mark.asyncio
+@pytest.mark.skip
+async def test_verify_user_address_async():
+
+    client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+    result: AddressVerificationResponse = await client.addresses.verify_user_address(
+        body=AddressContent(
+            contact=AddressContact(
+                company="<string>",
+                phone="<string>",
+                recipient="<string>",
+            ),
+            postal=AddressDetails(
+                city="<string>",
+                country=CountryCode("<string>"),
+                state="<string>",
+                street1="<string>",
+                street2="<string>",
+                zip="<string>",
+            ),
         )
     )
 
@@ -6004,23 +6085,23 @@ async def test_delete_project_share_link_async():
 
 @pytest.mark.skip
 def test_get_project_thumbnail():
-    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
-
-    client.projects.get_project_thumbnail(
+    client = KittyCAD()
+    with client.projects.get_project_thumbnail(
         id=Uuid("00000000-0000-4000-8000-000000000001")
-    )
+    ) as response:
+        for chunk in response.iter_bytes():
+            print(len(chunk))
 
 
-# OR run async
 @pytest.mark.asyncio
 @pytest.mark.skip
 async def test_get_project_thumbnail_async():
-
-    client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
-
-    await client.projects.get_project_thumbnail(
-        id=Uuid("00000000-0000-4000-8000-000000000001")
-    )
+    async with AsyncKittyCAD() as client:
+        async with client.projects.get_project_thumbnail(
+            id=Uuid("00000000-0000-4000-8000-000000000001")
+        ) as response:
+            async for chunk in response.aiter_bytes():
+                print(len(chunk))
 
 
 @pytest.mark.skip
@@ -6152,25 +6233,25 @@ async def test_download_project_version_async():
 
 @pytest.mark.skip
 def test_get_project_version_thumbnail():
-    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
-
-    client.projects.get_project_version_thumbnail(
+    client = KittyCAD()
+    with client.projects.get_project_version_thumbnail(
         id=Uuid("00000000-0000-4000-8000-000000000001"),
         version_id=Uuid("00000000-0000-4000-8000-000000000001"),
-    )
+    ) as response:
+        for chunk in response.iter_bytes():
+            print(len(chunk))
 
 
-# OR run async
 @pytest.mark.asyncio
 @pytest.mark.skip
 async def test_get_project_version_thumbnail_async():
-
-    client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
-
-    await client.projects.get_project_version_thumbnail(
-        id=Uuid("00000000-0000-4000-8000-000000000001"),
-        version_id=Uuid("00000000-0000-4000-8000-000000000001"),
-    )
+    async with AsyncKittyCAD() as client:
+        async with client.projects.get_project_version_thumbnail(
+            id=Uuid("00000000-0000-4000-8000-000000000001"),
+            version_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        ) as response:
+            async for chunk in response.aiter_bytes():
+                print(len(chunk))
 
 
 @pytest.mark.skip
@@ -6682,8 +6763,17 @@ def test_ml_copilot_ws():
         # Send a message.
         websocket.send(
             MlCopilotClientMessage(
-                OptionHeaders(
-                    headers={"<string>": "<string>"},
+                OptionUpdateClientCommandSchema(
+                    commands=[
+                        MlCopilotClientCommand(
+                            description="<string>",
+                            id="<string>",
+                            input_schema={},
+                            title="<string>",
+                        )
+                    ],
+                    protocol_version=10,
+                    revision=10,
                 )
             )
         )
@@ -6728,8 +6818,8 @@ def test_ml_reasoning_ws():
         # Send a message.
         websocket.send(
             MlCopilotClientMessage(
-                OptionProjectContext(
-                    current_files={"<string>": b"<bytes>"},
+                OptionHeaders(
+                    headers={"<string>": "<string>"},
                 )
             )
         )
@@ -6783,13 +6873,8 @@ def test_modeling_commands_ws():
         # Send a message.
         websocket.send(
             WebSocketRequest(
-                OptionModelingCmdReq(
-                    cmd=ModelingCmd(
-                        OptionEdgeGetLength(
-                            edge_id=Uuid("00000000-0000-4000-8000-000000000001"),
-                        )
-                    ),
-                    cmd_id=ModelingCmdId("00000000-0000-4000-8000-000000000001"),
+                OptionMetricsResponse(
+                    metrics=ClientMetrics(),
                 )
             )
         )

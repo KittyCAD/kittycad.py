@@ -40,8 +40,10 @@ from .exceptions import (
 )
 from .models.account_provider import AccountProvider
 from .models.add_org_member import AddOrgMember
+from .models.address_content import AddressContent
 from .models.address_response import AddressResponse
 from .models.address_response_results_page import AddressResponseResultsPage
+from .models.address_verification_response import AddressVerificationResponse
 from .models.aggregate_usage_collection_threshold_set import (
     AggregateUsageCollectionThresholdSet,
 )
@@ -3073,10 +3075,7 @@ class FileAPI:
         Examples:
         ```python
         from kittycad.models.conversion_params import ConversionParams
-        from kittycad.models.output_format3d import OptionFbx
-        from kittycad.models.fbx_storage import FbxStorage
-        from kittycad.models.output_format3d import OutputFormat3d
-        from kittycad.models.input_format3d import OptionCatia
+        from kittycad.models.output_format3d import OptionObj
         from kittycad.models.system import System
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
@@ -3084,6 +3083,17 @@ class FileAPI:
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
         from kittycad.models.direction import Direction
+        from kittycad.models.unit_length import UnitLength
+        from kittycad.models.output_format3d import OutputFormat3d
+        from kittycad.models.input_format3d import OptionObj
+        from kittycad.models.system import System
+        from kittycad.models.axis_direction_pair import AxisDirectionPair
+        from kittycad.models.axis import Axis
+        from kittycad.models.direction import Direction
+        from kittycad.models.axis_direction_pair import AxisDirectionPair
+        from kittycad.models.axis import Axis
+        from kittycad.models.direction import Direction
+        from kittycad.models.unit_length import UnitLength
         from kittycad.models.input_format3d import InputFormat3d
         from pathlib import Path
         from typing import Dict
@@ -3095,10 +3105,7 @@ class FileAPI:
             client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
             result: FileConversion = client.file.create_file_conversion_options(body=ConversionParams(
-                output_format=OutputFormat3d(OptionFbx(
-                storage=FbxStorage.ASCII,
-                )),
-                src_format=InputFormat3d(OptionCatia(
+                output_format=OutputFormat3d(OptionObj(
                 coords=System(
                 forward=AxisDirectionPair(
                 axis=Axis.Y,
@@ -3109,7 +3116,20 @@ class FileAPI:
                 direction=Direction.POSITIVE,
                 ),
                 ),
-                split_closed_faces=False,
+                units=UnitLength.CM,
+                )),
+                src_format=InputFormat3d(OptionObj(
+                coords=System(
+                forward=AxisDirectionPair(
+                axis=Axis.Y,
+                direction=Direction.POSITIVE,
+                ),
+                up=AxisDirectionPair(
+                axis=Axis.Y,
+                direction=Direction.POSITIVE,
+                ),
+                ),
+                units=UnitLength.CM,
                 )),
                 ),
                 file_attachments={
@@ -3514,10 +3534,7 @@ class AsyncFileAPI:
         Examples:
         ```python
         from kittycad.models.conversion_params import ConversionParams
-        from kittycad.models.output_format3d import OptionFbx
-        from kittycad.models.fbx_storage import FbxStorage
-        from kittycad.models.output_format3d import OutputFormat3d
-        from kittycad.models.input_format3d import OptionCatia
+        from kittycad.models.output_format3d import OptionObj
         from kittycad.models.system import System
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
@@ -3525,6 +3542,17 @@ class AsyncFileAPI:
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
         from kittycad.models.direction import Direction
+        from kittycad.models.unit_length import UnitLength
+        from kittycad.models.output_format3d import OutputFormat3d
+        from kittycad.models.input_format3d import OptionObj
+        from kittycad.models.system import System
+        from kittycad.models.axis_direction_pair import AxisDirectionPair
+        from kittycad.models.axis import Axis
+        from kittycad.models.direction import Direction
+        from kittycad.models.axis_direction_pair import AxisDirectionPair
+        from kittycad.models.axis import Axis
+        from kittycad.models.direction import Direction
+        from kittycad.models.unit_length import UnitLength
         from kittycad.models.input_format3d import InputFormat3d
         from pathlib import Path
         from typing import Dict
@@ -3536,10 +3564,7 @@ class AsyncFileAPI:
             client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
             result: FileConversion = client.file.create_file_conversion_options(body=ConversionParams(
-                output_format=OutputFormat3d(OptionFbx(
-                storage=FbxStorage.ASCII,
-                )),
-                src_format=InputFormat3d(OptionCatia(
+                output_format=OutputFormat3d(OptionObj(
                 coords=System(
                 forward=AxisDirectionPair(
                 axis=Axis.Y,
@@ -3550,7 +3575,20 @@ class AsyncFileAPI:
                 direction=Direction.POSITIVE,
                 ),
                 ),
-                split_closed_faces=False,
+                units=UnitLength.CM,
+                )),
+                src_format=InputFormat3d(OptionObj(
+                coords=System(
+                forward=AxisDirectionPair(
+                axis=Axis.Y,
+                direction=Direction.POSITIVE,
+                ),
+                up=AxisDirectionPair(
+                axis=Axis.Y,
+                direction=Direction.POSITIVE,
+                ),
+                ),
+                units=UnitLength.CM,
                 )),
                 ),
                 file_attachments={
@@ -6881,10 +6919,11 @@ class OrgsAPI:
 
         return response.json() if response.content else None
 
+    @contextmanager
     def download_org_dataset_successful_kcl_bulk(
         self,
         id: Uuid,
-    ):
+    ) -> Iterator[httpx.Response]:
         """Bulk-download KCL outputs for successful dataset conversions."""
 
         url = "{}/org/datasets/{id}/bulk-download/kcl".format(
@@ -6893,17 +6932,11 @@ class OrgsAPI:
 
         _client = self.client.get_http_client()
 
-        response = _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
+        with _client.stream("GET", url, headers=self.client.get_headers()) as response:
+            if not response.is_success:
+                response.read()
+                raise_for_status(response)
+            yield response
 
     def list_org_dataset_conversions(
         self,
@@ -7047,11 +7080,12 @@ class OrgsAPI:
         # Validate into a Pydantic model (works for BaseModel and RootModel)
         return OrgDatasetFileConversionDetails.model_validate(json_data, extra="ignore")
 
+    @contextmanager
     def download_org_dataset_conversion_original(
         self,
         id: Uuid,
         conversion_id: Uuid,
-    ):
+    ) -> Iterator[httpx.Response]:
         """Download the original source file for a specific dataset conversion."""
 
         url = "{}/org/datasets/{id}/conversions/{conversion_id}/original".format(
@@ -7060,17 +7094,11 @@ class OrgsAPI:
 
         _client = self.client.get_http_client()
 
-        response = _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
+        with _client.stream("GET", url, headers=self.client.get_headers()) as response:
+            if not response.is_success:
+                response.read()
+                raise_for_status(response)
+            yield response
 
     def retrigger_org_dataset_conversion(
         self,
@@ -8250,10 +8278,11 @@ class AsyncOrgsAPI:
 
         return response.json() if response.content else None
 
+    @asynccontextmanager
     async def download_org_dataset_successful_kcl_bulk(
         self,
         id: Uuid,
-    ):
+    ) -> AsyncIterator[httpx.Response]:
         """Bulk-download KCL outputs for successful dataset conversions."""
 
         url = "{}/org/datasets/{id}/bulk-download/kcl".format(
@@ -8262,17 +8291,13 @@ class AsyncOrgsAPI:
 
         _client = self.client.get_http_client()
 
-        response = await _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
+        async with _client.stream(
+            "GET", url, headers=self.client.get_headers()
+        ) as response:
+            if not response.is_success:
+                await response.aread()
+                raise_for_status(response)
+            yield response
 
     def list_org_dataset_conversions(
         self,
@@ -8416,11 +8441,12 @@ class AsyncOrgsAPI:
         # Validate into a Pydantic model (works for BaseModel and RootModel)
         return OrgDatasetFileConversionDetails.model_validate(json_data, extra="ignore")
 
+    @asynccontextmanager
     async def download_org_dataset_conversion_original(
         self,
         id: Uuid,
         conversion_id: Uuid,
-    ):
+    ) -> AsyncIterator[httpx.Response]:
         """Download the original source file for a specific dataset conversion."""
 
         url = "{}/org/datasets/{id}/conversions/{conversion_id}/original".format(
@@ -8429,17 +8455,13 @@ class AsyncOrgsAPI:
 
         _client = self.client.get_http_client()
 
-        response = await _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
+        async with _client.stream(
+            "GET", url, headers=self.client.get_headers()
+        ) as response:
+            if not response.is_success:
+                await response.aread()
+                raise_for_status(response)
+            yield response
 
     async def retrigger_org_dataset_conversion(
         self,
@@ -9464,6 +9486,35 @@ class AddressesAPI:
 
         return response.json() if response.content else None
 
+    def verify_user_address(
+        self,
+        body: AddressContent,
+    ) -> AddressVerificationResponse:
+        """Available to authenticated users for both personal and organization destinations. Returns status=verified and corrected postal fields, or status=invalid and validation errors. Keep the customer's contact information when saving the confirmed postal destination."""
+
+        url = "{}/user/address-verifications".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return AddressVerificationResponse.model_validate(json_data, extra="ignore")
+
     def list_user_addresses(
         self,
         *,
@@ -9858,6 +9909,35 @@ class AsyncAddressesAPI:
             raise_for_status(response)
 
         return response.json() if response.content else None
+
+    async def verify_user_address(
+        self,
+        body: AddressContent,
+    ) -> AddressVerificationResponse:
+        """Available to authenticated users for both personal and organization destinations. Returns status=verified and corrected postal fields, or status=invalid and validation errors. Keep the customer's contact information when saving the confirmed postal destination."""
+
+        url = "{}/user/address-verifications".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return AddressVerificationResponse.model_validate(json_data, extra="ignore")
 
     def list_user_addresses(
         self,
@@ -14951,27 +15031,22 @@ class ProjectsAPI:
                 raise_for_status(response)
             yield response
 
+    @contextmanager
     def get_public_project_thumbnail(
         self,
         id: Uuid,
-    ):
+    ) -> Iterator[httpx.Response]:
         """Fetch the public thumbnail for a published project."""
 
         url = "{}/projects/public/{id}/thumbnail".format(self.client.base_url, id=id)
 
         _client = self.client.get_http_client()
 
-        response = _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
+        with _client.stream("GET", url, headers=self.client.get_headers()) as response:
+            if not response.is_success:
+                response.read()
+                raise_for_status(response)
+            yield response
 
     def create_public_project_vote(
         self,
@@ -15910,27 +15985,22 @@ class ProjectsAPI:
 
         return response.json() if response.content else None
 
+    @contextmanager
     def get_project_thumbnail(
         self,
         id: Uuid,
-    ):
+    ) -> Iterator[httpx.Response]:
         """Fetch the authenticated owner's current project thumbnail."""
 
         url = "{}/user/projects/{id}/thumbnail".format(self.client.base_url, id=id)
 
         _client = self.client.get_http_client()
 
-        response = _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
+        with _client.stream("GET", url, headers=self.client.get_headers()) as response:
+            if not response.is_success:
+                response.read()
+                raise_for_status(response)
+            yield response
 
     def list_project_versions(
         self,
@@ -16177,11 +16247,12 @@ class ProjectsAPI:
                 raise_for_status(response)
             yield response
 
+    @contextmanager
     def get_project_version_thumbnail(
         self,
         id: Uuid,
         version_id: Uuid,
-    ):
+    ) -> Iterator[httpx.Response]:
         """Fetch the thumbnail for a single saved project version."""
 
         url = "{}/user/projects/{id}/versions/{version_id}/thumbnail".format(
@@ -16190,17 +16261,11 @@ class ProjectsAPI:
 
         _client = self.client.get_http_client()
 
-        response = _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
+        with _client.stream("GET", url, headers=self.client.get_headers()) as response:
+            if not response.is_success:
+                response.read()
+                raise_for_status(response)
+            yield response
 
 
 class AsyncProjectsAPI:
@@ -16471,27 +16536,24 @@ class AsyncProjectsAPI:
                 raise_for_status(response)
             yield response
 
+    @asynccontextmanager
     async def get_public_project_thumbnail(
         self,
         id: Uuid,
-    ):
+    ) -> AsyncIterator[httpx.Response]:
         """Fetch the public thumbnail for a published project."""
 
         url = "{}/projects/public/{id}/thumbnail".format(self.client.base_url, id=id)
 
         _client = self.client.get_http_client()
 
-        response = await _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
+        async with _client.stream(
+            "GET", url, headers=self.client.get_headers()
+        ) as response:
+            if not response.is_success:
+                await response.aread()
+                raise_for_status(response)
+            yield response
 
     async def create_public_project_vote(
         self,
@@ -17434,27 +17496,24 @@ class AsyncProjectsAPI:
 
         return response.json() if response.content else None
 
+    @asynccontextmanager
     async def get_project_thumbnail(
         self,
         id: Uuid,
-    ):
+    ) -> AsyncIterator[httpx.Response]:
         """Fetch the authenticated owner's current project thumbnail."""
 
         url = "{}/user/projects/{id}/thumbnail".format(self.client.base_url, id=id)
 
         _client = self.client.get_http_client()
 
-        response = await _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
+        async with _client.stream(
+            "GET", url, headers=self.client.get_headers()
+        ) as response:
+            if not response.is_success:
+                await response.aread()
+                raise_for_status(response)
+            yield response
 
     def list_project_versions(
         self,
@@ -17703,11 +17762,12 @@ class AsyncProjectsAPI:
                 raise_for_status(response)
             yield response
 
+    @asynccontextmanager
     async def get_project_version_thumbnail(
         self,
         id: Uuid,
         version_id: Uuid,
-    ):
+    ) -> AsyncIterator[httpx.Response]:
         """Fetch the thumbnail for a single saved project version."""
 
         url = "{}/user/projects/{id}/versions/{version_id}/thumbnail".format(
@@ -17716,17 +17776,13 @@ class AsyncProjectsAPI:
 
         _client = self.client.get_http_client()
 
-        response = await _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
+        async with _client.stream(
+            "GET", url, headers=self.client.get_headers()
+        ) as response:
+            if not response.is_success:
+                await response.aread()
+                raise_for_status(response)
+            yield response
 
 
 class ServiceAccountsAPI:
