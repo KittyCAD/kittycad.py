@@ -9,6 +9,8 @@ from .address_details import AddressDetails
 from .address_postal_response import AddressPostalResponse
 from .address_response import AddressResponse
 from .address_response_results_page import AddressResponseResultsPage
+from .address_verification_field_error import AddressVerificationFieldError
+from .address_verification_response import AddressVerificationResponse
 from .adjacency_info import AdjacencyInfo
 from .aggregate_usage_collection_threshold_bounds import (
     AggregateUsageCollectionThresholdBounds,
