@@ -17,7 +17,7 @@ class UpdateProjectRequest(KittyCadBaseModel):
 
     expected_revision: Optional[str] = None
 
-    library_id: Optional[str] = None
+    library_id: Optional[Uuid] = None
 
     publication_status: Optional[Literal["private", "draft"]] = None
 

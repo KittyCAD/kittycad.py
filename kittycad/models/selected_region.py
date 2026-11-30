@@ -1,5 +1,6 @@
 from typing import Optional
 
+from ..models.uuid import Uuid
 from .base import KittyCadBaseModel
 
 
@@ -10,6 +11,6 @@ class SelectedRegion(KittyCadBaseModel):
 
     intersection_index: Optional[int] = -1
 
-    intersection_segment: str
+    intersection_segment: Uuid
 
-    segment: str
+    segment: Uuid

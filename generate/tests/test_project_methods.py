@@ -158,7 +158,9 @@ async def test_project_upload(
         assert parts[0].get_content_type() == "application/json"
         metadata = parts[0].get_payload(decode=True)
         assert isinstance(metadata, bytes)
-        assert json.loads(metadata) == arguments["body"].to_dict()
+        assert json.loads(metadata) == arguments["body"].model_dump(
+            mode="json", exclude_none=True
+        )
         assert len(parts) == len(contents) + 1
         assert all(
             p.get_param("name", header="Content-Disposition") == "files"
@@ -171,7 +173,7 @@ async def test_project_upload(
         assert b'filename="part%22v1.kcl"\r\n' in request.content
         if operation == "create_project_version":
             return httpx.Response(
-                200, json={"version_id": VERSION, "current_version_id": ID}
+                200, json={"version_id": str(VERSION), "current_version_id": str(ID)}
             )
         return httpx.Response(
             201 if operation == "create_project" else 200, json=PROJECT

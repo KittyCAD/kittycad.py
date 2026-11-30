@@ -13,7 +13,7 @@ class CreateProjectRequest(KittyCadBaseModel):
 
     entrypoint_path: Optional[str] = "main.kcl"
 
-    library_id: Optional[str] = None
+    library_id: Optional[Uuid] = None
 
     publication_status: Optional[Literal["private", "draft"]] = None
 

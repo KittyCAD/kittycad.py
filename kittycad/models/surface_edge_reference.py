@@ -1,6 +1,7 @@
 from typing import List
 
 from ..models.fraction_of_edge import FractionOfEdge
+from ..models.uuid import Uuid
 from .base import KittyCadBaseModel
 
 
@@ -9,4 +10,4 @@ class SurfaceEdgeReference(KittyCadBaseModel):
 
     edges: List[FractionOfEdge]
 
-    object_id: str
+    object_id: Uuid

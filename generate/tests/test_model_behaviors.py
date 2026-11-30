@@ -12,9 +12,12 @@ behave like proper dataclasses with:
 
 import json
 from enum import Enum
+from uuid import UUID
 
 import pytest
 from pydantic import ValidationError
+
+from kittycad.models import Uuid
 
 
 # Mock implementations for testing
@@ -36,18 +39,6 @@ class MlFeedback(str, Enum):
 
     def __str__(self) -> str:
         return str(self.value)
-
-
-class Uuid(str):
-    """Mock UUID string class for testing"""
-
-    def __new__(cls, value: str):
-        if not value:
-            raise ValueError("Uuid value cannot be empty")
-        return str.__new__(cls, value)
-
-    def __hash__(self) -> int:
-        return str.__hash__(self)
 
 
 class TestRequiredFieldEnforcement:
@@ -146,15 +137,11 @@ class TestFieldAccessPatterns:
     def test_field_access_by_attribute(self):
         """Test that model fields can be accessed as attributes."""
 
-        # String-based models should be accessible as strings
-        test_uuid = Uuid("42")
-
-        # Should be accessible as string
-        assert str(test_uuid) == "42"
-        assert test_uuid == "42"
-
-        # Should support string methods
-        assert test_uuid.isdigit()
+        value = "00000000-0000-4000-8000-000000000001"
+        identifier = Uuid(value)
+        assert str(identifier) == value
+        assert identifier.version == 4
+        assert identifier.hex == value.replace("-", "")
 
     def test_enum_value_access(self):
         """Test that enum values can be accessed properly."""
@@ -202,18 +189,18 @@ class TestModelSerialization:
         """Test that models work with JSON serialization."""
 
         # Simple string models should be JSON serializable
-        test_uuid = Uuid("test-uuid-123")
+        test_uuid = Uuid("00000000-0000-4000-8000-000000000001")
 
         # Should be able to include in JSON structures
         data = {"user_id": str(test_uuid), "feedback": str(MlFeedback.THUMBS_UP)}
         json_str = json.dumps(data)
 
-        assert "test-uuid-123" in json_str
+        assert "00000000-0000-4000-8000-000000000001" in json_str
         assert "thumbs_up" in json_str
 
         # Should be able to deserialize back
         parsed = json.loads(json_str)
-        assert parsed["user_id"] == "test-uuid-123"
+        assert parsed["user_id"] == "00000000-0000-4000-8000-000000000001"
         assert parsed["feedback"] == "thumbs_up"
 
     def test_model_round_trip_consistency(self):
@@ -242,16 +229,11 @@ class TestModelValidation:
     def test_type_validation(self):
         """Test that models validate input types appropriately."""
 
-        # UUID should accept string-like inputs
-        valid_inputs = [
-            "123e4567-e89b-12d3-a456-426614174000",
-            "simple-string",
-            "42",
-        ]
-
-        for valid_input in valid_inputs:
-            uuid_obj = Uuid(valid_input)
-            assert str(uuid_obj) == valid_input
+        value = "00000000-0000-4000-8000-000000000001"
+        assert Uuid(value) == UUID(value)
+        for invalid in ["simple-string", "42", ""]:
+            with pytest.raises(ValueError):
+                Uuid(invalid)
 
     def test_value_validation(self):
         """Test that models validate input values appropriately."""
@@ -270,40 +252,17 @@ class TestModelValidation:
     def test_edge_case_validation(self):
         """Test validation of edge cases and boundary conditions."""
 
-        # Empty strings might be valid for some models
-        try:
-            empty_uuid = Uuid("")
-            # If it doesn't raise an error, it should at least be consistent
-            assert str(empty_uuid) == ""
-        except (ValueError, ValidationError):
-            # If it raises an error, that's also acceptable behavior
-            pass
-
-        # Very long strings should be handled gracefully
-        long_string = "a" * 1000
-        try:
-            long_uuid = Uuid(long_string)
-            assert str(long_uuid) == long_string
-        except (ValueError, ValidationError):
-            # If validation rejects very long strings, that's acceptable
-            pass
+        for invalid in ["", "a" * 1000]:
+            with pytest.raises(ValueError):
+                Uuid(invalid)
 
 
 class TestModelInheritance:
     """Test that model inheritance works correctly."""
 
-    def test_string_model_inheritance(self):
-        """Test that string-based models properly inherit from str."""
-
-        test_uuid = Uuid("test-123")
-
-        # Should be instance of str
-        assert isinstance(test_uuid, str)
-
-        # Should support string methods
-        assert test_uuid.startswith("test")
-        assert test_uuid.endswith("123")
-        assert "test" in test_uuid
+    def test_uuid_type_identity(self):
+        assert Uuid is UUID
+        assert isinstance(Uuid("00000000-0000-4000-8000-000000000001"), UUID)
 
     def test_enum_model_inheritance(self):
         """Test that enum models properly inherit from both str and Enum."""
@@ -342,13 +301,13 @@ class TestModelComparison:
         """Test that models support equality comparison."""
 
         # Same UUID values should be equal
-        uuid1 = Uuid("123")
-        uuid2 = Uuid("123")
+        uuid1 = Uuid("00000000-0000-4000-8000-000000000001")
+        uuid2 = Uuid("00000000-0000-4000-8000-000000000001")
         assert uuid1 == uuid2
         assert not (uuid1 != uuid2)
 
         # Different UUID values should not be equal
-        uuid3 = Uuid("456")
+        uuid3 = Uuid("00000000-0000-4000-8000-000000000002")
         assert uuid1 != uuid3
         assert not (uuid1 == uuid3)
 
@@ -362,8 +321,8 @@ class TestModelComparison:
         """Test that models are hashable and can be used in sets/dicts."""
 
         # UUIDs should be hashable
-        uuid1 = Uuid("123")
-        uuid2 = Uuid("456")
+        uuid1 = Uuid("00000000-0000-4000-8000-000000000001")
+        uuid2 = Uuid("00000000-0000-4000-8000-000000000002")
 
         uuid_set = {uuid1, uuid2, uuid1}  # Duplicate should be removed
         assert len(uuid_set) == 2

@@ -25,7 +25,6 @@ from kittycad.models import (
     ImportFile,
     InputFormat3d,
     ModelingCmd,
-    ModelingCmdId,
     OutputFormat3d,
     Pong,
     PostEffectType,
@@ -35,8 +34,8 @@ from kittycad.models import (
     UnitMass,
     UnitVolume,
     UserResponse,
+    Uuid,
     WebSocketRequest,
-    WebSocketResponse,
 )
 from kittycad.models.input_format3d import OptionObj, OptionStl
 from kittycad.models.modeling_cmd import (
@@ -647,9 +646,7 @@ def test_ws_simple():
         # Send a message.
         id = uuid.uuid4()
         req = WebSocketRequest(
-            OptionModelingCmdReq(
-                cmd=ModelingCmd(OptionStartPath()), cmd_id=ModelingCmdId(id)
-            )
+            OptionModelingCmdReq(cmd=ModelingCmd(OptionStartPath()), cmd_id=id)
         )
         websocket.send(req)
 
@@ -708,7 +705,7 @@ def test_ws_import():
                                 ),
                             )
                         ),
-                        cmd_id=ModelingCmdId(cmd_id),
+                        cmd_id=cmd_id,
                     )
                 )
                 # Import files request must be sent as binary, because the file contents might be binary.
@@ -743,8 +740,10 @@ def test_ws_import():
                 # form the request
                 req = WebSocketRequest(
                     OptionModelingCmdReq(
-                        cmd=ModelingCmd(OptionDefaultCameraFocusOn(uuid=object_id)),
-                        cmd_id=ModelingCmdId(cmd_id),
+                        cmd=ModelingCmd(
+                            OptionDefaultCameraFocusOn(uuid=Uuid(object_id))
+                        ),
+                        cmd_id=cmd_id,
                     )
                 )
                 websocket.send(req)
@@ -756,7 +755,7 @@ def test_ws_import():
                         raise Exception(message_dict)
                     elif message_dict["resp"]["type"] != "modeling":
                         continue
-                    elif message_dict["request_id"] == str(cmd_id):
+                    elif message_dict["request_id"] == cmd_id:
                         # We got a success response for our cmd.
                         break
                     else:
@@ -768,7 +767,7 @@ def test_ws_import():
                 req = WebSocketRequest(
                     OptionModelingCmdReq(
                         cmd=ModelingCmd(OptionTakeSnapshot(format=ImageFormat.PNG)),
-                        cmd_id=ModelingCmdId(cmd_id),
+                        cmd_id=cmd_id,
                     )
                 )
                 websocket.send(req)
@@ -819,37 +818,3 @@ def test_ws_import():
                     f"ConnectionClosedError encountered on attempt {attempt}/{max_retries}. No more retries left."
                 )
                 raise
-
-
-def test_serialize_deserialize():
-    json_str = """{"success":true,"request_id":"16a06065-6ca3-4a96-a042-d0bec6b161a6","resp":{"type":"modeling","data":{"modeling_response":{"type":"import_files","data":{"object_id":"f61ac02e-77bd-468f-858f-fd4141a26acd"}}}}}"""
-    d = json.loads(json_str)
-    print(d)
-    message = WebSocketResponse(**d)
-    model_dump = message.model_dump()
-    print(model_dump)
-    assert model_dump["success"] is True  # type: ignore
-    assert model_dump["request_id"] == "16a06065-6ca3-4a96-a042-d0bec6b161a6"  # type: ignore
-    assert model_dump["resp"]["type"] == "modeling"  # type: ignore
-    assert model_dump["resp"]["data"]["modeling_response"]["type"] == "import_files"  # type: ignore
-    assert (
-        model_dump["resp"]["data"]["modeling_response"]["data"]["object_id"]
-        == "f61ac02e-77bd-468f-858f-fd4141a26acd"
-    )  # type: ignore
-
-
-def test_deserialize_null_request_id():
-    json_str = """{"success":true,"request_id":null,"resp":{"type":"modeling_session_data","data":{"session":{"api_call_id":"91f7fd17-8846-4593-97ff-6400a81b8cdd"}}}}"""
-    d = json.loads(json_str)
-    print(d)
-    message = WebSocketResponse(**d)
-    model_dump = message.model_dump()
-    print(model_dump)
-    assert model_dump["success"] is True  # type: ignore
-    assert model_dump["success"] is True  # type: ignore
-    assert model_dump["request_id"] is None  # type: ignore
-    assert model_dump["resp"]["type"] == "modeling_session_data"  # type: ignore
-    assert (
-        model_dump["resp"]["data"]["session"]["api_call_id"]
-        == "91f7fd17-8846-4593-97ff-6400a81b8cdd"
-    )  # type: ignore

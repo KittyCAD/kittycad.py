@@ -13,8 +13,10 @@ from .function_generators import (
 from .post_processing import generate_examples_tests
 from .schema_utils import (
     get_endpoint_refs,
+    get_parameter_refs,
     get_request_body_type_schema,
     get_success_endpoint_refs,
+    get_type_name,
 )
 from .utils import camel_to_snake, get_template_environment, process_endpoint_parameters
 
@@ -142,34 +144,10 @@ def generate_client_classes(cwd: str, data: dict, examples: list):
                         f"from .models.{module_name} import {request_body_type}"
                     )
 
-                # Also collect imports from parameter types
-                if "parameters" in endpoint_data:
-                    parameters = endpoint_data["parameters"]
-                    for parameter in parameters:
-                        param_schema = parameter.get("schema", {})
-                        if "$ref" in param_schema:
-                            param_type = param_schema["$ref"].replace(
-                                "#/components/schemas/", ""
-                            )
-                            if param_type and param_type[0].isupper():
-                                module_name = camel_to_snake(param_type)
-                                all_imports.add(
-                                    f"from .models.{module_name} import {param_type}"
-                                )
-                        elif (
-                            param_schema.get("type") == "array"
-                            and "items" in param_schema
-                        ):
-                            items = param_schema["items"]
-                            if "$ref" in items:
-                                param_type = items["$ref"].replace(
-                                    "#/components/schemas/", ""
-                                )
-                                if param_type and param_type[0].isupper():
-                                    module_name = camel_to_snake(param_type)
-                                    all_imports.add(
-                                        f"from .models.{module_name} import {param_type}"
-                                    )
+                # Include named types and inline UUIDs, including collection items.
+                for param_type in get_parameter_refs(endpoint_data):
+                    module_name = camel_to_snake(param_type)
+                    all_imports.add(f"from .models.{module_name} import {param_type}")
 
                 # WebSocket request/response message types (from spec) for wrappers
                 ws_req_type = None
@@ -219,21 +197,7 @@ def generate_client_classes(cwd: str, data: dict, examples: list):
                     param_name = camel_to_snake(param["name"])
                     param_schema = param.get("schema", {})
 
-                    # Generate type
-                    if "type" in param_schema:
-                        param_type = (
-                            param_schema["type"]
-                            .replace("string", "str")
-                            .replace("integer", "int")
-                            .replace("number", "float")
-                            .replace("boolean", "bool")
-                        )
-                    elif "$ref" in param_schema:
-                        param_type = param_schema["$ref"].replace(
-                            "#/components/schemas/", ""
-                        )
-                    else:
-                        param_type = "Any"
+                    param_type = get_type_name(param_schema) if param_schema else "Any"
 
                     # Handle optional parameters - query params are optional by default
                     default_required = param.get("in") == "path"

@@ -3,13 +3,14 @@ from typing import Union
 from pydantic import RootModel, model_serializer, model_validator
 
 from ..models.point3d import Point3d
+from ..models.uuid import Uuid
 from .base import KittyCadBaseModel
 
 
 class Edge(KittyCadBaseModel):
     """Uses the direction of an edge, if linear"""
 
-    id: str
+    id: Uuid
 
     @model_validator(mode="before")
     @classmethod

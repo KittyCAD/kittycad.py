@@ -25,7 +25,7 @@ from websockets.sync.client import (
 from .client import AsyncClient, Client
 from .pagination import AsyncPageIterator, SyncPageIterator
 from .response_helpers import raise_for_status
-from .types import serialize_request_body
+from .types import serialize_request_body, serialize_bson_body
 from .exceptions import (
     KittyCADError,
     KittyCADAPIError,
@@ -160,19 +160,11 @@ class WebSocket{{ func_name|to_pascal_case }}:
 
     def send(self, data: {{ func_info.ws_request_type }}):
         """Send data to the websocket."""
-        {% if func_info.ws_request_is_dict %}
-        self.ws.send(json.dumps(data))
-        {% else %}
-        self.ws.send(json.dumps(data.model_dump(exclude_none=True)))
-        {% endif %}
+        self.ws.send(serialize_request_body(data))
 
     def send_binary(self, data: {{ func_info.ws_request_type }}):
         """Send data as bson to the websocket."""
-        {% if func_info.ws_request_is_dict %}
-        self.ws.send(bson.encode(data))
-        {% else %}
-        self.ws.send(bson.encode(data.model_dump(exclude_none=True)))
-        {% endif %}
+        self.ws.send(bson.encode(serialize_bson_body(data)))
 
     def recv(self) -> {{ func_info.ws_response_type }}:
         """Receive data from the websocket."""

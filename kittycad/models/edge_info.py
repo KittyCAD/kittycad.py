@@ -1,11 +1,12 @@
 from typing import List
 
+from ..models.uuid import Uuid
 from .base import KittyCadBaseModel
 
 
 class EdgeInfo(KittyCadBaseModel):
     """A list of faces for a specific edge."""
 
-    edge_id: str
+    edge_id: Uuid
 
-    faces: List[str]
+    faces: List[Uuid]

@@ -1,3 +1,4 @@
+from ..models.uuid import Uuid
 from .base import KittyCadBaseModel
 
 
@@ -10,6 +11,6 @@ class PrimitiveTopologyFallback(KittyCadBaseModel):
 
     Other [`EntityReference`] variants may omit this field or leave it unset when not applicable."""
 
-    parent_id: str
+    parent_id: Uuid
 
     primitive_index: int

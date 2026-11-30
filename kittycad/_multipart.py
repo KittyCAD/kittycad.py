@@ -501,7 +501,7 @@ def create_json_multipart_upload(
         json_content = json.dumps(json_body.dict())
     else:
         # Regular dict or other serializable object
-        json_content = json.dumps(json_body)
+        json_content = serialize_request_body(json_body)
 
     # Create the JSON part with proper content type
     files_dict[json_field_name] = (

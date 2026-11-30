@@ -4,13 +4,14 @@ from pydantic import Field, RootModel
 from typing_extensions import Annotated
 
 from ..models.primitive_topology_fallback import PrimitiveTopologyFallback
+from ..models.uuid import Uuid
 from .base import KittyCadBaseModel
 
 
 class OptionAnnotation(KittyCadBaseModel):
     """A uuid referencing an annotation."""
 
-    annotation_id: str
+    annotation_id: Uuid
 
     type: Literal["annotation"] = "annotation"
 
@@ -18,7 +19,7 @@ class OptionAnnotation(KittyCadBaseModel):
 class OptionPlane(KittyCadBaseModel):
     """A uuid referencing a plane."""
 
-    plane_id: str
+    plane_id: Uuid
 
     topology_fallback: Optional[PrimitiveTopologyFallback] = None
 
@@ -28,7 +29,7 @@ class OptionPlane(KittyCadBaseModel):
 class OptionFace(KittyCadBaseModel):
     """A uuid referencing a face."""
 
-    face_id: str
+    face_id: Uuid
 
     topology_fallback: Optional[PrimitiveTopologyFallback] = None
 
@@ -38,11 +39,11 @@ class OptionFace(KittyCadBaseModel):
 class OptionEdge(KittyCadBaseModel):
     """A collection of ids that uniquely identify an edge."""
 
-    end_faces: Optional[List[str]] = None
+    end_faces: Optional[List[Uuid]] = None
 
     index: Optional[int] = None
 
-    side_faces: List[str]
+    side_faces: List[Uuid]
 
     topology_fallback: Optional[PrimitiveTopologyFallback] = None
 
@@ -54,7 +55,7 @@ class OptionVertex(KittyCadBaseModel):
 
     index: Optional[int] = None
 
-    side_faces: List[str]
+    side_faces: List[Uuid]
 
     topology_fallback: Optional[PrimitiveTopologyFallback] = None
 
@@ -64,7 +65,7 @@ class OptionVertex(KittyCadBaseModel):
 class OptionSolid2d(KittyCadBaseModel):
     """A uuid referencing a solid2d (profile)."""
 
-    solid2d_id: str
+    solid2d_id: Uuid
 
     topology_fallback: Optional[PrimitiveTopologyFallback] = None
 
@@ -74,7 +75,7 @@ class OptionSolid2d(KittyCadBaseModel):
 class OptionSolid3d(KittyCadBaseModel):
     """A uuid referencing a solid3d (body)."""
 
-    solid3d_id: str
+    solid3d_id: Uuid
 
     topology_fallback: Optional[PrimitiveTopologyFallback] = None
 
@@ -84,7 +85,7 @@ class OptionSolid3d(KittyCadBaseModel):
 class OptionHelix(KittyCadBaseModel):
     """A uuid referencing a helix."""
 
-    helix_id: str
+    helix_id: Uuid
 
     type: Literal["helix"] = "helix"
 
@@ -92,7 +93,7 @@ class OptionHelix(KittyCadBaseModel):
 class OptionSolid2dEdge(KittyCadBaseModel):
     """A uuid referencing an edge on a solid2d (profile) - used for raw sketch/profile edges. This is distinct from the face-based Edge reference which is used for BRep/swept body edges."""
 
-    edge_id: str
+    edge_id: Uuid
 
     topology_fallback: Optional[PrimitiveTopologyFallback] = None
 
@@ -102,9 +103,9 @@ class OptionSolid2dEdge(KittyCadBaseModel):
 class OptionSegment(KittyCadBaseModel):
     """A single segment (curve) within a path."""
 
-    path_id: str
+    path_id: Uuid
 
-    segment_id: str
+    segment_id: Uuid
 
     topology_fallback: Optional[PrimitiveTopologyFallback] = None
 
@@ -114,7 +115,7 @@ class OptionSegment(KittyCadBaseModel):
 class OptionRegion(KittyCadBaseModel):
     """A closed sketch region/profile area."""
 
-    region_id: str
+    region_id: Uuid
 
     topology_fallback: Optional[PrimitiveTopologyFallback] = None
 

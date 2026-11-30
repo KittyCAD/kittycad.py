@@ -7,8 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Changed
+
+- UUID fields now use Python's native `uuid.UUID`, including inline schemas,
+  references, collections, and modeling command IDs. Pydantic parses valid UUID
+  strings and rejects malformed values. `Uuid` and `ModelingCmdId` remain
+  available as aliases of `uuid.UUID`.
+- HTTP JSON, multipart metadata, and WebSocket JSON/BSON requests serialize UUIDs
+  as canonical strings. BSON continues to preserve binary bytes and dates.
+
+### Migration
+
+- Model UUID fields now return `UUID` objects. Compare UUIDs with UUIDs, or call
+  `str(value)` when comparing with strings or building string-keyed lookups.
+  Model fields accept either valid UUID strings or existing `UUID` objects.
+- Existing `Uuid("...")` and `ModelingCmdId("...")` calls still work with valid
+  UUID strings. When you already have a UUID object, pass it directly instead of
+  wrapping it in either constructor. Empty and malformed strings now fail.
+- `model_dump()` and `to_dict()` retain native UUID objects. Use
+  `model_dump(mode="json")`, `model_dump_json()`, or `to_json()` for JSON output.
+  SDK HTTP and WebSocket methods handle serialization automatically.
+
 ### Fixed
 
+- Preserve `Uuid` typing for inline `format: uuid` schemas in models, parameters,
+  and collections. Referenced UUIDs and inline UUIDs now use the same type.
 - Enforce inline string enums with `Literal` types. Project request
   `publication_status` accepts `private`, `draft`, or null, rather than arbitrary
   workflow states. Omission remains supported.

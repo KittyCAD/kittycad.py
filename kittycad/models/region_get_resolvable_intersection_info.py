@@ -1,3 +1,4 @@
+from ..models.uuid import Uuid
 from .base import KittyCadBaseModel
 
 
@@ -10,6 +11,6 @@ class RegionGetResolvableIntersectionInfo(KittyCadBaseModel):
 
     intersection_index: int
 
-    intersection_segment: str
+    intersection_segment: Uuid
 
-    segment: str
+    segment: Uuid
