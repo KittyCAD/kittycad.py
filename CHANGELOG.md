@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+
+- Enforce inline string enums with `Literal` types. Project request
+  `publication_status` accepts `private`, `draft`, or null, rather than arbitrary
+  workflow states. Omission remains supported.
+
 ## v1.13.0
 
 ### Added
