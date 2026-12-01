@@ -112,7 +112,6 @@ from kittycad.models.axis_direction_pair import AxisDirectionPair
 from kittycad.models.base64data import Base64Data
 from kittycad.models.billing_info import BillingInfo
 from kittycad.models.client_error_report import ClientErrorReport
-from kittycad.models.client_metrics import ClientMetrics
 from kittycad.models.code_language import CodeLanguage
 from kittycad.models.code_option import CodeOption
 from kittycad.models.conversion_params import ConversionParams
@@ -142,12 +141,16 @@ from kittycad.models.execution_job_status import ExecutionJobStatus
 from kittycad.models.execution_log_stream import ExecutionLogStream
 from kittycad.models.file_export_format import FileExportFormat
 from kittycad.models.file_import_format import FileImportFormat
+from kittycad.models.gltf_export_extra import GltfExportExtra
+from kittycad.models.gltf_presentation import GltfPresentation
+from kittycad.models.gltf_storage import GltfStorage
 from kittycad.models.id_sort_mode import IdSortMode
 from kittycad.models.idp_metadata_source import (
     IdpMetadataSource,
     OptionBase64EncodedXml,
+    OptionUrl,
 )
-from kittycad.models.input_format3d import InputFormat3d, OptionObj
+from kittycad.models.input_format3d import InputFormat3d, OptionInventor
 from kittycad.models.kcl_code_completion_params import KclCodeCompletionParams
 from kittycad.models.kcl_code_completion_request import KclCodeCompletionRequest
 from kittycad.models.kcl_project_library_source import KclProjectLibrarySource
@@ -156,28 +159,27 @@ from kittycad.models.kcl_project_share_link_access_mode import (
 )
 from kittycad.models.kcl_version import KclVersion
 from kittycad.models.lenient_url import LenientUrl
-from kittycad.models.ml_copilot_client_command import MlCopilotClientCommand
-from kittycad.models.ml_copilot_client_message import (
-    OptionHeaders,
-    OptionUpdateClientCommandSchema,
-)
+from kittycad.models.ml_copilot_client_message import OptionHeaders, OptionUser
+from kittycad.models.ml_copilot_file import MlCopilotFile
 from kittycad.models.ml_copilot_replay_attachment_mode import (
     MlCopilotReplayAttachmentMode,
 )
+from kittycad.models.ml_copilot_tool import MlCopilotTool
 from kittycad.models.ml_feedback import MlFeedback
+from kittycad.models.modeling_cmd_id import ModelingCmdId
+from kittycad.models.named_view import NamedView
 from kittycad.models.o_auth2_app_grant_type import OAuth2AppGrantType
 from kittycad.models.org_dataset_source import OrgDatasetSource
 from kittycad.models.org_details import OrgDetails
-from kittycad.models.output_format3d import (
-    OptionObj as OutputFormat3dOptionObj,
-    OutputFormat3d,
-)
+from kittycad.models.output_format3d import OptionGltf, OutputFormat3d
+from kittycad.models.point3d import Point3d
 from kittycad.models.post_effect_type import PostEffectType
 from kittycad.models.privacy_settings import PrivacySettings
 from kittycad.models.project_access_scope import ProjectAccessScope
 from kittycad.models.project_archive_format import ProjectArchiveFormat
 from kittycad.models.project_library_scope import ProjectLibraryScope
 from kittycad.models.project_semantic_search_request import ProjectSemanticSearchRequest
+from kittycad.models.projection import OptionPerspective, Projection
 from kittycad.models.public_email_marketing_consent_request import (
     PublicEmailMarketingConsentRequest,
 )
@@ -189,6 +191,9 @@ from kittycad.models.sales_inquiry_type import SalesInquiryType
 from kittycad.models.saml_identity_provider_create import SamlIdentityProviderCreate
 from kittycad.models.service_account_uuid import ServiceAccountUuid
 from kittycad.models.session_uuid import SessionUuid
+from kittycad.models.source_position import SourcePosition
+from kittycad.models.source_range import SourceRange
+from kittycad.models.source_range_prompt import SourceRangePrompt
 from kittycad.models.storage_provider import StorageProvider
 from kittycad.models.support_inquiry_type import SupportInquiryType
 from kittycad.models.system import System
@@ -218,7 +223,8 @@ from kittycad.models.update_user import UpdateUser
 from kittycad.models.user_identifier import UserIdentifier
 from kittycad.models.user_org_role import UserOrgRole
 from kittycad.models.uuid import Uuid
-from kittycad.models.web_socket_request import OptionMetricsResponse
+from kittycad.models.visibility import Visibility
+from kittycad.models.web_socket_request import OptionPing
 from kittycad.models.website_sales_form import WebsiteSalesForm
 from kittycad.models.website_support_form import WebsiteSupportForm
 from kittycad.models.zoo_product_subscriptions_org_request import (
@@ -868,22 +874,39 @@ def test_create_file_conversion_options():
     result: FileConversion = client.file.create_file_conversion_options(
         body=ConversionParams(
             output_format=OutputFormat3d(
-                OutputFormat3dOptionObj(
-                    coords=System(
-                        forward=AxisDirectionPair(
-                            axis=Axis.Y,
-                            direction=Direction.POSITIVE,
-                        ),
-                        up=AxisDirectionPair(
-                            axis=Axis.Y,
-                            direction=Direction.POSITIVE,
-                        ),
-                    ),
-                    units=UnitLength.CM,
+                OptionGltf(
+                    extras=[GltfExportExtra.SKETCHES],
+                    include_uuids=False,
+                    presentation=GltfPresentation.COMPACT,
+                    storage=GltfStorage.BINARY,
+                    views={
+                        "<string>": NamedView(
+                            baseline=Visibility.SHOW,
+                            except_ids=[
+                                ModelingCmdId("00000000-0000-4000-8000-000000000001")
+                            ],
+                            projection=Projection(OptionPerspective()),
+                            target=Point3d(
+                                x=3.14,
+                                y=3.14,
+                                z=3.14,
+                            ),
+                            up=Point3d(
+                                x=3.14,
+                                y=3.14,
+                                z=3.14,
+                            ),
+                            vantage=Point3d(
+                                x=3.14,
+                                y=3.14,
+                                z=3.14,
+                            ),
+                        )
+                    },
                 )
             ),
             src_format=InputFormat3d(
-                OptionObj(
+                OptionInventor(
                     coords=System(
                         forward=AxisDirectionPair(
                             axis=Axis.Y,
@@ -894,7 +917,7 @@ def test_create_file_conversion_options():
                             direction=Direction.POSITIVE,
                         ),
                     ),
-                    units=UnitLength.CM,
+                    split_closed_faces=False,
                 )
             ),
         ),
@@ -918,22 +941,39 @@ async def test_create_file_conversion_options_async():
     result: FileConversion = await client.file.create_file_conversion_options(
         body=ConversionParams(
             output_format=OutputFormat3d(
-                OutputFormat3dOptionObj(
-                    coords=System(
-                        forward=AxisDirectionPair(
-                            axis=Axis.Y,
-                            direction=Direction.POSITIVE,
-                        ),
-                        up=AxisDirectionPair(
-                            axis=Axis.Y,
-                            direction=Direction.POSITIVE,
-                        ),
-                    ),
-                    units=UnitLength.CM,
+                OptionGltf(
+                    extras=[GltfExportExtra.SKETCHES],
+                    include_uuids=False,
+                    presentation=GltfPresentation.COMPACT,
+                    storage=GltfStorage.BINARY,
+                    views={
+                        "<string>": NamedView(
+                            baseline=Visibility.SHOW,
+                            except_ids=[
+                                ModelingCmdId("00000000-0000-4000-8000-000000000001")
+                            ],
+                            projection=Projection(OptionPerspective()),
+                            target=Point3d(
+                                x=3.14,
+                                y=3.14,
+                                z=3.14,
+                            ),
+                            up=Point3d(
+                                x=3.14,
+                                y=3.14,
+                                z=3.14,
+                            ),
+                            vantage=Point3d(
+                                x=3.14,
+                                y=3.14,
+                                z=3.14,
+                            ),
+                        )
+                    },
                 )
             ),
             src_format=InputFormat3d(
-                OptionObj(
+                OptionInventor(
                     coords=System(
                         forward=AxisDirectionPair(
                             axis=Axis.Y,
@@ -944,7 +984,7 @@ async def test_create_file_conversion_options_async():
                             direction=Direction.POSITIVE,
                         ),
                     ),
-                    units=UnitLength.CM,
+                    split_closed_faces=False,
                 )
             ),
         ),
@@ -3171,8 +3211,8 @@ def test_create_org_saml_idp():
         body=SamlIdentityProviderCreate(
             idp_entity_id="<string>",
             idp_metadata_source=IdpMetadataSource(
-                OptionBase64EncodedXml(
-                    data=Base64Data(b"<bytes>"),
+                OptionUrl(
+                    url="<string>",
                 )
             ),
             technical_contact_email="<string>",
@@ -3194,8 +3234,8 @@ async def test_create_org_saml_idp_async():
         body=SamlIdentityProviderCreate(
             idp_entity_id="<string>",
             idp_metadata_source=IdpMetadataSource(
-                OptionBase64EncodedXml(
-                    data=Base64Data(b"<bytes>"),
+                OptionUrl(
+                    url="<string>",
                 )
             ),
             technical_contact_email="<string>",
@@ -6763,17 +6803,8 @@ def test_ml_copilot_ws():
         # Send a message.
         websocket.send(
             MlCopilotClientMessage(
-                OptionUpdateClientCommandSchema(
-                    commands=[
-                        MlCopilotClientCommand(
-                            description="<string>",
-                            id="<string>",
-                            input_schema={},
-                            title="<string>",
-                        )
-                    ],
-                    protocol_version=10,
-                    revision=10,
+                OptionHeaders(
+                    headers={"<string>": "<string>"},
                 )
             )
         )
@@ -6818,8 +6849,32 @@ def test_ml_reasoning_ws():
         # Send a message.
         websocket.send(
             MlCopilotClientMessage(
-                OptionHeaders(
-                    headers={"<string>": "<string>"},
+                OptionUser(
+                    additional_files=[
+                        MlCopilotFile(
+                            data=b"<bytes>",
+                            mimetype="<string>",
+                            name="<string>",
+                        )
+                    ],
+                    content="<string>",
+                    current_files={"<string>": b"<bytes>"},
+                    forced_tools=[MlCopilotTool.EDIT_KCL_CODE],
+                    source_ranges=[
+                        SourceRangePrompt(
+                            prompt="<string>",
+                            range=SourceRange(
+                                end=SourcePosition(
+                                    column=10,
+                                    line=10,
+                                ),
+                                start=SourcePosition(
+                                    column=10,
+                                    line=10,
+                                ),
+                            ),
+                        )
+                    ],
                 )
             )
         )
@@ -6871,13 +6926,7 @@ def test_modeling_commands_ws():
         pr=None,
     ) as websocket:
         # Send a message.
-        websocket.send(
-            WebSocketRequest(
-                OptionMetricsResponse(
-                    metrics=ClientMetrics(),
-                )
-            )
-        )
+        websocket.send(WebSocketRequest(OptionPing()))
 
         # Get a message.
         message = websocket.recv()

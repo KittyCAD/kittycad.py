@@ -18,6 +18,7 @@ from ..models.center_of_mass import CenterOfMass
 from ..models.close_path import ClosePath
 from ..models.closest_edge import ClosestEdge
 from ..models.complementary_edges import ComplementaryEdges
+from ..models.compute_orthographic_projection import ComputeOrthographicProjection
 from ..models.create_planar_surface import CreatePlanarSurface
 from ..models.create_region import CreateRegion
 from ..models.create_region_from_query_point import CreateRegionFromQueryPoint
@@ -1083,6 +1084,14 @@ class OptionProjectPointsToPlane(KittyCadBaseModel):
     type: Literal["project_points_to_plane"] = "project_points_to_plane"
 
 
+class OptionComputeOrthographicProjection(KittyCadBaseModel):
+    """"""
+
+    data: ComputeOrthographicProjection
+
+    type: Literal["compute_orthographic_projection"] = "compute_orthographic_projection"
+
+
 class OptionCurveGetType(KittyCadBaseModel):
     """"""
 
@@ -1716,6 +1725,7 @@ OkModelingCmdResponse = RootModel[
             OptionCurveGetControlPoints,
             OptionProjectEntityToPlane,
             OptionProjectPointsToPlane,
+            OptionComputeOrthographicProjection,
             OptionCurveGetType,
             OptionMouseClick,
             OptionTakeSnapshot,

@@ -3075,17 +3075,22 @@ class FileAPI:
         Examples:
         ```python
         from kittycad.models.conversion_params import ConversionParams
-        from kittycad.models.output_format3d import OptionObj
-        from kittycad.models.system import System
-        from kittycad.models.axis_direction_pair import AxisDirectionPair
-        from kittycad.models.axis import Axis
-        from kittycad.models.direction import Direction
-        from kittycad.models.axis_direction_pair import AxisDirectionPair
-        from kittycad.models.axis import Axis
-        from kittycad.models.direction import Direction
-        from kittycad.models.unit_length import UnitLength
+        from kittycad.models.output_format3d import OptionGltf
+        from kittycad.models.gltf_export_extra import GltfExportExtra
+        from typing import List
+        from kittycad.models.gltf_presentation import GltfPresentation
+        from kittycad.models.gltf_storage import GltfStorage
+        from kittycad.models.named_view import NamedView
+        from kittycad.models.visibility import Visibility
+        from kittycad.models.modeling_cmd_id import ModelingCmdId
+        from typing import List
+        from kittycad.models.projection import OptionPerspective
+        from kittycad.models.projection import Projection
+        from kittycad.models.point3d import Point3d
+        from kittycad.models.point3d import Point3d
+        from kittycad.models.point3d import Point3d
         from kittycad.models.output_format3d import OutputFormat3d
-        from kittycad.models.input_format3d import OptionObj
+        from kittycad.models.input_format3d import OptionInventor
         from kittycad.models.system import System
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
@@ -3093,7 +3098,6 @@ class FileAPI:
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
         from kittycad.models.direction import Direction
-        from kittycad.models.unit_length import UnitLength
         from kittycad.models.input_format3d import InputFormat3d
         from pathlib import Path
         from typing import Dict
@@ -3105,20 +3109,33 @@ class FileAPI:
             client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
             result: FileConversion = client.file.create_file_conversion_options(body=ConversionParams(
-                output_format=OutputFormat3d(OptionObj(
-                coords=System(
-                forward=AxisDirectionPair(
-                axis=Axis.Y,
-                direction=Direction.POSITIVE,
+                output_format=OutputFormat3d(OptionGltf(
+                extras=[GltfExportExtra.SKETCHES],
+                include_uuids=False,
+                presentation=GltfPresentation.COMPACT,
+                storage=GltfStorage.BINARY,
+                views={"<string>": NamedView(
+                baseline=Visibility.SHOW,
+                except_ids=[ModelingCmdId("00000000-0000-4000-8000-000000000001")],
+                projection=Projection(OptionPerspective()),
+                target=Point3d(
+                x=3.14,
+                y=3.14,
+                z=3.14,
                 ),
-                up=AxisDirectionPair(
-                axis=Axis.Y,
-                direction=Direction.POSITIVE,
+                up=Point3d(
+                x=3.14,
+                y=3.14,
+                z=3.14,
                 ),
+                vantage=Point3d(
+                x=3.14,
+                y=3.14,
+                z=3.14,
                 ),
-                units=UnitLength.CM,
+                )},
                 )),
-                src_format=InputFormat3d(OptionObj(
+                src_format=InputFormat3d(OptionInventor(
                 coords=System(
                 forward=AxisDirectionPair(
                 axis=Axis.Y,
@@ -3129,7 +3146,7 @@ class FileAPI:
                 direction=Direction.POSITIVE,
                 ),
                 ),
-                units=UnitLength.CM,
+                split_closed_faces=False,
                 )),
                 ),
                 file_attachments={
@@ -3534,17 +3551,22 @@ class AsyncFileAPI:
         Examples:
         ```python
         from kittycad.models.conversion_params import ConversionParams
-        from kittycad.models.output_format3d import OptionObj
-        from kittycad.models.system import System
-        from kittycad.models.axis_direction_pair import AxisDirectionPair
-        from kittycad.models.axis import Axis
-        from kittycad.models.direction import Direction
-        from kittycad.models.axis_direction_pair import AxisDirectionPair
-        from kittycad.models.axis import Axis
-        from kittycad.models.direction import Direction
-        from kittycad.models.unit_length import UnitLength
+        from kittycad.models.output_format3d import OptionGltf
+        from kittycad.models.gltf_export_extra import GltfExportExtra
+        from typing import List
+        from kittycad.models.gltf_presentation import GltfPresentation
+        from kittycad.models.gltf_storage import GltfStorage
+        from kittycad.models.named_view import NamedView
+        from kittycad.models.visibility import Visibility
+        from kittycad.models.modeling_cmd_id import ModelingCmdId
+        from typing import List
+        from kittycad.models.projection import OptionPerspective
+        from kittycad.models.projection import Projection
+        from kittycad.models.point3d import Point3d
+        from kittycad.models.point3d import Point3d
+        from kittycad.models.point3d import Point3d
         from kittycad.models.output_format3d import OutputFormat3d
-        from kittycad.models.input_format3d import OptionObj
+        from kittycad.models.input_format3d import OptionInventor
         from kittycad.models.system import System
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
@@ -3552,7 +3574,6 @@ class AsyncFileAPI:
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
         from kittycad.models.direction import Direction
-        from kittycad.models.unit_length import UnitLength
         from kittycad.models.input_format3d import InputFormat3d
         from pathlib import Path
         from typing import Dict
@@ -3564,20 +3585,33 @@ class AsyncFileAPI:
             client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
             result: FileConversion = client.file.create_file_conversion_options(body=ConversionParams(
-                output_format=OutputFormat3d(OptionObj(
-                coords=System(
-                forward=AxisDirectionPair(
-                axis=Axis.Y,
-                direction=Direction.POSITIVE,
+                output_format=OutputFormat3d(OptionGltf(
+                extras=[GltfExportExtra.SKETCHES],
+                include_uuids=False,
+                presentation=GltfPresentation.COMPACT,
+                storage=GltfStorage.BINARY,
+                views={"<string>": NamedView(
+                baseline=Visibility.SHOW,
+                except_ids=[ModelingCmdId("00000000-0000-4000-8000-000000000001")],
+                projection=Projection(OptionPerspective()),
+                target=Point3d(
+                x=3.14,
+                y=3.14,
+                z=3.14,
                 ),
-                up=AxisDirectionPair(
-                axis=Axis.Y,
-                direction=Direction.POSITIVE,
+                up=Point3d(
+                x=3.14,
+                y=3.14,
+                z=3.14,
                 ),
+                vantage=Point3d(
+                x=3.14,
+                y=3.14,
+                z=3.14,
                 ),
-                units=UnitLength.CM,
+                )},
                 )),
-                src_format=InputFormat3d(OptionObj(
+                src_format=InputFormat3d(OptionInventor(
                 coords=System(
                 forward=AxisDirectionPair(
                 axis=Axis.Y,
@@ -3588,7 +3622,7 @@ class AsyncFileAPI:
                 direction=Direction.POSITIVE,
                 ),
                 ),
-                units=UnitLength.CM,
+                split_closed_faces=False,
                 )),
                 ),
                 file_attachments={
