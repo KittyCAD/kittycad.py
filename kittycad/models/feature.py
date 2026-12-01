@@ -40,10 +40,6 @@ class Feature(str, Enum):
 
     ORG_DATASET_REFERENCE_FILES = "org_dataset_reference_files"
 
-    """# KCL CEK machine executor."""  # noqa: E501
-
-    KCL_CEK_EXECUTOR = "kcl_cek_executor"
-
     """# Immediately redirect to our Govcloud environment (zoogov.dev)."""  # noqa: E501
 
     REDIRECT_TO_GOVCLOUD = "redirect_to_govcloud"
@@ -103,6 +99,10 @@ class Feature(str, Enum):
     """# Enables sketch solve experimental features in Zoo Design Studio."""  # noqa: E501
 
     SKETCH_EXPERIMENTAL_FEATURES = "sketch_experimental_features"
+
+    """# Enables exporting KCL projects as native SolidWorks parts."""  # noqa: E501
+
+    SOLIDWORKS_EXPORT = "solidworks_export"
 
     """# Enables Zookeeper Pro mode access in ML Copilot."""  # noqa: E501
 

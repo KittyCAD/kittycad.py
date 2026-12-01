@@ -23,6 +23,7 @@ from ..models.edge_cut_version import EdgeCutVersion
 from ..models.edge_specifier import EdgeSpecifier
 from ..models.entity_reference import EntityReference
 from ..models.entity_type import EntityType
+from ..models.export3d_format import Export3dFormat
 from ..models.extrude_method import ExtrudeMethod
 from ..models.extrude_reference import ExtrudeReference
 from ..models.extruded_face_info import ExtrudedFaceInfo
@@ -42,8 +43,10 @@ from ..models.path_component_constraint_bound import PathComponentConstraintBoun
 from ..models.path_component_constraint_type import PathComponentConstraintType
 from ..models.path_segment import PathSegment
 from ..models.perspective_camera_parameters import PerspectiveCameraParameters
+from ..models.planar_frame import PlanarFrame
 from ..models.point2d import Point2d
 from ..models.point3d import Point3d
+from ..models.projection_hidden_line_mode import ProjectionHiddenLineMode
 from ..models.region_version import RegionVersion
 from ..models.relative_to import RelativeTo
 from ..models.scene_selection_type import SceneSelectionType
@@ -445,7 +448,7 @@ class OptionExport3d(KittyCadBaseModel):
 
     entity_ids: List[Uuid]
 
-    format: OutputFormat3d
+    format: Export3dFormat
 
     kcl_source: Optional[KclProject] = None
 
@@ -1274,6 +1277,24 @@ class OptionProjectPointsToPlane(KittyCadBaseModel):
     use_plane_coords: bool
 
 
+class OptionComputeOrthographicProjection(KittyCadBaseModel):
+    """Compute an orthographic projection of one body without creating scene entities.
+
+    The engine computes silhouettes and visibility; the client owns drawing layout, styling, picking, and conversion of source topology into KCL references. Returned lengths are in millimeters, independent of the session's length unit. The viewer is on the positive `frame.x_axis × frame.y_axis` side looking along the negative normal."""
+
+    frame: PlanarFrame
+
+    hidden_lines: Optional[ProjectionHiddenLineMode] = None
+
+    object_id: Uuid
+
+    resolution: Optional[int] = None
+
+    tolerance: Optional[float] = None
+
+    type: Literal["compute_orthographic_projection"] = "compute_orthographic_projection"
+
+
 class OptionTakeSnapshot(KittyCadBaseModel):
     """Take a snapshot of the current view."""
 
@@ -2051,6 +2072,7 @@ ModelingCmd = RootModel[
             OptionCurveGetControlPoints,
             OptionProjectEntityToPlane,
             OptionProjectPointsToPlane,
+            OptionComputeOrthographicProjection,
             OptionTakeSnapshot,
             OptionMakeAxesGizmo,
             OptionPathGetInfo,

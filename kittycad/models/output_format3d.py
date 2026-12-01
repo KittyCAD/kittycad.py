@@ -15,6 +15,7 @@ from ..models.step_presentation import StepPresentation
 from ..models.step_schema import StepSchema
 from ..models.stl_storage import StlStorage
 from ..models.system import System
+from ..models.tessellation_options import TessellationOptions
 from ..models.unit_length import UnitLength
 from .base import KittyCadBaseModel
 
@@ -25,6 +26,8 @@ class OptionFbx(KittyCadBaseModel):
     created: Optional[datetime.datetime] = None
 
     storage: FbxStorage
+
+    tessellation: Optional[TessellationOptions] = None
 
     type: Literal["fbx"] = "fbx"
 
@@ -40,6 +43,8 @@ class OptionGltf(KittyCadBaseModel):
 
     storage: Optional[GltfStorage] = "embedded"  # type: ignore[assignment]
 
+    tessellation: Optional[TessellationOptions] = None
+
     type: Literal["gltf"] = "gltf"
 
     views: Optional[Dict[str, NamedView]] = None
@@ -49,6 +54,8 @@ class OptionObj(KittyCadBaseModel):
     """Wavefront OBJ format."""
 
     coords: System
+
+    tessellation: Optional[TessellationOptions] = None
 
     type: Literal["obj"] = "obj"
 
@@ -63,6 +70,8 @@ class OptionPly(KittyCadBaseModel):
     selection: Selection
 
     storage: PlyStorage
+
+    tessellation: Optional[TessellationOptions] = None
 
     type: Literal["ply"] = "ply"
 
@@ -98,6 +107,8 @@ class OptionStl(KittyCadBaseModel):
     selection: Selection
 
     storage: StlStorage
+
+    tessellation: Optional[TessellationOptions] = None
 
     type: Literal["stl"] = "stl"
 

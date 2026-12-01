@@ -98,6 +98,7 @@ from .company_size import CompanySize
 from .complementary_edges import ComplementaryEdges
 from .component_transform import ComponentTransform
 from .compression_type import CompressionType
+from .compute_orthographic_projection import ComputeOrthographicProjection
 from .conversation import Conversation
 from .conversation_results_page import ConversationResultsPage
 from .conversion_params import ConversionParams
@@ -211,6 +212,7 @@ from .execution_log_stream import ExecutionLogStream
 from .export import Export
 from .export2d import Export2d
 from .export3d import Export3d
+from .export3d_format import Export3dFormat
 from .export_file import ExportFile
 from .extend_path import ExtendPath
 from .extended_user import ExtendedUser
@@ -288,6 +290,7 @@ from .ip_addr_info import IpAddrInfo
 from .kcl_code_completion_params import KclCodeCompletionParams
 from .kcl_code_completion_request import KclCodeCompletionRequest
 from .kcl_code_completion_response import KclCodeCompletionResponse
+from .kcl_export_format import KclExportFormat
 from .kcl_file import KclFile
 from .kcl_migration_operation import KclMigrationOperation
 from .kcl_migration_request import KclMigrationRequest
@@ -416,6 +419,7 @@ from .perspective_camera_parameters import PerspectiveCameraParameters
 from .physical_properties import PhysicalProperties
 from .plan_interval import PlanInterval
 from .plan_step import PlanStep
+from .planar_frame import PlanarFrame
 from .plane_intersect_and_project import PlaneIntersectAndProject
 from .plane_set_color import PlaneSetColor
 from .ply_storage import PlyStorage
@@ -454,6 +458,11 @@ from .project_version_summary_response_results_page import (
     ProjectVersionSummaryResponseResultsPage,
 )
 from .projection import Projection
+from .projection_curve import ProjectionCurve
+from .projection_curve_geometry import ProjectionCurveGeometry
+from .projection_curve_source import ProjectionCurveSource
+from .projection_curve_visibility import ProjectionCurveVisibility
+from .projection_hidden_line_mode import ProjectionHiddenLineMode
 from .public_email_marketing_consent_request import PublicEmailMarketingConsentRequest
 from .public_mailing_list_membership_request import PublicMailingListMembershipRequest
 from .public_project_owner_response import PublicProjectOwnerResponse
@@ -564,6 +573,8 @@ from .surface_edge_reference import SurfaceEdgeReference
 from .sweep import Sweep
 from .system import System
 from .take_snapshot import TakeSnapshot
+from .tessellation_mode import TessellationMode
+from .tessellation_options import TessellationOptions
 from .text_to_cad_model import TextToCadModel
 from .text_to_cad_multi_file_iteration_body import TextToCadMultiFileIterationBody
 from .text_to_cad_response import TextToCadResponse
@@ -630,6 +641,7 @@ from .web_socket_response import WebSocketResponse
 from .website_cad_user_info_form import WebsiteCadUserInfoForm
 from .website_sales_form import WebsiteSalesForm
 from .website_support_form import WebsiteSupportForm
+from .winding import Winding
 from .world_coordinate_system import WorldCoordinateSystem
 from .zoo_product_subscription import ZooProductSubscription
 from .zoo_product_subscription_downgrade_reason import (

@@ -24,6 +24,10 @@ class ErrorCode(str, Enum):
 
     AUTH_TOKEN_INVALID = "auth_token_invalid"
 
+    """# This account or organization lacks access to the requested feature."""  # noqa: E501
+
+    FEATURE_DISABLED = "feature_disabled"
+
     """# Client sent invalid JSON."""  # noqa: E501
 
     INVALID_JSON = "invalid_json"
