@@ -4172,6 +4172,38 @@ class MlAPI:
         # Validate into a Pydantic model (works for BaseModel and RootModel)
         return KclCodeCompletionResponse.model_validate(json_data, extra="ignore")
 
+    def get_kcl_migration_original(
+        self,
+        operation_id: Uuid,
+    ) -> Dict:
+        """Returns the project as it was before migration, keyed by file path. Only the user who started the migration can retrieve it."""
+
+        url = "{}/ml/kcl/migrations/{operation_id}/original".format(
+            self.client.base_url, operation_id=operation_id
+        )
+
+        _client = self.client.get_http_client()
+
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into annotated/collection/union types using TypeAdapter
+        from pydantic import TypeAdapter
+
+        return TypeAdapter(Dict).validate_python(json_data, extra="ignore")
+
     def list_text_to_cad_parts_for_user(
         self,
         *,
@@ -4642,6 +4674,38 @@ class AsyncMlAPI:
 
         # Validate into a Pydantic model (works for BaseModel and RootModel)
         return KclCodeCompletionResponse.model_validate(json_data, extra="ignore")
+
+    async def get_kcl_migration_original(
+        self,
+        operation_id: Uuid,
+    ) -> Dict:
+        """Returns the project as it was before migration, keyed by file path. Only the user who started the migration can retrieve it."""
+
+        url = "{}/ml/kcl/migrations/{operation_id}/original".format(
+            self.client.base_url, operation_id=operation_id
+        )
+
+        _client = self.client.get_http_client()
+
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into annotated/collection/union types using TypeAdapter
+        from pydantic import TypeAdapter
+
+        return TypeAdapter(Dict).validate_python(json_data, extra="ignore")
 
     def list_text_to_cad_parts_for_user(
         self,

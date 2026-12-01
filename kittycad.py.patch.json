@@ -313,6 +313,14 @@
   },
   {
     "op": "add",
+    "path": "/paths/~1ml~1kcl~1migrations~1{operation_id}~1original/get/x-python",
+    "value": {
+      "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models import dict\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_get_kcl_migration_original():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: Dict = client.ml.get_kcl_migration_original(operation_id=Uuid(\"00000000-0000-4000-8000-000000000001\"))\n\n\n    body: Dict = result\n    print(body)\n\n",
+      "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.ml"
+    }
+  },
+  {
+    "op": "add",
     "path": "/paths/~1org/delete/x-python",
     "value": {
       "example": "\n\ndef example_delete_org():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    client.orgs.delete_org()\n\n",

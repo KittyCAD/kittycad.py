@@ -1355,6 +1355,30 @@ async def test_create_kcl_code_completions_async():
 
 
 @pytest.mark.skip
+def test_get_kcl_migration_original():
+    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+    result: Dict = client.ml.get_kcl_migration_original(
+        operation_id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
+
+    body: Dict = result
+    print(body)
+
+
+# OR run async
+@pytest.mark.asyncio
+@pytest.mark.skip
+async def test_get_kcl_migration_original_async():
+
+    client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+    result: Dict = await client.ml.get_kcl_migration_original(
+        operation_id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
+
+
+@pytest.mark.skip
 def test_delete_org():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
