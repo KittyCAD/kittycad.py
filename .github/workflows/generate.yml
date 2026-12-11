@@ -33,12 +33,12 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
       - name: Set up Python
         if: steps.inputs.outputs.changed == 'true'
-        uses: actions/setup-python@v7.0.0
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.13'
       - name: Install uv
         if: steps.inputs.outputs.changed == 'true'
-        uses: astral-sh/setup-uv@v10.1.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "latest"
           enable-cache: true
@@ -55,7 +55,11 @@ jobs:
           KITTYCAD_API_TOKEN: ${{ (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository) && secrets.KITTYCAD_API_TOKEN || '' }}
       - name: Commit generated API files
         id: commit
-        if: steps.inputs.outputs.changed == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        if: >-
+          steps.inputs.outputs.changed == 'true' &&
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.actor != 'dependabot[bot]'
         uses: KittyCAD/gha-actions-public/pr-commit@main
         with:
           app-id: ${{ secrets.GH_ORG_APP_ID }}
