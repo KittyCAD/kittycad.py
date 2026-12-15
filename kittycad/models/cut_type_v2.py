@@ -29,9 +29,9 @@ class Fillet(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"fillet": payload}
 
@@ -61,9 +61,9 @@ class Chamfer(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"chamfer": payload}
 
@@ -87,9 +87,9 @@ class Custom(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"custom": payload}
 

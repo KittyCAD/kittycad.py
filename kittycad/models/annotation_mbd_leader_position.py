@@ -25,9 +25,9 @@ class NormalizedPos(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"normalized_pos": payload}
 

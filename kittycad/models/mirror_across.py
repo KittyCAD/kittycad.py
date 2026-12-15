@@ -23,9 +23,9 @@ class Edge(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"edge": payload}
 
@@ -49,9 +49,9 @@ class EdgeReference(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"edge_reference": payload}
 
@@ -73,9 +73,9 @@ class Axis(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"axis": payload}
 
@@ -99,9 +99,9 @@ class Plane(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"plane": payload}
 
