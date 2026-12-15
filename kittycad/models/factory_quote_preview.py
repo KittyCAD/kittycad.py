@@ -1,3 +1,5 @@
+from typing import Optional
+
 from ..models.currency import Currency
 from ..models.uuid import Uuid
 from .base import KittyCadBaseModel
@@ -21,6 +23,8 @@ class FactoryQuotePreview(KittyCadBaseModel):
     shipping_cents: int
 
     subtotal_cents: int
+
+    tax_calculation_id: Optional[str] = None
 
     tax_cents: int
 

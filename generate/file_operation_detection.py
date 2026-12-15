@@ -6,7 +6,7 @@ This module provides utilities to detect when API endpoints involve file operati
 
 from typing import Any, Dict, List, Optional
 
-from .schema_utils import get_request_body_type_schema
+from .schema_utils import get_request_body_type_schema, is_streaming_response
 from .utils import (
     FILE_DOWNLOAD_CONTENT_TYPES,
     FILE_UPLOAD_CONTENT_TYPES,
@@ -303,9 +303,8 @@ def extract_file_parameter_info(endpoint: dict, data: dict) -> Dict[str, Any]:
         info["download_strategy"] = determine_download_strategy(endpoint)
         info["download_content_types"] = get_download_content_types(endpoint)
 
-    info["binary_response"] = any(
-        content_type == "application/octet-stream"
-        or media.get("schema", {}).get("format") == "binary"
+    info["streaming_response"] = any(
+        is_streaming_response(content_type, media)
         for status, response in endpoint.get("responses", {}).items()
         if str(status).startswith("2")
         for content_type, media in response.get("content", {}).items()

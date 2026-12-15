@@ -50,6 +50,19 @@ class OptionGltf(KittyCadBaseModel):
     views: Optional[Dict[str, NamedView]] = None
 
 
+class OptionIges(KittyCadBaseModel):
+    """Initial Graphics Exchange Specification (IGES) format."""
+
+    coords: Optional[System] = {
+        "forward": {"axis": "y", "direction": "negative"},
+        "up": {"axis": "z", "direction": "positive"},
+    }  # type: ignore[assignment]
+
+    type: Literal["iges"] = "iges"
+
+    units: Optional[UnitLength] = "m"  # type: ignore[assignment]
+
+
 class OptionObj(KittyCadBaseModel):
     """Wavefront OBJ format."""
 
@@ -130,6 +143,7 @@ OutputFormat3d = RootModel[
         Union[
             OptionFbx,
             OptionGltf,
+            OptionIges,
             OptionObj,
             OptionPly,
             OptionStep,

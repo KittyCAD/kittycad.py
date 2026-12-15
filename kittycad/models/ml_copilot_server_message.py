@@ -3,6 +3,7 @@ from typing import Any, Dict, List, Optional, Union
 
 from pydantic import RootModel, model_serializer, model_validator
 
+from ..models.attachment_ref import AttachmentRef
 from ..models.kcl_migration_operation import (
     KclMigrationOperation as KclMigrationOperationModel,
 )
@@ -50,15 +51,17 @@ class SessionData(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"session_data": payload}
 
 
 class ConversationId(KittyCadBaseModel):
     """The ID of the conversation, which can be used to track the session."""
+
+    cloud_project_save: Optional[bool] = None
 
     conversation_id: str
 
@@ -76,9 +79,9 @@ class ConversationId(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"conversation_id": payload}
 
@@ -102,9 +105,9 @@ class Delta(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"delta": payload}
 
@@ -128,9 +131,9 @@ class ToolOutput(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"tool_output": payload}
 
@@ -154,9 +157,9 @@ class Error(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"error": payload}
 
@@ -184,9 +187,9 @@ class AccessDenied(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"access_denied": payload}
 
@@ -210,9 +213,9 @@ class KclMigrationOperation(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"kcl_migration_operation": payload}
 
@@ -232,9 +235,9 @@ class Info(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"info": payload}
 
@@ -260,9 +263,9 @@ class ModesResponse(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"modes_response": payload}
 
@@ -286,9 +289,9 @@ class BackendShutdown(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"backend_shutdown": payload}
 
@@ -312,9 +315,9 @@ class ProjectUpdated(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"project_updated": payload}
 
@@ -340,9 +343,9 @@ class ProjectRevisionUpdated(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"project_revision_updated": payload}
 
@@ -374,9 +377,9 @@ class ProjectSnapshotResult(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"project_snapshot_result": payload}
 
@@ -408,9 +411,9 @@ class ClientCommandRequest(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"client_command_request": payload}
 
@@ -458,9 +461,9 @@ class RequestAttachments(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"request_attachments": payload}
 
@@ -484,9 +487,9 @@ class AttachmentsLoaded(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"attachments_loaded": payload}
 
@@ -520,9 +523,9 @@ class ZookeeperOpenAiResponseCheckpoint(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"zookeeper_open_ai_response_checkpoint": payload}
 
@@ -554,9 +557,9 @@ class ZookeeperOpenAiIntermediateResponseCheckpoint(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"zookeeper_open_ai_intermediate_response_checkpoint": payload}
 
@@ -600,9 +603,9 @@ class ZookeeperRecoveryToolOutput(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"zookeeper_recovery_tool_output": payload}
 
@@ -630,9 +633,9 @@ class Replay(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"replay": payload}
 
@@ -664,9 +667,9 @@ class EndOfStream(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"end_of_stream": payload}
 
@@ -690,9 +693,9 @@ class Files(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"files": payload}
 
@@ -722,9 +725,9 @@ class Attachments(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"attachments": payload}
 
@@ -754,15 +757,75 @@ class AttachmentsError(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"attachments_error": payload}
 
 
+class AttachmentById(KittyCadBaseModel):
+    """An attachment returned in response to FetchAttachmentById."""
+
+    attachment_id: Uuid
+
+    file: MlCopilotFile
+
+    role: MlMessageRole
+
+    @model_validator(mode="before")
+    @classmethod
+    def _unwrap(cls, data):
+
+        if (
+            isinstance(data, dict)
+            and "attachment_by_id" in data
+            and isinstance(data["attachment_by_id"], dict)
+        ):
+            return data["attachment_by_id"]
+
+        return data
+
+    @model_serializer(mode="wrap")
+    def _wrap(self, handler):
+
+        payload = handler(self)
+
+        return {"attachment_by_id": payload}
+
+
+class AttachmentByIdError(KittyCadBaseModel):
+    """A failure specific to a UUID fetch, independent of generation."""
+
+    attachment_id: Uuid
+
+    detail: str
+
+    @model_validator(mode="before")
+    @classmethod
+    def _unwrap(cls, data):
+
+        if (
+            isinstance(data, dict)
+            and "attachment_by_id_error" in data
+            and isinstance(data["attachment_by_id_error"], dict)
+        ):
+            return data["attachment_by_id_error"]
+
+        return data
+
+    @model_serializer(mode="wrap")
+    def _wrap(self, handler):
+
+        payload = handler(self)
+
+        return {"attachment_by_id_error": payload}
+
+
 class ReplayPage(KittyCadBaseModel):
     """A metadata-only history page. Not persisted or forwarded to the backend. Pages use MessagePack, as does legacy `Replay`. Only opted-in connections receive pages."""
+
+    attachment_ids: Optional[Dict[str, AttachmentRef]] = None
 
     conversation_id: Uuid
 
@@ -786,9 +849,9 @@ class ReplayPage(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"replay_page": payload}
 
@@ -816,9 +879,9 @@ class ReplayPageError(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"replay_page_error": payload}
 
@@ -854,6 +917,8 @@ MlCopilotServerMessage = RootModel[
         Files,
         Attachments,
         AttachmentsError,
+        AttachmentById,
+        AttachmentByIdError,
         ReplayPage,
         ReplayPageError,
     ]

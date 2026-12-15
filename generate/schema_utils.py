@@ -53,6 +53,14 @@ def get_refs(schema: dict) -> List[str]:
     return refs
 
 
+def is_streaming_response(content_type: str, media: dict) -> bool:
+    """Keep event streams and file downloads open for the caller to consume."""
+    return (
+        content_type in {"application/octet-stream", "text/event-stream"}
+        or media.get("schema", {}).get("format") == "binary"
+    )
+
+
 def get_endpoint_refs(endpoint: dict, data: dict) -> List[str]:
     # Import here to avoid circular imports
     from .schema_analysis import (
@@ -113,10 +121,7 @@ def get_endpoint_refs(endpoint: dict, data: dict) -> List[str]:
                             raise Exception("Unknown type ", json["type"])
                     else:
                         refs.append("dict")
-                elif (
-                    content_type == "application/octet-stream"
-                    or content[content_type].get("schema", {}).get("format") == "binary"
-                ):
+                elif is_streaming_response(content_type, content[content_type]):
                     continue  # Streamed responses have no JSON model.
                 elif content_type == "*/*":
                     s = content[content_type]["schema"]

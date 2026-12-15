@@ -33,6 +33,10 @@ class AnnotationBasicDimension(KittyCadBaseModel):
 
     precision: int
 
+    prefix: Optional[str] = None
+
+    suffix: Optional[str] = None
+
     to_edge_reference: Optional[EdgeSpecifier] = None
 
     to_entity_id: Optional[Uuid] = None

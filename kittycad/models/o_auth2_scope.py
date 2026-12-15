@@ -1,20 +1,17 @@
-from enum import Enum
+from typing import Any
+
+from pydantic import GetCoreSchemaHandler
+from pydantic_core import CoreSchema, core_schema
 
 
-class OAuth2Scope(str, Enum):
-    """Supported OAuth 2.0 scopes."""  # noqa: E501
-
-    """# Grants read access to the authenticated user's profile."""  # noqa: E501
-
-    USER_READ = "user:read"
-
-    """# Grants access to modeling APIs."""  # noqa: E501
-
-    MODELING = "modeling"
-
-    """# Grants write access to admin APIs."""  # noqa: E501
-
-    ADMIN_WRITE = "admin:write"
+class OAuth2Scope(str):
+    """An OAuth 2.0 scope name. Each resource declares which scopes it supports."""
 
     def __str__(self) -> str:
-        return str(self.value)
+        return self
+
+    @classmethod
+    def __get_pydantic_core_schema__(
+        cls, source_type: Any, handler: GetCoreSchemaHandler
+    ) -> CoreSchema:
+        return core_schema.no_info_after_validator_function(cls, handler(str))

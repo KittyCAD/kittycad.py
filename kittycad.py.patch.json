@@ -203,7 +203,7 @@
     "op": "add",
     "path": "/paths/~1file~1conversion/post/x-python",
     "value": {
-      "example": "from kittycad.models.conversion_params import ConversionParams\nfrom kittycad.models.output_format3d import OptionGltf\nfrom kittycad.models.gltf_export_extra import GltfExportExtra\nfrom typing import List\nfrom kittycad.models.gltf_presentation import GltfPresentation\nfrom kittycad.models.gltf_storage import GltfStorage\nfrom kittycad.models.named_view import NamedView\nfrom kittycad.models.visibility import Visibility\nfrom kittycad.models.modeling_cmd_id import ModelingCmdId\nfrom typing import List\nfrom kittycad.models.projection import OptionPerspective\nfrom kittycad.models.projection import Projection\nfrom kittycad.models.point3d import Point3d\nfrom kittycad.models.point3d import Point3d\nfrom kittycad.models.point3d import Point3d\nfrom kittycad.models.output_format3d import OutputFormat3d\nfrom kittycad.models.input_format3d import OptionInventor\nfrom kittycad.models.system import System\nfrom kittycad.models.axis_direction_pair import AxisDirectionPair\nfrom kittycad.models.axis import Axis\nfrom kittycad.models.direction import Direction\nfrom kittycad.models.axis_direction_pair import AxisDirectionPair\nfrom kittycad.models.axis import Axis\nfrom kittycad.models.direction import Direction\nfrom kittycad.models.input_format3d import InputFormat3d\nfrom pathlib import Path\nfrom typing import Dict\nfrom kittycad._io_types import SyncUpload\nfrom kittycad.models import FileConversion\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_create_file_conversion_options():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: FileConversion = client.file.create_file_conversion_options(body=ConversionParams(\n        output_format=OutputFormat3d(OptionGltf(\n        extras=[GltfExportExtra.SKETCHES],\n        include_uuids=False,\n        presentation=GltfPresentation.COMPACT,\n        storage=GltfStorage.BINARY,\n        views={\"<string>\": NamedView(\n        baseline=Visibility.SHOW,\n        except_ids=[ModelingCmdId(\"00000000-0000-4000-8000-000000000001\")],\n        projection=Projection(OptionPerspective()),\n        target=Point3d(\n        x=3.14,\n        y=3.14,\n        z=3.14,\n        ),\n        up=Point3d(\n        x=3.14,\n        y=3.14,\n        z=3.14,\n        ),\n        vantage=Point3d(\n        x=3.14,\n        y=3.14,\n        z=3.14,\n        ),\n        )},\n        )),\n        src_format=InputFormat3d(OptionInventor(\n        coords=System(\n        forward=AxisDirectionPair(\n        axis=Axis.Y,\n        direction=Direction.POSITIVE,\n        ),\n        up=AxisDirectionPair(\n        axis=Axis.Y,\n        direction=Direction.POSITIVE,\n        ),\n        ),\n        split_closed_faces=False,\n        )),\n        ),\n        file_attachments={\n        \"main.kcl\": Path(\"path/to/main.kcl\"),\n        \"helper.kcl\": Path(\"path/to/helper.kcl\"),\n        })\n\n\n    body: FileConversion = result\n    print(body)\n\n",
+      "example": "from kittycad.models.conversion_params import ConversionParams\nfrom kittycad.models.output_format3d import OptionStl\nfrom kittycad.models.system import System\nfrom kittycad.models.axis_direction_pair import AxisDirectionPair\nfrom kittycad.models.axis import Axis\nfrom kittycad.models.direction import Direction\nfrom kittycad.models.axis_direction_pair import AxisDirectionPair\nfrom kittycad.models.axis import Axis\nfrom kittycad.models.direction import Direction\nfrom kittycad.models.selection import OptionMeshByIndex\nfrom kittycad.models.selection import Selection\nfrom kittycad.models.stl_storage import StlStorage\nfrom kittycad.models.unit_length import UnitLength\nfrom kittycad.models.output_format3d import OutputFormat3d\nfrom kittycad.models.input_format3d import OptionNx\nfrom kittycad.models.system import System\nfrom kittycad.models.axis_direction_pair import AxisDirectionPair\nfrom kittycad.models.axis import Axis\nfrom kittycad.models.direction import Direction\nfrom kittycad.models.axis_direction_pair import AxisDirectionPair\nfrom kittycad.models.axis import Axis\nfrom kittycad.models.direction import Direction\nfrom kittycad.models.input_format3d import InputFormat3d\nfrom pathlib import Path\nfrom typing import Dict\nfrom kittycad._io_types import SyncUpload\nfrom kittycad.models import FileConversion\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_create_file_conversion_options():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: FileConversion = client.file.create_file_conversion_options(body=ConversionParams(\n        output_format=OutputFormat3d(OptionStl(\n        coords=System(\n        forward=AxisDirectionPair(\n        axis=Axis.Y,\n        direction=Direction.POSITIVE,\n        ),\n        up=AxisDirectionPair(\n        axis=Axis.Y,\n        direction=Direction.POSITIVE,\n        ),\n        ),\n        selection=Selection(OptionMeshByIndex(\n        index=10,\n        )),\n        storage=StlStorage.ASCII,\n        units=UnitLength.CM,\n        )),\n        src_format=InputFormat3d(OptionNx(\n        coords=System(\n        forward=AxisDirectionPair(\n        axis=Axis.Y,\n        direction=Direction.POSITIVE,\n        ),\n        up=AxisDirectionPair(\n        axis=Axis.Y,\n        direction=Direction.POSITIVE,\n        ),\n        ),\n        split_closed_faces=False,\n        )),\n        ),\n        file_attachments={\n        \"main.kcl\": Path(\"path/to/main.kcl\"),\n        \"helper.kcl\": Path(\"path/to/helper.kcl\"),\n        })\n\n\n    body: FileConversion = result\n    print(body)\n\n",
       "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.file"
     }
   },
@@ -561,6 +561,14 @@
   },
   {
     "op": "add",
+    "path": "/paths/~1org~1factory~1invoices/get/x-python",
+    "value": {
+      "example": "from kittycad.models import FactoryInvoiceSummaryResultsPage\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\n\n\nfrom kittycad.models import FactoryInvoiceSummary\ndef example_list_org_factory_invoices():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    # Iterate through all pages automatically\n    item: FactoryInvoiceSummary\n    for item in client.factory.list_org_factory_invoices(limit=None,\n        page_token=None):\n        print(item)\n\n",
+      "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.factory"
+    }
+  },
+  {
+    "op": "add",
     "path": "/paths/~1org~1factory~1jobs/get/x-python",
     "value": {
       "example": "from kittycad.models.created_at_sort_mode import CreatedAtSortMode\nfrom kittycad.models import FactoryCustomerJobSummaryResultsPage\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\n\n\nfrom kittycad.models import FactoryCustomerJobSummary\ndef example_list_org_factory_jobs():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    # Iterate through all pages automatically\n    item: FactoryCustomerJobSummary\n    for item in client.factory.list_org_factory_jobs(sort_by=CreatedAtSortMode.CREATED_AT_ASCENDING,\n        limit=None,\n        page_token=None):\n        print(item)\n\n",
@@ -593,6 +601,14 @@
   },
   {
     "op": "add",
+    "path": "/paths/~1org~1factory~1jobs~1{job_id}~1invoice/get/x-python",
+    "value": {
+      "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models import FactoryInvoiceDocument\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_get_org_factory_invoice():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: FactoryInvoiceDocument = client.factory.get_org_factory_invoice(job_id=Uuid(\"00000000-0000-4000-8000-000000000001\"))\n\n\n    body: FactoryInvoiceDocument = result\n    print(body)\n\n",
+      "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.factory"
+    }
+  },
+  {
+    "op": "add",
     "path": "/paths/~1org~1factory~1jobs~1{job_id}~1quotes~1{quote_id}/get/x-python",
     "value": {
       "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models.uuid import Uuid\nfrom kittycad.models.uuid import Uuid\nfrom kittycad.models import FactoryQuoteDetail\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_get_org_factory_quote():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: FactoryQuoteDetail = client.factory.get_org_factory_quote(job_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        quote_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        payment_attempt_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        use_credits=False)\n\n\n    body: FactoryQuoteDetail = result\n    print(body)\n\n",
@@ -612,6 +628,14 @@
     "path": "/paths/~1org~1factory~1jobs~1{job_id}~1quotes~1{quote_id}~1decline/post/x-python",
     "value": {
       "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models.uuid import Uuid\nfrom kittycad.models import FactoryCustomerJobSummary\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_decline_org_factory_quote():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: FactoryCustomerJobSummary = client.factory.decline_org_factory_quote(job_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        quote_id=Uuid(\"00000000-0000-4000-8000-000000000001\"))\n\n\n    body: FactoryCustomerJobSummary = result\n    print(body)\n\n",
+      "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.factory"
+    }
+  },
+  {
+    "op": "add",
+    "path": "/paths/~1org~1factory~1jobs~1{job_id}~1quotes~1{quote_id}~1pay/post/x-python",
+    "value": {
+      "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models.uuid import Uuid\nfrom kittycad.models.factory_payment_authorization import FactoryPaymentAuthorization\nfrom kittycad.models.uuid import Uuid\nfrom kittycad.models import PurchaseOutcome\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_pay_org_factory_quote():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: PurchaseOutcome = client.factory.pay_org_factory_quote(job_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        quote_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        body=FactoryPaymentAuthorization(\n        authorized_amount_cents=10,\n        payment_attempt_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        use_credits=False,\n        ))\n\n\n    body: PurchaseOutcome = result\n    print(body)\n\n",
       "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.factory"
     }
   },
@@ -1353,6 +1377,14 @@
   },
   {
     "op": "add",
+    "path": "/paths/~1user~1events/get/x-python",
+    "value": {
+      "example": "\n\ndef example_user_events():\n    client = KittyCAD()\n    with client.events.user_events() as response:\n        for chunk in response.iter_bytes():\n            print(len(chunk))\n",
+      "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.events"
+    }
+  },
+  {
+    "op": "add",
     "path": "/paths/~1user~1extended/get/x-python",
     "value": {
       "example": "from kittycad.models import ExtendedUser\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_get_user_self_extended():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: ExtendedUser = client.users.get_user_self_extended()\n\n\n    body: ExtendedUser = result\n    print(body)\n\n",
@@ -1364,6 +1396,14 @@
     "path": "/paths/~1user~1factory~1finishes/get/x-python",
     "value": {
       "example": "from kittycad.models import FactoryCustomerCatalogOptionResultsPage\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\n\n\nfrom kittycad.models import FactoryCustomerCatalogOption\ndef example_get_user_factory_finishes():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    # Iterate through all pages automatically\n    item: FactoryCustomerCatalogOption\n    for item in client.factory.get_user_factory_finishes(limit=None,\n        page_token=None):\n        print(item)\n\n",
+      "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.factory"
+    }
+  },
+  {
+    "op": "add",
+    "path": "/paths/~1user~1factory~1invoices/get/x-python",
+    "value": {
+      "example": "from kittycad.models import FactoryInvoiceSummaryResultsPage\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\n\n\nfrom kittycad.models import FactoryInvoiceSummary\ndef example_list_user_factory_invoices():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    # Iterate through all pages automatically\n    item: FactoryInvoiceSummary\n    for item in client.factory.list_user_factory_invoices(limit=None,\n        page_token=None):\n        print(item)\n\n",
       "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.factory"
     }
   },
@@ -1409,6 +1449,14 @@
   },
   {
     "op": "add",
+    "path": "/paths/~1user~1factory~1jobs~1{job_id}~1invoice/get/x-python",
+    "value": {
+      "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models import FactoryInvoiceDocument\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_get_user_factory_invoice():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: FactoryInvoiceDocument = client.factory.get_user_factory_invoice(job_id=Uuid(\"00000000-0000-4000-8000-000000000001\"))\n\n\n    body: FactoryInvoiceDocument = result\n    print(body)\n\n",
+      "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.factory"
+    }
+  },
+  {
+    "op": "add",
     "path": "/paths/~1user~1factory~1jobs~1{job_id}~1quotes~1{quote_id}/get/x-python",
     "value": {
       "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models.uuid import Uuid\nfrom kittycad.models.uuid import Uuid\nfrom kittycad.models import FactoryQuoteDetail\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_get_user_factory_quote():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: FactoryQuoteDetail = client.factory.get_user_factory_quote(job_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        quote_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        payment_attempt_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        use_credits=False)\n\n\n    body: FactoryQuoteDetail = result\n    print(body)\n\n",
@@ -1428,6 +1476,14 @@
     "path": "/paths/~1user~1factory~1jobs~1{job_id}~1quotes~1{quote_id}~1decline/post/x-python",
     "value": {
       "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models.uuid import Uuid\nfrom kittycad.models import FactoryCustomerJobSummary\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_decline_user_factory_quote():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: FactoryCustomerJobSummary = client.factory.decline_user_factory_quote(job_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        quote_id=Uuid(\"00000000-0000-4000-8000-000000000001\"))\n\n\n    body: FactoryCustomerJobSummary = result\n    print(body)\n\n",
+      "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.factory"
+    }
+  },
+  {
+    "op": "add",
+    "path": "/paths/~1user~1factory~1jobs~1{job_id}~1quotes~1{quote_id}~1pay/post/x-python",
+    "value": {
+      "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models.uuid import Uuid\nfrom kittycad.models.factory_payment_authorization import FactoryPaymentAuthorization\nfrom kittycad.models.uuid import Uuid\nfrom kittycad.models import PurchaseOutcome\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_pay_user_factory_quote():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: PurchaseOutcome = client.factory.pay_user_factory_quote(job_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        quote_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        body=FactoryPaymentAuthorization(\n        authorized_amount_cents=10,\n        payment_attempt_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        use_credits=False,\n        ))\n\n\n    body: PurchaseOutcome = result\n    print(body)\n\n",
       "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.factory"
     }
   },
@@ -1691,7 +1747,7 @@
     "op": "add",
     "path": "/paths/~1user~1project-libraries~1{id}/patch/x-python",
     "value": {
-      "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models.rename_project_library_request import RenameProjectLibraryRequest\nfrom kittycad.models import ProjectLibraryResponse\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_rename_project_library():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: ProjectLibraryResponse = client.projects.rename_project_library(id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        body=RenameProjectLibraryRequest(\n        expected_revision=\"<string>\",\n        name=\"<string>\",\n        ))\n\n\n    body: ProjectLibraryResponse = result\n    print(body)\n\n",
+      "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models.rename_project_library_request import RenameProjectLibraryRequest\nfrom kittycad.models import ProjectLibraryResponse\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_rename_project_library():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: ProjectLibraryResponse = client.projects.rename_project_library(id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        body=RenameProjectLibraryRequest(\n        expected_revision=\"<string>\",\n        ))\n\n\n    body: ProjectLibraryResponse = result\n    print(body)\n\n",
       "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.projects"
     }
   },
@@ -1836,6 +1892,38 @@
     "path": "/paths/~1user~1projects~1{id}~1versions~1{version_id}/get/x-python",
     "value": {
       "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models.uuid import Uuid\nfrom kittycad.models import ProjectVersionDetailResponse\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_get_project_version():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: ProjectVersionDetailResponse = client.projects.get_project_version(id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        version_id=Uuid(\"00000000-0000-4000-8000-000000000001\"))\n\n\n    body: ProjectVersionDetailResponse = result\n    print(body)\n\n",
+      "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.projects"
+    }
+  },
+  {
+    "op": "add",
+    "path": "/paths/~1user~1projects~1{id}~1versions~1{version_id}~1artifacts/get/x-python",
+    "value": {
+      "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models.uuid import Uuid\nfrom kittycad.models import ProjectArtifactResultsPage\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\n\n\nfrom kittycad.models import ProjectArtifact\ndef example_list_project_artifacts():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    # Iterate through all pages automatically\n    item: ProjectArtifact\n    for item in client.projects.list_project_artifacts(id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        version_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        limit=None,\n        page_token=None):\n        print(item)\n\n",
+      "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.projects"
+    }
+  },
+  {
+    "op": "add",
+    "path": "/paths/~1user~1projects~1{id}~1versions~1{version_id}~1artifacts/post/x-python",
+    "value": {
+      "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models.uuid import Uuid\nfrom kittycad.models.create_artifacts_request import CreateArtifactsRequest\nfrom kittycad.models.artifact_upload_spec import ArtifactUploadSpec\nfrom typing import Any\nfrom typing import List\nfrom pathlib import Path\nfrom typing import Dict\nfrom kittycad._io_types import SyncUpload\nfrom kittycad.models import ProjectArtifact\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_create_project_artifacts():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: List[ProjectArtifact] = client.projects.create_project_artifacts(id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        version_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        body=CreateArtifactsRequest(\n        artifacts=[ArtifactUploadSpec(\n        content_type=\"<string>\",\n        kind=\"<string>\",\n        metadata={},\n        name=\"<string>\",\n        )],\n        ),\n        file_attachments={\n        \"main.kcl\": Path(\"path/to/main.kcl\"),\n        \"helper.kcl\": Path(\"path/to/helper.kcl\"),\n        })\n\n\n    body: List[ProjectArtifact] = result\n    print(body)\n\n",
+      "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.projects"
+    }
+  },
+  {
+    "op": "add",
+    "path": "/paths/~1user~1projects~1{id}~1versions~1{version_id}~1artifacts~1{artifact_id}/get/x-python",
+    "value": {
+      "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models.uuid import Uuid\nfrom kittycad.models.uuid import Uuid\nfrom kittycad.models import ProjectArtifact\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_get_project_artifact():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: ProjectArtifact = client.projects.get_project_artifact(id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        version_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        artifact_id=Uuid(\"00000000-0000-4000-8000-000000000001\"))\n\n\n    body: ProjectArtifact = result\n    print(body)\n\n",
+      "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.projects"
+    }
+  },
+  {
+    "op": "add",
+    "path": "/paths/~1user~1projects~1{id}~1versions~1{version_id}~1artifacts~1{artifact_id}~1contents/get/x-python",
+    "value": {
+      "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models.uuid import Uuid\nfrom kittycad.models.uuid import Uuid\ndef example_download_project_artifact():\n    client = KittyCAD()\n    with client.projects.download_project_artifact(id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        version_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        artifact_id=Uuid(\"00000000-0000-4000-8000-000000000001\")) as response:\n        for chunk in response.iter_bytes():\n            print(len(chunk))\n",
       "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.projects"
     }
   },
@@ -1987,7 +2075,7 @@
     "op": "add",
     "path": "/paths/~1ws~1ml~1copilot/get/x-python",
     "value": {
-      "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models.ml_copilot_replay_attachment_mode import MlCopilotReplayAttachmentMode\nfrom kittycad.models import MlCopilotClientMessage\nfrom kittycad.models.ml_copilot_client_message import OptionHeaders\nfrom kittycad.models import MlCopilotServerMessage\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_ml_copilot_ws():\n            client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n            # Connect to the websocket.\n            with client.ml.ml_copilot_ws(replay_attachment_mode=MlCopilotReplayAttachmentMode.FULL,\n        replay_pagination=False,\n        replay=None,\n        conversation_id=None,\n        pr=None) as websocket:\n\n                # Send a message.\n                websocket.send(MlCopilotClientMessage(OptionHeaders(\nheaders={\"<string>\": \"<string>\"},\n)))\n\n                # Get a message.\n                message = websocket.recv()\n                print(message)\n\n        ",
+      "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models.ml_copilot_replay_attachment_mode import MlCopilotReplayAttachmentMode\nfrom kittycad.models import MlCopilotClientMessage\nfrom kittycad.models.ml_copilot_client_message import OptionMigrateKcl\nfrom kittycad.models.kcl_migration_request import KclMigrationRequest\nfrom kittycad.models.ml_copilot_project_snapshot_metadata import MlCopilotProjectSnapshotMetadata\nfrom kittycad.models.uuid import Uuid\nfrom kittycad.models.kcl_migration_target import KclMigrationTarget\nfrom kittycad.models import MlCopilotServerMessage\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_ml_copilot_ws():\n            client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n            # Connect to the websocket.\n            with client.ml.ml_copilot_ws(replay_attachment_mode=MlCopilotReplayAttachmentMode.FULL,\n        replay_pagination=False,\n        replay_attachment_ids=False,\n        replay=None,\n        conversation_id=None,\n        pr=None) as websocket:\n\n                # Send a message.\n                websocket.send(MlCopilotClientMessage(OptionMigrateKcl(\nrequest=KclMigrationRequest(\nallow_preview=False,\n\ncurrent_files={\"<string>\": b\"<bytes>\"},\n\nentrypoint=\"<string>\",\n\nproject_snapshot=MlCopilotProjectSnapshotMetadata(\nproject_id=\"<string>\",\n\nsnapshot_id=\"<string>\",\n),\n\nrequest_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n\ntarget=KclMigrationTarget.VAL_3_0_PREVIEW,\n),\n)))\n\n                # Get a message.\n                message = websocket.recv()\n                print(message)\n\n        ",
       "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.ml"
     }
   },
@@ -1995,7 +2083,7 @@
     "op": "add",
     "path": "/paths/~1ws~1ml~1reasoning~1{id}/get/x-python",
     "value": {
-      "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models import MlCopilotClientMessage\nfrom kittycad.models.ml_copilot_client_message import OptionUser\nfrom kittycad.models.ml_copilot_file import MlCopilotFile\nfrom typing import List\nfrom kittycad.models.ml_copilot_tool import MlCopilotTool\nfrom typing import List\nfrom kittycad.models.source_range_prompt import SourceRangePrompt\nfrom kittycad.models.source_range import SourceRange\nfrom kittycad.models.source_position import SourcePosition\nfrom kittycad.models.source_position import SourcePosition\nfrom typing import List\nfrom kittycad.models import MlCopilotServerMessage\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_ml_reasoning_ws():\n            client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n            # Connect to the websocket.\n            with client.ml.ml_reasoning_ws(id=Uuid(\"00000000-0000-4000-8000-000000000001\")) as websocket:\n\n                # Send a message.\n                websocket.send(MlCopilotClientMessage(OptionUser(\nadditional_files=[MlCopilotFile(\ndata=b\"<bytes>\",\n\nmimetype=\"<string>\",\n\nname=\"<string>\",\n)],\n\ncontent=\"<string>\",\n\ncurrent_files={\"<string>\": b\"<bytes>\"},\n\nforced_tools=[MlCopilotTool.EDIT_KCL_CODE],\n\nsource_ranges=[SourceRangePrompt(\nprompt=\"<string>\",\n\nrange=SourceRange(\nend=SourcePosition(\ncolumn=10,\n\nline=10,\n),\n\nstart=SourcePosition(\ncolumn=10,\n\nline=10,\n),\n),\n)],\n)))\n\n                # Get a message.\n                message = websocket.recv()\n                print(message)\n\n        ",
+      "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models import MlCopilotClientMessage\nfrom kittycad.models.ml_copilot_client_message import OptionUpdateClientCommandSchema\nfrom kittycad.models.ml_copilot_client_command import MlCopilotClientCommand\nfrom typing import Any\nfrom typing import List\nfrom kittycad.models import MlCopilotServerMessage\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_ml_reasoning_ws():\n            client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n            # Connect to the websocket.\n            with client.ml.ml_reasoning_ws(id=Uuid(\"00000000-0000-4000-8000-000000000001\")) as websocket:\n\n                # Send a message.\n                websocket.send(MlCopilotClientMessage(OptionUpdateClientCommandSchema(\ncommands=[MlCopilotClientCommand(\ndescription=\"<string>\",\n\nid=\"<string>\",\n\ninput_schema={},\n\ntitle=\"<string>\",\n)],\n\nprotocol_version=10,\n\nrevision=10,\n)))\n\n                # Get a message.\n                message = websocket.recv()\n                print(message)\n\n        ",
       "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.ml"
     }
   },
@@ -2003,7 +2091,7 @@
     "op": "add",
     "path": "/paths/~1ws~1modeling~1commands/get/x-python",
     "value": {
-      "example": "from kittycad.models.post_effect_type import PostEffectType\nfrom kittycad.models.kcl_version import KclVersion\nfrom kittycad.models import WebSocketRequest\nfrom kittycad.models.web_socket_request import OptionPing\nfrom kittycad.models import WebSocketResponse\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_modeling_commands_ws():\n            client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n            # Connect to the websocket.\n            with client.modeling.modeling_commands_ws(video_res_width=10,\n        video_res_height=10,\n        fps=10,\n        unlocked_framerate=False,\n        post_effect=PostEffectType.PHOSPHOR,\n        webrtc=False,\n        geometry_only=False,\n        show_grid=False,\n        order_independent_transparency=False,\n        kcl_version=KclVersion.VAL_1_0,\n        pool=None,\n        replay=None,\n        api_call_id=None,\n        pr=None) as websocket:\n\n                # Send a message.\n                websocket.send(WebSocketRequest(OptionPing()))\n\n                # Get a message.\n                message = websocket.recv()\n                print(message)\n\n        ",
+      "example": "from kittycad.models.post_effect_type import PostEffectType\nfrom kittycad.models.kcl_version import KclVersion\nfrom kittycad.models import WebSocketRequest\nfrom kittycad.models.web_socket_request import OptionTrickleIce\nfrom kittycad.models.rtc_ice_candidate_init import RtcIceCandidateInit\nfrom kittycad.models import WebSocketResponse\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_modeling_commands_ws():\n            client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n            # Connect to the websocket.\n            with client.modeling.modeling_commands_ws(video_res_width=10,\n        video_res_height=10,\n        fps=10,\n        unlocked_framerate=False,\n        post_effect=PostEffectType.PHOSPHOR,\n        webrtc=False,\n        geometry_only=False,\n        show_grid=False,\n        order_independent_transparency=False,\n        kcl_version=KclVersion.VAL_1_0,\n        pool=None,\n        replay=None,\n        api_call_id=None,\n        pr=None) as websocket:\n\n                # Send a message.\n                websocket.send(WebSocketRequest(OptionTrickleIce(\ncandidate=RtcIceCandidateInit(\ncandidate=\"<string>\",\n),\n)))\n\n                # Get a message.\n                message = websocket.recv()\n                print(message)\n\n        ",
       "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.modeling"
     }
   }

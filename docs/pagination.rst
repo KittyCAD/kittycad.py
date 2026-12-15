@@ -201,6 +201,23 @@ Executor API
 Factory API
 -----------
 
+**list_org_factory_invoices**
+    List paid Factory invoices for your organization.
+
+    Returns: ``SyncPageIterator[FactoryInvoiceSummary]``
+
+    Example:
+
+    .. code-block:: python
+
+        # Sync
+        for item in client.factory.list_org_factory_invoices():
+            print(item)
+
+        # Async
+        async for item in client.factory.list_org_factory_invoices():
+            print(item)
+
 **list_org_factory_jobs**
     List Factory jobs owned by your organization.
 
@@ -250,6 +267,23 @@ Factory API
 
         # Async
         async for item in client.factory.get_user_factory_finishes():
+            print(item)
+
+**list_user_factory_invoices**
+    List paid Factory invoices for your account.
+
+    Returns: ``SyncPageIterator[FactoryInvoiceSummary]``
+
+    Example:
+
+    .. code-block:: python
+
+        # Sync
+        for item in client.factory.list_user_factory_invoices():
+            print(item)
+
+        # Async
+        async for item in client.factory.list_user_factory_invoices():
             print(item)
 
 **list_user_factory_jobs**
@@ -699,6 +733,23 @@ Projects API
 
         # Async
         async for item in client.projects.list_project_versions():
+            print(item)
+
+**list_project_artifacts**
+    List artifacts belonging to one saved project version. Results are ordered newest first.
+
+    Returns: ``SyncPageIterator[ProjectArtifact]``
+
+    Example:
+
+    .. code-block:: python
+
+        # Sync
+        for item in client.projects.list_project_artifacts():
+            print(item)
+
+        # Async
+        async for item in client.projects.list_project_artifacts():
             print(item)
 
 
