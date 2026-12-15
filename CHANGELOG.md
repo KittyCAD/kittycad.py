@@ -7,14 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## v1.13.1
+
+### Added
+
+- Verify a personal or organization address with
+  `client.addresses.verify_user_address(body)`. The response includes corrected
+  postal fields or validation errors for individual fields.
+- Retrieve the original project files from a KCL migration you started with
+  `client.ml.get_kcl_migration_original(operation_id)`.
+- Organization admins can set the default payment method with
+  `client.payments.set_default_payment_method_for_org(id)`. Payment method pages
+  now include `default_payment_method_id` when a default is set.
+- Compute an orthographic projection of a body with the
+  `compute_orthographic_projection` modeling command.
+- Request Zstandard compression for `export3d` responses and select tessellation
+  settings for FBX, glTF, OBJ, PLY, and STL exports.
+- Export a SolidWorks part (`.sldprt`) with `export3d` when
+  `Feature.SOLIDWORKS_EXPORT` is enabled. Supply the project as `kcl_source`.
+
 ### Changed
 
+- Support HTTPX 0.29 while retaining support for HTTPX 0.27.2 and 0.28.
 - UUID fields now use Python's native `uuid.UUID`, including inline schemas,
   references, collections, and modeling command IDs. Pydantic parses valid UUID
   strings and rejects malformed values. `Uuid` and `ModelingCmdId` remain
   available as aliases of `uuid.UUID`.
 - HTTP JSON, multipart metadata, and WebSocket JSON/BSON requests serialize UUIDs
   as canonical strings. BSON continues to preserve binary bytes and dates.
+- Project thumbnails, original dataset files, and bulk KCL downloads now stream
+  binary data through HTTP response context managers.
+
+### Fixed
+
+- Generate consistent `Uuid` annotations for inline and referenced UUIDs in
+  models, method parameters, and collections.
+- Enforce inline string enums with `Literal` types. Project creation and update
+  requests now reject publication states outside `"private"` and `"draft"`.
+  You can still omit `publication_status` or pass `None`.
 
 ### Migration
 
@@ -27,14 +57,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `model_dump()` and `to_dict()` retain native UUID objects. Use
   `model_dump(mode="json")`, `model_dump_json()`, or `to_json()` for JSON output.
   SDK HTTP and WebSocket methods handle serialization automatically.
-
-### Fixed
-
-- Preserve `Uuid` typing for inline `format: uuid` schemas in models, parameters,
-  and collections. Referenced UUIDs and inline UUIDs now use the same type.
-- Enforce inline string enums with `Literal` types. Project request
-  `publication_status` accepts `private`, `draft`, or null, rather than arbitrary
-  workflow states. Omission remains supported.
+- Use `with client.projects.get_project_thumbnail(id) as response` and iterate
+  over `response.iter_bytes()` inside the block. For the async client, use
+  `async with` and `response.aiter_bytes()`. This also applies to
+  `get_public_project_thumbnail`, `get_project_version_thumbnail`,
+  `client.orgs.download_org_dataset_conversion_original`, and
+  `client.orgs.download_org_dataset_successful_kcl_bulk`.
+- `OptionExport3d.format` now uses `Export3dFormat` to support both
+  `OutputFormat3d` and `KclExportFormat`. For an existing `OutputFormat3d`
+  value, pass `format=Export3dFormat(value)` and read the format variant from
+  `command.format.root.root`.
+- Remove references to the retired `Feature.ENABLE_Z0006_LINT`,
+  `Feature.FACTORY_PORTAL`, and `Feature.KCL_CEK_EXECUTOR` flags.
 
 ## v1.13.0
 
