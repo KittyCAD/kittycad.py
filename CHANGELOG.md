@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## v1.13.1
+
+### Changed
+
+- Support HTTPX 0.29 while retaining support for HTTPX 0.27.2 and 0.28.
+
 ## v1.13.0
 
 ### Added
