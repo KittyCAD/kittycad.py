@@ -7,20 +7,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## v1.14.0
+
 ### Added
 
 - Copilot clients can check `conversation_id.cloud_project_save`, send the
   saved revision in `cloud_project`, and read `cloud_project_saved` receipts.
+- Set `replay_attachment_ids=True` on `client.ml.ml_copilot_ws` to include
+  attachment UUIDs in paginated, metadata-only replays. Fetch an individual
+  attachment with `fetch_attachment_by_id`.
 - Use `with client.events.user_events() as response` and `response.iter_lines()`
   for live project events. Async clients use `async with` and `aiter_lines()`.
 - Create, list, retrieve, and download artifacts for a saved project version.
+- Set a Markdown description when creating a project library or update the
+  description without renaming the library.
+- Pay personal and organization Factory quotes through
+  `client.factory.pay_user_factory_quote` and `pay_org_factory_quote`.
+  List paid invoices or retrieve an invoice by job ID.
+- Import and export IGES files with `FileImportFormat.IGES` and
+  `FileExportFormat.IGES`.
+- Create anchors, define parts and assemblies, and solve an assembly from a
+  starting pose with the new modeling commands.
+- Add prefixes and suffixes to dimension annotations and display tolerances
+  as limits or plus/minus values.
+- Send a `preview_export` WebSocket request to capture selected bodies or all
+  visible bodies as a 3DM file. Set `max_bytes` to limit the preview size and
+  handle `ErrorCode.PREVIEW_TOO_LARGE` if the file exceeds that limit.
+- Specify the target `resource` in `oauth2_authorize` and
+  `OAuth2TokenRequestForm`.
+
+### Fixed
+
+- Fix a `PydanticSerializationError` when calling `model_dump()` or
+  `model_dump_json()` on wrapped Copilot messages such as `delta`.
 
 ### Migration
 
+- If you passed `pr`, `recv_timeout`, or `ws_factory` positionally to
+  `ml_copilot_ws`, pass them by keyword. The new `replay_attachment_ids`
+  parameter precedes `pr`.
 - Replace `OAuth2Scope.USER_READ`, `OAuth2Scope.MODELING`, and
   `OAuth2Scope.ADMIN_WRITE` with `OAuth2Scope("user:read")`,
   `OAuth2Scope("modeling")`, and `OAuth2Scope("admin:write")`. Scope names
-  now depend on the resource. Pass OAuth client IDs as strings.
+  now depend on the resource.
+- Pass `client_id` as a string in `oauth2_authorize`, `OAuth2TokenRequestForm`,
+  and `TokenRevokeRequestForm`. Convert existing UUIDs with `str(client_id)`.
 - Remove checks for `Feature.ORG_DATASET_CLOUD_PROJECTS`. The API no longer
   returns this flag.
 
