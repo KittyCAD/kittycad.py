@@ -32,10 +32,6 @@ class Feature(str, Enum):
 
     HOSTED_MCP = "hosted_mcp"
 
-    """# Store org dataset conversions in organization-shared cloud project libraries."""  # noqa: E501
-
-    ORG_DATASET_CLOUD_PROJECTS = "org_dataset_cloud_projects"
-
     """# Ingest documents and images in org datasets using cloud projects."""  # noqa: E501
 
     ORG_DATASET_REFERENCE_FILES = "org_dataset_reference_files"
@@ -79,6 +75,10 @@ class Feature(str, Enum):
     """# Enables drawing features across Zoo applications."""  # noqa: E501
 
     DRAWINGS = "drawings"
+
+    """# Enables the IFC Model Tree plugin in Zoo Design Studio."""  # noqa: E501
+
+    IFC_MODEL_TREE = "ifc_model_tree"
 
     """# Enables the Scene browser and model tree UI in Zoo Design Studio."""  # noqa: E501
 

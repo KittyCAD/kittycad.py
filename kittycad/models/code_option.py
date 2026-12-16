@@ -2,11 +2,7 @@ from enum import Enum
 
 
 class CodeOption(str, Enum):
-    """`CodeOption`
-
-    <details><summary>JSON schema</summary>
-
-    ```json { "type": "string", "enum": [ "parse", "mock_execute", "execute" ] } ``` </details>"""  # noqa: E501
+    """`CodeOption`"""  # noqa: E501
 
     PARSE = "parse"
 

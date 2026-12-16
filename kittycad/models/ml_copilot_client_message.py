@@ -6,6 +6,7 @@ from typing_extensions import Annotated
 from ..models.kcl_migration_request import KclMigrationRequest
 from ..models.ml_copilot_client_command import MlCopilotClientCommand
 from ..models.ml_copilot_client_command_status import MlCopilotClientCommandStatus
+from ..models.ml_copilot_cloud_project import MlCopilotCloudProject
 from ..models.ml_copilot_file import MlCopilotFile
 from ..models.ml_copilot_project_snapshot_metadata import (
     MlCopilotProjectSnapshotMetadata,
@@ -64,6 +65,8 @@ class OptionUser(KittyCadBaseModel):
 
     additional_files: Optional[List[MlCopilotFile]] = None
 
+    cloud_project: Optional[MlCopilotCloudProject] = None
+
     content: str
 
     correlation_id: Optional[Uuid] = None
@@ -109,6 +112,14 @@ class OptionFetchAttachments(KittyCadBaseModel):
     supports_attachments_error: Optional[bool] = False
 
     type: Literal["fetch_attachments"] = "fetch_attachments"
+
+
+class OptionFetchAttachmentById(KittyCadBaseModel):
+    """Fetch one persisted attachment by its logical UUID in the active conversation."""
+
+    attachment_id: Uuid
+
+    type: Literal["fetch_attachment_by_id"] = "fetch_attachment_by_id"
 
 
 class OptionSystem(KittyCadBaseModel):
@@ -185,6 +196,7 @@ MlCopilotClientMessage = RootModel[
             OptionUser,
             OptionMigrateKcl,
             OptionFetchAttachments,
+            OptionFetchAttachmentById,
             OptionSystem,
             OptionAttachmentResponse,
             OptionUpdateClientCommandSchema,

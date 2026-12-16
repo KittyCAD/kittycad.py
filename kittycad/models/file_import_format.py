@@ -24,6 +24,10 @@ class FileImportFormat(str, Enum):
 
     GLTF = "gltf"
 
+    """# The IGES file format. <https://en.wikipedia.org/wiki/IGES>"""  # noqa: E501
+
+    IGES = "iges"
+
     """# Autodesk Inventor part format."""  # noqa: E501
 
     INVENTOR = "inventor"

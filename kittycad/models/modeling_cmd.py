@@ -3,9 +3,11 @@ from typing import List, Literal, Optional, Union
 from pydantic import Field, RootModel
 from typing_extensions import Annotated
 
+from ..models.anchor_create_params import AnchorCreateParams
 from ..models.angle import Angle
 from ..models.annotation_options import AnnotationOptions
 from ..models.annotation_type import AnnotationType
+from ..models.assembly_pose import AssemblyPose
 from ..models.blend_type import BlendType
 from ..models.body_type import BodyType
 from ..models.camera_drag_interaction_type import CameraDragInteractionType
@@ -33,12 +35,15 @@ from ..models.input_format3d import InputFormat3d
 from ..models.kcl_project import KclProject
 from ..models.kcl_version import KclVersion
 from ..models.length_unit import LengthUnit
+from ..models.mate import Mate
+from ..models.mate_target import MateTarget
 from ..models.mirror_across import MirrorAcross
 from ..models.modeling_cmd_id import ModelingCmdId
 from ..models.opposite_for_angle import OppositeForAngle
 from ..models.opposite_for_length_unit import OppositeForLengthUnit
 from ..models.output_format2d import OutputFormat2d
 from ..models.output_format3d import OutputFormat3d
+from ..models.part_instance_create_params import PartInstanceCreateParams
 from ..models.path_component_constraint_bound import PathComponentConstraintBound
 from ..models.path_component_constraint_type import PathComponentConstraintType
 from ..models.path_segment import PathSegment
@@ -1965,6 +1970,50 @@ class OptionSetKclVersion(KittyCadBaseModel):
     type: Literal["set_kcl_version"] = "set_kcl_version"
 
 
+class OptionAnchorCreate(KittyCadBaseModel):
+    """Create an anchor. Its ID is the ID of this command."""
+
+    params: AnchorCreateParams
+
+    type: Literal["anchor_create"] = "anchor_create"
+
+
+class OptionAssemblySolve(KittyCadBaseModel):
+    """Solve an assembly definition from a stored starting pose. Store the resulting pose under the client-assigned ID and return the pose with the solve status."""
+
+    assembly_definition_id: Uuid
+
+    pose_id_initial: Uuid
+
+    pose_id_result: Uuid
+
+    type: Literal["assembly_solve"] = "assembly_solve"
+
+
+class OptionPartDefinitionCreate(KittyCadBaseModel):
+    """Define a part. Its ID is the ID of this command."""
+
+    body_id: Uuid
+
+    type: Literal["part_definition_create"] = "part_definition_create"
+
+
+class OptionAssemblyDefinitionCreate(KittyCadBaseModel):
+    """Create an assembly definition with its children, constraints, and starting poses. The definition's ID is the ID of this command."""
+
+    anchors: List[MateTarget]
+
+    grounded_instance_id: Uuid
+
+    mates: List[Mate]
+
+    part_instances: List[PartInstanceCreateParams]
+
+    poses: List[AssemblyPose]
+
+    type: Literal["assembly_definition_create"] = "assembly_definition_create"
+
+
 ModelingCmd = RootModel[
     Annotated[
         Union[
@@ -2137,6 +2186,10 @@ ModelingCmd = RootModel[
             OptionClosestEdge,
             OptionSketchGetInfo,
             OptionSetKclVersion,
+            OptionAnchorCreate,
+            OptionAssemblySolve,
+            OptionPartDefinitionCreate,
+            OptionAssemblyDefinitionCreate,
         ],
         Field(discriminator="type"),
     ]

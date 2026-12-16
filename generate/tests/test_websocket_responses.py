@@ -5,7 +5,7 @@ from uuid import UUID
 
 import pytest
 
-from kittycad.models import WebSocketResponse
+from kittycad.models import MlCopilotServerMessage, WebSocketResponse
 
 COMMAND_ID = UUID("16a06065-6ca3-4a96-a042-d0bec6b161a6")
 OBJECT_ID = UUID("f61ac02e-77bd-468f-858f-fd4141a26acd")
@@ -52,3 +52,10 @@ def test_deserialize_null_request_id():
     assert native["request_id"] is None
     assert native["resp"]["type"] == "modeling_session_data"
     assert native["resp"]["data"]["session"]["api_call_id"] == API_CALL_ID
+
+
+def test_wrapped_copilot_message_round_trip():
+    payload = {"delta": {"delta": "hello"}}
+    message = MlCopilotServerMessage.model_validate(payload)
+    assert message.model_dump(exclude_none=True) == payload
+    assert json.loads(message.model_dump_json()) == payload

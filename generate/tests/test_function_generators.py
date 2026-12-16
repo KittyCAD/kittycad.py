@@ -62,3 +62,24 @@ def test_docstring_backslashes_are_preserved(
     docstring = ast.get_docstring(method)
     assert docstring is not None
     assert docstring.split("\n\n", 1)[0] == docs
+
+
+@pytest.mark.parametrize(
+    ("generate_function", "decorator", "stream_call"),
+    [
+        (generate_sync_function, "@contextmanager", "with _client.stream("),
+        (generate_async_function, "@asynccontextmanager", "async with _client.stream("),
+    ],
+)
+def test_event_stream_response_stays_open(generate_function, decorator, stream_call):
+    endpoint = {
+        "operationId": "listen",
+        "responses": {
+            "200": {"content": {"text/event-stream": {"schema": {"type": "string"}}}}
+        },
+    }
+    source = generate_function("/events", "get", endpoint, {})
+    assert decorator in source
+    assert stream_call in source
+    assert "yield response" in source
+    assert "response.json()" not in source

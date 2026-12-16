@@ -567,8 +567,8 @@ def generate_one_of_type(path: str, name: str, schema: dict, data: dict):
                 extra_body_lines.extend(
                     [
                         '    @model_serializer(mode="wrap")',
-                        "    def _wrap(self, handler, info):",
-                        "        payload = handler(self, info)",
+                        "    def _wrap(self, handler):",
+                        "        payload = handler(self)",
                         "        return {'" + wrapped_key + "': payload}",
                     ]
                 )

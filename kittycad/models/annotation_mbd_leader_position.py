@@ -2,6 +2,7 @@ from typing import Any, Dict, Union
 
 from pydantic import RootModel, model_serializer, model_validator
 
+from ..models.annotation_mbd_dimension_cut_type import AnnotationMbdDimensionCutType
 from ..models.point2d import Point2d
 from .base import KittyCadBaseModel
 
@@ -25,9 +26,9 @@ class NormalizedPos(KittyCadBaseModel):
         return data
 
     @model_serializer(mode="wrap")
-    def _wrap(self, handler, info):
+    def _wrap(self, handler):
 
-        payload = handler(self, info)
+        payload = handler(self)
 
         return {"normalized_pos": payload}
 
@@ -44,6 +45,32 @@ class StepFrom(KittyCadBaseModel):
     step_from: Dict[str, Any]
 
 
+class CutDepthFrom(KittyCadBaseModel):
+    """Measures the dimension from the given \"from\" face position and the deepest cut (cut depth)"""
+
+    cut_type: AnnotationMbdDimensionCutType
+
+    @model_validator(mode="before")
+    @classmethod
+    def _unwrap(cls, data):
+
+        if (
+            isinstance(data, dict)
+            and "cut_depth_from" in data
+            and isinstance(data["cut_depth_from"], dict)
+        ):
+            return data["cut_depth_from"]
+
+        return data
+
+    @model_serializer(mode="wrap")
+    def _wrap(self, handler):
+
+        payload = handler(self)
+
+        return {"cut_depth_from": payload}
+
+
 class Auto(KittyCadBaseModel):
     """Used in dimension measurements for the to_entity_leader_pos field. Automatically determines which type of leader position to use. If the entity is planar and this is a to_entity_leader_pos dimension field, then StepFrom is used. If the entity is circular or cylindrical, Centroid is used. If the entity is a linear edge NormalizedPos { 0.5, N/A } is used If no other cases apply, then NormalizedPos { 0.5, 0.5 } is used"""
 
@@ -55,6 +82,7 @@ AnnotationMbdLeaderPosition = RootModel[
         NormalizedPos,
         Centroid,
         StepFrom,
+        CutDepthFrom,
         Auto,
     ]
 ]

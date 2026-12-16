@@ -3,14 +3,13 @@ from typing import Optional
 from ..models.o_auth2_authorization_code_uuid import OAuth2AuthorizationCodeUuid
 from ..models.o_auth2_refresh_token_uuid import OAuth2RefreshTokenUuid
 from ..models.o_auth2_token_grant_type import OAuth2TokenGrantType
-from ..models.uuid import Uuid
 from .base import KittyCadBaseModel
 
 
 class OAuth2TokenRequestForm(KittyCadBaseModel):
     """Form body for `/oauth2/token`."""
 
-    client_id: Uuid
+    client_id: str
 
     code: Optional[OAuth2AuthorizationCodeUuid] = None
 
@@ -21,3 +20,5 @@ class OAuth2TokenRequestForm(KittyCadBaseModel):
     redirect_uri: Optional[str] = None
 
     refresh_token: Optional[OAuth2RefreshTokenUuid] = None
+
+    resource: Optional[str] = None

@@ -13,6 +13,8 @@ class ProjectLibraryResponse(KittyCadBaseModel):
 
     created_at: datetime.datetime
 
+    description: Optional[str] = None
+
     id: Uuid
 
     name: str

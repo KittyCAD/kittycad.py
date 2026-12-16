@@ -3,6 +3,7 @@ from typing import Dict, Literal, Optional, Union
 from pydantic import Field, RootModel
 from typing_extensions import Annotated
 
+from ..models.ml_copilot_cloud_save_receipt import MlCopilotCloudSaveReceipt
 from ..models.zookeeper_edit_patch import ZookeeperEditPatch
 from .base import KittyCadBaseModel
 
@@ -37,6 +38,20 @@ class OptionEditKclCode(KittyCadBaseModel):
     zookeeper_edit_patch: Optional[ZookeeperEditPatch] = None
 
 
+class OptionCloudProjectSaved(KittyCadBaseModel):
+    """One completed, revision-conditional cloud project save."""
+
+    call_id: str
+
+    ok: bool
+
+    output: MlCopilotCloudSaveReceipt
+
+    project_id: str
+
+    type: Literal["cloud_project_saved"] = "cloud_project_saved"
+
+
 class OptionMechanicalKnowledgeBase(KittyCadBaseModel):
     """Mechanical knowledge base response."""
 
@@ -50,6 +65,7 @@ MlToolResult = RootModel[
         Union[
             OptionTextToCad,
             OptionEditKclCode,
+            OptionCloudProjectSaved,
             OptionMechanicalKnowledgeBase,
         ],
         Field(discriminator="type"),
