@@ -3,6 +3,7 @@ from typing import Literal, Optional, Union
 from pydantic import Field, RootModel
 from typing_extensions import Annotated
 
+from ..models.iges_import_target_representation import IgesImportTargetRepresentation
 from ..models.step_import_target_representation import StepImportTargetRepresentation
 from ..models.system import System
 from ..models.unit_length import UnitLength
@@ -58,6 +59,21 @@ class OptionGltf(KittyCadBaseModel):
     """Binary glTF 2.0. We refer to this as glTF since that is how our customers refer to it, but this can also import binary glTF (glb)."""
 
     type: Literal["gltf"] = "gltf"
+
+
+class OptionIges(KittyCadBaseModel):
+    """Initial Graphics Exchange Specification (IGES) format."""
+
+    coords: Optional[System] = {
+        "forward": {"axis": "y", "direction": "negative"},
+        "up": {"axis": "z", "direction": "positive"},
+    }  # type: ignore[assignment]
+
+    split_closed_faces: Optional[bool] = False
+
+    target_representation: Optional[IgesImportTargetRepresentation] = "brep"  # type: ignore[assignment]
+
+    type: Literal["iges"] = "iges"
 
 
 class OptionInventor(KittyCadBaseModel):
@@ -175,6 +191,7 @@ InputFormat3d = RootModel[
             OptionCreo,
             OptionFbx,
             OptionGltf,
+            OptionIges,
             OptionInventor,
             OptionNx,
             OptionObj,

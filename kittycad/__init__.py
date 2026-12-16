@@ -70,6 +70,7 @@ from .models.conversation_results_page import ConversationResultsPage
 from .models.conversion_params import ConversionParams
 from .models.conversion_sort_mode import ConversionSortMode
 from .models.create_address_request import CreateAddressRequest
+from .models.create_artifacts_request import CreateArtifactsRequest
 from .models.create_custom_model import CreateCustomModel
 from .models.create_o_auth2_app_request import CreateOAuth2AppRequest
 from .models.create_org_dataset import CreateOrgDataset
@@ -114,7 +115,12 @@ from .models.factory_customer_job_summary_results_page import (
 from .models.factory_customer_job_version_results_page import (
     FactoryCustomerJobVersionResultsPage,
 )
+from .models.factory_invoice_document import FactoryInvoiceDocument
+from .models.factory_invoice_summary_results_page import (
+    FactoryInvoiceSummaryResultsPage,
+)
 from .models.factory_job_response import FactoryJobResponse
+from .models.factory_payment_authorization import FactoryPaymentAuthorization
 from .models.factory_quote_acceptance import FactoryQuoteAcceptance
 from .models.factory_quote_detail import FactoryQuoteDetail
 from .models.file_bounding_box import FileBoundingBox
@@ -173,6 +179,8 @@ from .models.post_effect_type import PostEffectType
 from .models.privacy_settings import PrivacySettings
 from .models.project_access_scope import ProjectAccessScope
 from .models.project_archive_format import ProjectArchiveFormat
+from .models.project_artifact import ProjectArtifact
+from .models.project_artifact_results_page import ProjectArtifactResultsPage
 from .models.project_category_response_results_page import (
     ProjectCategoryResponseResultsPage,
 )
@@ -206,6 +214,7 @@ from .models.public_project_response_results_page import (
     PublicProjectResponseResultsPage,
 )
 from .models.public_project_vote_response import PublicProjectVoteResponse
+from .models.purchase_outcome import PurchaseOutcome
 from .models.rename_project_library_request import RenameProjectLibraryRequest
 from .models.saml_identity_provider import SamlIdentityProvider
 from .models.saml_identity_provider_create import SamlIdentityProviderCreate
@@ -3075,22 +3084,20 @@ class FileAPI:
         Examples:
         ```python
         from kittycad.models.conversion_params import ConversionParams
-        from kittycad.models.output_format3d import OptionGltf
-        from kittycad.models.gltf_export_extra import GltfExportExtra
-        from typing import List
-        from kittycad.models.gltf_presentation import GltfPresentation
-        from kittycad.models.gltf_storage import GltfStorage
-        from kittycad.models.named_view import NamedView
-        from kittycad.models.visibility import Visibility
-        from kittycad.models.modeling_cmd_id import ModelingCmdId
-        from typing import List
-        from kittycad.models.projection import OptionPerspective
-        from kittycad.models.projection import Projection
-        from kittycad.models.point3d import Point3d
-        from kittycad.models.point3d import Point3d
-        from kittycad.models.point3d import Point3d
+        from kittycad.models.output_format3d import OptionStl
+        from kittycad.models.system import System
+        from kittycad.models.axis_direction_pair import AxisDirectionPair
+        from kittycad.models.axis import Axis
+        from kittycad.models.direction import Direction
+        from kittycad.models.axis_direction_pair import AxisDirectionPair
+        from kittycad.models.axis import Axis
+        from kittycad.models.direction import Direction
+        from kittycad.models.selection import OptionMeshByIndex
+        from kittycad.models.selection import Selection
+        from kittycad.models.stl_storage import StlStorage
+        from kittycad.models.unit_length import UnitLength
         from kittycad.models.output_format3d import OutputFormat3d
-        from kittycad.models.input_format3d import OptionInventor
+        from kittycad.models.input_format3d import OptionNx
         from kittycad.models.system import System
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
@@ -3109,33 +3116,24 @@ class FileAPI:
             client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
             result: FileConversion = client.file.create_file_conversion_options(body=ConversionParams(
-                output_format=OutputFormat3d(OptionGltf(
-                extras=[GltfExportExtra.SKETCHES],
-                include_uuids=False,
-                presentation=GltfPresentation.COMPACT,
-                storage=GltfStorage.BINARY,
-                views={"<string>": NamedView(
-                baseline=Visibility.SHOW,
-                except_ids=[ModelingCmdId("00000000-0000-4000-8000-000000000001")],
-                projection=Projection(OptionPerspective()),
-                target=Point3d(
-                x=3.14,
-                y=3.14,
-                z=3.14,
+                output_format=OutputFormat3d(OptionStl(
+                coords=System(
+                forward=AxisDirectionPair(
+                axis=Axis.Y,
+                direction=Direction.POSITIVE,
                 ),
-                up=Point3d(
-                x=3.14,
-                y=3.14,
-                z=3.14,
+                up=AxisDirectionPair(
+                axis=Axis.Y,
+                direction=Direction.POSITIVE,
                 ),
-                vantage=Point3d(
-                x=3.14,
-                y=3.14,
-                z=3.14,
                 ),
-                )},
+                selection=Selection(OptionMeshByIndex(
+                index=10,
                 )),
-                src_format=InputFormat3d(OptionInventor(
+                storage=StlStorage.ASCII,
+                units=UnitLength.CM,
+                )),
+                src_format=InputFormat3d(OptionNx(
                 coords=System(
                 forward=AxisDirectionPair(
                 axis=Axis.Y,
@@ -3197,7 +3195,7 @@ class FileAPI:
         output_format: FileExportFormat,
         body: bytes,
     ) -> FileConversion:
-        """If you wish to specify the conversion options, use the `/file/conversion` endpoint instead.
+        """This endpoint does not accept KCL as a source format. If you wish to specify the conversion options, use the `/file/conversion` endpoint instead.
 
         Convert a CAD file from one format to another. If the file being converted is larger than 25MB, it will be performed asynchronously.
 
@@ -3551,22 +3549,20 @@ class AsyncFileAPI:
         Examples:
         ```python
         from kittycad.models.conversion_params import ConversionParams
-        from kittycad.models.output_format3d import OptionGltf
-        from kittycad.models.gltf_export_extra import GltfExportExtra
-        from typing import List
-        from kittycad.models.gltf_presentation import GltfPresentation
-        from kittycad.models.gltf_storage import GltfStorage
-        from kittycad.models.named_view import NamedView
-        from kittycad.models.visibility import Visibility
-        from kittycad.models.modeling_cmd_id import ModelingCmdId
-        from typing import List
-        from kittycad.models.projection import OptionPerspective
-        from kittycad.models.projection import Projection
-        from kittycad.models.point3d import Point3d
-        from kittycad.models.point3d import Point3d
-        from kittycad.models.point3d import Point3d
+        from kittycad.models.output_format3d import OptionStl
+        from kittycad.models.system import System
+        from kittycad.models.axis_direction_pair import AxisDirectionPair
+        from kittycad.models.axis import Axis
+        from kittycad.models.direction import Direction
+        from kittycad.models.axis_direction_pair import AxisDirectionPair
+        from kittycad.models.axis import Axis
+        from kittycad.models.direction import Direction
+        from kittycad.models.selection import OptionMeshByIndex
+        from kittycad.models.selection import Selection
+        from kittycad.models.stl_storage import StlStorage
+        from kittycad.models.unit_length import UnitLength
         from kittycad.models.output_format3d import OutputFormat3d
-        from kittycad.models.input_format3d import OptionInventor
+        from kittycad.models.input_format3d import OptionNx
         from kittycad.models.system import System
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
@@ -3585,33 +3581,24 @@ class AsyncFileAPI:
             client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
             result: FileConversion = client.file.create_file_conversion_options(body=ConversionParams(
-                output_format=OutputFormat3d(OptionGltf(
-                extras=[GltfExportExtra.SKETCHES],
-                include_uuids=False,
-                presentation=GltfPresentation.COMPACT,
-                storage=GltfStorage.BINARY,
-                views={"<string>": NamedView(
-                baseline=Visibility.SHOW,
-                except_ids=[ModelingCmdId("00000000-0000-4000-8000-000000000001")],
-                projection=Projection(OptionPerspective()),
-                target=Point3d(
-                x=3.14,
-                y=3.14,
-                z=3.14,
+                output_format=OutputFormat3d(OptionStl(
+                coords=System(
+                forward=AxisDirectionPair(
+                axis=Axis.Y,
+                direction=Direction.POSITIVE,
                 ),
-                up=Point3d(
-                x=3.14,
-                y=3.14,
-                z=3.14,
+                up=AxisDirectionPair(
+                axis=Axis.Y,
+                direction=Direction.POSITIVE,
                 ),
-                vantage=Point3d(
-                x=3.14,
-                y=3.14,
-                z=3.14,
                 ),
-                )},
+                selection=Selection(OptionMeshByIndex(
+                index=10,
                 )),
-                src_format=InputFormat3d(OptionInventor(
+                storage=StlStorage.ASCII,
+                units=UnitLength.CM,
+                )),
+                src_format=InputFormat3d(OptionNx(
                 coords=System(
                 forward=AxisDirectionPair(
                 axis=Axis.Y,
@@ -3673,7 +3660,7 @@ class AsyncFileAPI:
         output_format: FileExportFormat,
         body: bytes,
     ) -> FileConversion:
-        """If you wish to specify the conversion options, use the `/file/conversion` endpoint instead.
+        """This endpoint does not accept KCL as a source format. If you wish to specify the conversion options, use the `/file/conversion` endpoint instead.
 
         Convert a CAD file from one format to another. If the file being converted is larger than 25MB, it will be performed asynchronously.
 
@@ -4388,6 +4375,7 @@ class MlAPI:
         conversation_id: Optional[Uuid] = None,
         replay_attachment_mode: Optional[MlCopilotReplayAttachmentMode] = None,
         replay_pagination: Optional[bool] = None,
+        replay_attachment_ids: Optional[bool] = None,
         pr: Optional[int] = None,
         recv_timeout: Optional[float] = None,
         ws_factory: Optional[Callable[..., ClientConnectionSync]] = None,
@@ -4401,6 +4389,7 @@ class MlAPI:
             conversation_id=conversation_id,
             replay_attachment_mode=replay_attachment_mode,
             replay_pagination=replay_pagination,
+            replay_attachment_ids=replay_attachment_ids,
             pr=pr,
             recv_timeout=recv_timeout,
             ws_factory=ws_factory,
@@ -4891,6 +4880,7 @@ class AsyncMlAPI:
         conversation_id: Optional[Uuid] = None,
         replay_attachment_mode: Optional[MlCopilotReplayAttachmentMode] = None,
         replay_pagination: Optional[bool] = None,
+        replay_attachment_ids: Optional[bool] = None,
         pr: Optional[int] = None,
     ):
         """Open a websocket to a Zookeeper agent instance.
@@ -4907,6 +4897,7 @@ class AsyncMlAPI:
             conversation_id: Optional[Uuid] = None,
             replay_attachment_mode: Optional[MlCopilotReplayAttachmentMode] = None,
             replay_pagination: Optional[bool] = None,
+            replay_attachment_ids: Optional[bool] = None,
             pr: Optional[int] = None,
         ) -> ClientConnectionAsync:
             """Open a websocket to a Zookeeper agent instance."""
@@ -4937,6 +4928,20 @@ class AsyncMlAPI:
                 else:
                     url = url + "?replay_pagination=" + str(replay_pagination).lower()
 
+            if replay_attachment_ids is not None:
+                if "?" in url:
+                    url = (
+                        url
+                        + "&replay_attachment_ids="
+                        + str(replay_attachment_ids).lower()
+                    )
+                else:
+                    url = (
+                        url
+                        + "?replay_attachment_ids="
+                        + str(replay_attachment_ids).lower()
+                    )
+
             if pr is not None:
                 if "?" in url:
                     url = url + "&pr=" + str(pr)
@@ -4956,6 +4961,7 @@ class AsyncMlAPI:
             conversation_id=conversation_id,
             replay_attachment_mode=replay_attachment_mode,
             replay_pagination=replay_pagination,
+            replay_attachment_ids=replay_attachment_ids,
             pr=pr,
         )
 
@@ -5090,13 +5096,14 @@ class Oauth2API:
     def oauth2_authorize(
         self,
         response_type: OAuth2AuthorizationResponseType,
-        client_id: Uuid,
+        client_id: str,
         redirect_uri: str,
         state: str,
         code_challenge: str,
         code_challenge_method: OAuth2CodeChallengeMethod,
         *,
         scope: Optional[OAuth2Scopes] = None,
+        resource: Optional[str] = None,
     ):
         """Start an OAuth 2.0 authorization code flow with PKCE."""
 
@@ -5118,6 +5125,9 @@ class Oauth2API:
 
         if scope is not None:
             url = str(httpx.URL(url).copy_add_param("scope", str(scope)))
+
+        if resource is not None:
+            url = str(httpx.URL(url).copy_add_param("resource", str(resource)))
 
         if code_challenge is not None:
             url = str(
@@ -5928,13 +5938,14 @@ class AsyncOauth2API:
     async def oauth2_authorize(
         self,
         response_type: OAuth2AuthorizationResponseType,
-        client_id: Uuid,
+        client_id: str,
         redirect_uri: str,
         state: str,
         code_challenge: str,
         code_challenge_method: OAuth2CodeChallengeMethod,
         *,
         scope: Optional[OAuth2Scopes] = None,
+        resource: Optional[str] = None,
     ):
         """Start an OAuth 2.0 authorization code flow with PKCE."""
 
@@ -5956,6 +5967,9 @@ class AsyncOauth2API:
 
         if scope is not None:
             url = str(httpx.URL(url).copy_add_param("scope", str(scope)))
+
+        if resource is not None:
+            url = str(httpx.URL(url).copy_add_param("resource", str(resource)))
 
         if code_challenge is not None:
             url = str(
@@ -7438,7 +7452,7 @@ class OrgsAPI:
         self,
         id: Uuid,
     ) -> UploadOrgDatasetFilesResponse:
-        """This endpoint accepts `multipart/form-data` where each file part becomes a source object in the dataset. Exact `<proprietary CAD filename>.json` converter dumps are also accepted and associated with their original CAD file. When both `org_dataset_cloud_projects` and `org_dataset_reference_files` are enabled for the organization, PDFs, Word/Excel documents, Markdown and images are accepted as reference files. Paths are normalized and must be relative."""
+        """This endpoint accepts `multipart/form-data` where each file part becomes a source object in the dataset. Exact `<proprietary CAD filename>.json` converter dumps are also accepted and associated with their original CAD file. When `org_dataset_reference_files` is enabled for the organization, PDFs, Word/Excel documents, Markdown and images are accepted as reference files. Paths are normalized and must be relative."""
 
         url = "{}/org/datasets/{id}/uploads".format(self.client.base_url, id=id)
 
@@ -8801,7 +8815,7 @@ class AsyncOrgsAPI:
         self,
         id: Uuid,
     ) -> UploadOrgDatasetFilesResponse:
-        """This endpoint accepts `multipart/form-data` where each file part becomes a source object in the dataset. Exact `<proprietary CAD filename>.json` converter dumps are also accepted and associated with their original CAD file. When both `org_dataset_cloud_projects` and `org_dataset_reference_files` are enabled for the organization, PDFs, Word/Excel documents, Markdown and images are accepted as reference files. Paths are normalized and must be relative."""
+        """This endpoint accepts `multipart/form-data` where each file part becomes a source object in the dataset. Exact `<proprietary CAD filename>.json` converter dumps are also accepted and associated with their original CAD file. When `org_dataset_reference_files` is enabled for the organization, PDFs, Word/Excel documents, Markdown and images are accepted as reference files. Paths are normalized and must be relative."""
 
         url = "{}/org/datasets/{id}/uploads".format(self.client.base_url, id=id)
 
@@ -12661,6 +12675,86 @@ class FactoryAPI:
     def __init__(self, client: Client) -> None:
         self.client = client
 
+    def list_org_factory_invoices(
+        self,
+        *,
+        limit: Optional[int] = None,
+        page_token: Optional[str] = None,
+    ) -> "SyncPageIterator":
+        """List paid Factory invoices for your organization.
+
+        Returns an iterator that automatically handles pagination.
+        Iterate over all items across all pages:
+
+            for item in client.factory.list_org_factory_invoices():
+                print(item)
+        """
+
+        from typing import Any, Dict
+
+        from kittycad.pagination import SyncPageIterator
+
+        # Store path parameters in closure for later use
+
+        # Create arguments dict, filtering out None values
+        kwargs: Dict[str, Any] = {}
+
+        if limit is not None:
+            kwargs["limit"] = limit
+
+        if page_token is not None:
+            kwargs["page_token"] = page_token
+
+        def fetch_page(**kw):
+            return self._fetch_page_list_org_factory_invoices(**kw)
+
+        # Create the page iterator
+        return SyncPageIterator(
+            page_fetcher=fetch_page,
+            initial_kwargs=kwargs,
+        )
+
+    def _fetch_page_list_org_factory_invoices(
+        self, **kwargs
+    ) -> FactoryInvoiceSummaryResultsPage:
+        """Fetch a single result page with its continuation token."""
+        # Build URL with path parameters
+        url = "{}/org/factory/invoices".format(self.client.base_url)
+
+        # Add query parameters
+
+        if "limit" in kwargs and kwargs["limit"] is not None:
+            url = str(httpx.URL(url).copy_add_param("limit", str(kwargs["limit"])))
+
+        if "page_token" in kwargs and kwargs["page_token"] is not None:
+            url = str(
+                httpx.URL(url).copy_add_param("page_token", str(kwargs["page_token"]))
+            )
+
+        # Pagination parameters (limit, page_token) are already handled above as regular query params
+
+        _client = self.client.get_http_client()
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+        # Validate into a Pydantic model (supports BaseModel/RootModel)
+        return FactoryInvoiceSummaryResultsPage.model_validate(
+            json_data, extra="ignore"
+        )
+
+    list_org_factory_invoices_page = _fetch_page_list_org_factory_invoices
+
     def list_org_factory_jobs(
         self,
         *,
@@ -12831,6 +12925,36 @@ class FactoryAPI:
 
         return response.json() if response.content else None
 
+    def get_org_factory_invoice(
+        self,
+        job_id: Uuid,
+    ) -> FactoryInvoiceDocument:
+        """Get an itemized paid Factory invoice for your organization."""
+
+        url = "{}/org/factory/jobs/{job_id}/invoice".format(
+            self.client.base_url, job_id=job_id
+        )
+
+        _client = self.client.get_http_client()
+
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return FactoryInvoiceDocument.model_validate(json_data, extra="ignore")
+
     def get_org_factory_quote(
         self,
         job_id: Uuid,
@@ -12886,7 +13010,7 @@ class FactoryAPI:
         use_credits: Optional[bool] = None,
         max_amount_due_cents: Optional[int] = None,
     ) -> FactoryQuoteAcceptance:
-        """Accept your organization's current Factory quote and charge its default card. Requires organization membership."""
+        """Recover an already-paid legacy Factory invoice for your organization."""
 
         url = "{}/org/factory/jobs/{job_id}/quotes/{quote_id}/accept".format(
             self.client.base_url, job_id=job_id, quote_id=quote_id
@@ -12961,6 +13085,39 @@ class FactoryAPI:
 
         # Validate into a Pydantic model (works for BaseModel and RootModel)
         return FactoryCustomerJobSummary.model_validate(json_data, extra="ignore")
+
+    def pay_org_factory_quote(
+        self,
+        job_id: Uuid,
+        quote_id: Uuid,
+        body: FactoryPaymentAuthorization,
+    ) -> PurchaseOutcome:
+        """Pay for an organization Factory order at its reviewed total."""
+
+        url = "{}/org/factory/jobs/{job_id}/quotes/{quote_id}/pay".format(
+            self.client.base_url, job_id=job_id, quote_id=quote_id
+        )
+
+        _client = self.client.get_http_client()
+
+        response = _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return PurchaseOutcome.model_validate(json_data, extra="ignore")
 
     def list_org_factory_job_versions(
         self,
@@ -13189,6 +13346,86 @@ class FactoryAPI:
 
     get_user_factory_finishes_page = _fetch_page_get_user_factory_finishes
 
+    def list_user_factory_invoices(
+        self,
+        *,
+        limit: Optional[int] = None,
+        page_token: Optional[str] = None,
+    ) -> "SyncPageIterator":
+        """List paid Factory invoices for your account.
+
+        Returns an iterator that automatically handles pagination.
+        Iterate over all items across all pages:
+
+            for item in client.factory.list_user_factory_invoices():
+                print(item)
+        """
+
+        from typing import Any, Dict
+
+        from kittycad.pagination import SyncPageIterator
+
+        # Store path parameters in closure for later use
+
+        # Create arguments dict, filtering out None values
+        kwargs: Dict[str, Any] = {}
+
+        if limit is not None:
+            kwargs["limit"] = limit
+
+        if page_token is not None:
+            kwargs["page_token"] = page_token
+
+        def fetch_page(**kw):
+            return self._fetch_page_list_user_factory_invoices(**kw)
+
+        # Create the page iterator
+        return SyncPageIterator(
+            page_fetcher=fetch_page,
+            initial_kwargs=kwargs,
+        )
+
+    def _fetch_page_list_user_factory_invoices(
+        self, **kwargs
+    ) -> FactoryInvoiceSummaryResultsPage:
+        """Fetch a single result page with its continuation token."""
+        # Build URL with path parameters
+        url = "{}/user/factory/invoices".format(self.client.base_url)
+
+        # Add query parameters
+
+        if "limit" in kwargs and kwargs["limit"] is not None:
+            url = str(httpx.URL(url).copy_add_param("limit", str(kwargs["limit"])))
+
+        if "page_token" in kwargs and kwargs["page_token"] is not None:
+            url = str(
+                httpx.URL(url).copy_add_param("page_token", str(kwargs["page_token"]))
+            )
+
+        # Pagination parameters (limit, page_token) are already handled above as regular query params
+
+        _client = self.client.get_http_client()
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+        # Validate into a Pydantic model (supports BaseModel/RootModel)
+        return FactoryInvoiceSummaryResultsPage.model_validate(
+            json_data, extra="ignore"
+        )
+
+    list_user_factory_invoices_page = _fetch_page_list_user_factory_invoices
+
     def list_user_factory_jobs(
         self,
         *,
@@ -13398,6 +13635,36 @@ class FactoryAPI:
 
         return response.json() if response.content else None
 
+    def get_user_factory_invoice(
+        self,
+        job_id: Uuid,
+    ) -> FactoryInvoiceDocument:
+        """Get an itemized paid Factory invoice for your account."""
+
+        url = "{}/user/factory/jobs/{job_id}/invoice".format(
+            self.client.base_url, job_id=job_id
+        )
+
+        _client = self.client.get_http_client()
+
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return FactoryInvoiceDocument.model_validate(json_data, extra="ignore")
+
     def get_user_factory_quote(
         self,
         job_id: Uuid,
@@ -13453,7 +13720,7 @@ class FactoryAPI:
         use_credits: Optional[bool] = None,
         max_amount_due_cents: Optional[int] = None,
     ) -> FactoryQuoteAcceptance:
-        """Accept your current Factory quote and immediately charge your default card. Production starts only after successful payment."""
+        """Recover an already-paid legacy Factory invoice. For new payments, use the quote payment endpoint."""
 
         url = "{}/user/factory/jobs/{job_id}/quotes/{quote_id}/accept".format(
             self.client.base_url, job_id=job_id, quote_id=quote_id
@@ -13528,6 +13795,39 @@ class FactoryAPI:
 
         # Validate into a Pydantic model (works for BaseModel and RootModel)
         return FactoryCustomerJobSummary.model_validate(json_data, extra="ignore")
+
+    def pay_user_factory_quote(
+        self,
+        job_id: Uuid,
+        quote_id: Uuid,
+        body: FactoryPaymentAuthorization,
+    ) -> PurchaseOutcome:
+        """Pay for a personal Factory order at its reviewed total."""
+
+        url = "{}/user/factory/jobs/{job_id}/quotes/{quote_id}/pay".format(
+            self.client.base_url, job_id=job_id, quote_id=quote_id
+        )
+
+        _client = self.client.get_http_client()
+
+        response = _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return PurchaseOutcome.model_validate(json_data, extra="ignore")
 
     def list_user_factory_job_versions(
         self,
@@ -13763,6 +14063,86 @@ class AsyncFactoryAPI:
     def __init__(self, client: AsyncClient) -> None:
         self.client = client
 
+    def list_org_factory_invoices(
+        self,
+        *,
+        limit: Optional[int] = None,
+        page_token: Optional[str] = None,
+    ) -> "AsyncPageIterator":
+        """List paid Factory invoices for your organization.
+
+        Returns an async iterator that automatically handles pagination.
+        Iterate over all items across all pages:
+
+            async for item in client.factory.list_org_factory_invoices():
+                print(item)
+        """
+
+        from typing import Any, Dict
+
+        from kittycad.pagination import AsyncPageIterator
+
+        # Store path parameters in closure for later use
+
+        # Create arguments dict, filtering out None values
+        kwargs: Dict[str, Any] = {}
+
+        if limit is not None:
+            kwargs["limit"] = limit
+
+        if page_token is not None:
+            kwargs["page_token"] = page_token
+
+        async def fetch_page(**kw):
+            return await self._fetch_page_list_org_factory_invoices(**kw)
+
+        # Create the async page iterator
+        return AsyncPageIterator(
+            page_fetcher=fetch_page,
+            initial_kwargs=kwargs,
+        )
+
+    async def _fetch_page_list_org_factory_invoices(
+        self, **kwargs
+    ) -> FactoryInvoiceSummaryResultsPage:
+        """Fetch a single result page with its continuation token."""
+        # Build URL with path parameters
+        url = "{}/org/factory/invoices".format(self.client.base_url)
+
+        # Add query parameters
+
+        if "limit" in kwargs and kwargs["limit"] is not None:
+            url = str(httpx.URL(url).copy_add_param("limit", str(kwargs["limit"])))
+
+        if "page_token" in kwargs and kwargs["page_token"] is not None:
+            url = str(
+                httpx.URL(url).copy_add_param("page_token", str(kwargs["page_token"]))
+            )
+
+        # Pagination parameters (limit, page_token) are already handled above as regular query params
+
+        _client = self.client.get_http_client()
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+        # Validate into a Pydantic model (supports BaseModel/RootModel)
+        return FactoryInvoiceSummaryResultsPage.model_validate(
+            json_data, extra="ignore"
+        )
+
+    list_org_factory_invoices_page = _fetch_page_list_org_factory_invoices
+
     def list_org_factory_jobs(
         self,
         *,
@@ -13933,6 +14313,36 @@ class AsyncFactoryAPI:
 
         return response.json() if response.content else None
 
+    async def get_org_factory_invoice(
+        self,
+        job_id: Uuid,
+    ) -> FactoryInvoiceDocument:
+        """Get an itemized paid Factory invoice for your organization."""
+
+        url = "{}/org/factory/jobs/{job_id}/invoice".format(
+            self.client.base_url, job_id=job_id
+        )
+
+        _client = self.client.get_http_client()
+
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return FactoryInvoiceDocument.model_validate(json_data, extra="ignore")
+
     async def get_org_factory_quote(
         self,
         job_id: Uuid,
@@ -13988,7 +14398,7 @@ class AsyncFactoryAPI:
         use_credits: Optional[bool] = None,
         max_amount_due_cents: Optional[int] = None,
     ) -> FactoryQuoteAcceptance:
-        """Accept your organization's current Factory quote and charge its default card. Requires organization membership."""
+        """Recover an already-paid legacy Factory invoice for your organization."""
 
         url = "{}/org/factory/jobs/{job_id}/quotes/{quote_id}/accept".format(
             self.client.base_url, job_id=job_id, quote_id=quote_id
@@ -14063,6 +14473,39 @@ class AsyncFactoryAPI:
 
         # Validate into a Pydantic model (works for BaseModel and RootModel)
         return FactoryCustomerJobSummary.model_validate(json_data, extra="ignore")
+
+    async def pay_org_factory_quote(
+        self,
+        job_id: Uuid,
+        quote_id: Uuid,
+        body: FactoryPaymentAuthorization,
+    ) -> PurchaseOutcome:
+        """Pay for an organization Factory order at its reviewed total."""
+
+        url = "{}/org/factory/jobs/{job_id}/quotes/{quote_id}/pay".format(
+            self.client.base_url, job_id=job_id, quote_id=quote_id
+        )
+
+        _client = self.client.get_http_client()
+
+        response = await _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return PurchaseOutcome.model_validate(json_data, extra="ignore")
 
     def list_org_factory_job_versions(
         self,
@@ -14293,6 +14736,86 @@ class AsyncFactoryAPI:
 
     get_user_factory_finishes_page = _fetch_page_get_user_factory_finishes
 
+    def list_user_factory_invoices(
+        self,
+        *,
+        limit: Optional[int] = None,
+        page_token: Optional[str] = None,
+    ) -> "AsyncPageIterator":
+        """List paid Factory invoices for your account.
+
+        Returns an async iterator that automatically handles pagination.
+        Iterate over all items across all pages:
+
+            async for item in client.factory.list_user_factory_invoices():
+                print(item)
+        """
+
+        from typing import Any, Dict
+
+        from kittycad.pagination import AsyncPageIterator
+
+        # Store path parameters in closure for later use
+
+        # Create arguments dict, filtering out None values
+        kwargs: Dict[str, Any] = {}
+
+        if limit is not None:
+            kwargs["limit"] = limit
+
+        if page_token is not None:
+            kwargs["page_token"] = page_token
+
+        async def fetch_page(**kw):
+            return await self._fetch_page_list_user_factory_invoices(**kw)
+
+        # Create the async page iterator
+        return AsyncPageIterator(
+            page_fetcher=fetch_page,
+            initial_kwargs=kwargs,
+        )
+
+    async def _fetch_page_list_user_factory_invoices(
+        self, **kwargs
+    ) -> FactoryInvoiceSummaryResultsPage:
+        """Fetch a single result page with its continuation token."""
+        # Build URL with path parameters
+        url = "{}/user/factory/invoices".format(self.client.base_url)
+
+        # Add query parameters
+
+        if "limit" in kwargs and kwargs["limit"] is not None:
+            url = str(httpx.URL(url).copy_add_param("limit", str(kwargs["limit"])))
+
+        if "page_token" in kwargs and kwargs["page_token"] is not None:
+            url = str(
+                httpx.URL(url).copy_add_param("page_token", str(kwargs["page_token"]))
+            )
+
+        # Pagination parameters (limit, page_token) are already handled above as regular query params
+
+        _client = self.client.get_http_client()
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+        # Validate into a Pydantic model (supports BaseModel/RootModel)
+        return FactoryInvoiceSummaryResultsPage.model_validate(
+            json_data, extra="ignore"
+        )
+
+    list_user_factory_invoices_page = _fetch_page_list_user_factory_invoices
+
     def list_user_factory_jobs(
         self,
         *,
@@ -14502,6 +15025,36 @@ class AsyncFactoryAPI:
 
         return response.json() if response.content else None
 
+    async def get_user_factory_invoice(
+        self,
+        job_id: Uuid,
+    ) -> FactoryInvoiceDocument:
+        """Get an itemized paid Factory invoice for your account."""
+
+        url = "{}/user/factory/jobs/{job_id}/invoice".format(
+            self.client.base_url, job_id=job_id
+        )
+
+        _client = self.client.get_http_client()
+
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return FactoryInvoiceDocument.model_validate(json_data, extra="ignore")
+
     async def get_user_factory_quote(
         self,
         job_id: Uuid,
@@ -14557,7 +15110,7 @@ class AsyncFactoryAPI:
         use_credits: Optional[bool] = None,
         max_amount_due_cents: Optional[int] = None,
     ) -> FactoryQuoteAcceptance:
-        """Accept your current Factory quote and immediately charge your default card. Production starts only after successful payment."""
+        """Recover an already-paid legacy Factory invoice. For new payments, use the quote payment endpoint."""
 
         url = "{}/user/factory/jobs/{job_id}/quotes/{quote_id}/accept".format(
             self.client.base_url, job_id=job_id, quote_id=quote_id
@@ -14632,6 +15185,39 @@ class AsyncFactoryAPI:
 
         # Validate into a Pydantic model (works for BaseModel and RootModel)
         return FactoryCustomerJobSummary.model_validate(json_data, extra="ignore")
+
+    async def pay_user_factory_quote(
+        self,
+        job_id: Uuid,
+        quote_id: Uuid,
+        body: FactoryPaymentAuthorization,
+    ) -> PurchaseOutcome:
+        """Pay for a personal Factory order at its reviewed total."""
+
+        url = "{}/user/factory/jobs/{job_id}/quotes/{quote_id}/pay".format(
+            self.client.base_url, job_id=job_id, quote_id=quote_id
+        )
+
+        _client = self.client.get_http_client()
+
+        response = await _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return PurchaseOutcome.model_validate(json_data, extra="ignore")
 
     def list_user_factory_job_versions(
         self,
@@ -15368,11 +15954,11 @@ class ProjectsAPI:
         id: Uuid,
         body: RenameProjectLibraryRequest,
     ) -> ProjectLibraryResponse:
-        """Send JSON containing `name` and `expected_revision`, using the library's `revision` from the last library list response. The personal owner or an admin of the active organization can rename the library. Names follow the same validation and uniqueness rules as library creation.
+        """Send `expected_revision` from the last library response and at least one of `name` or `description`. Send a Markdown string to set the description, or `null` to clear it. Omitted fields retain their existing values. The personal owner or an admin of the active organization can update the library. Names follow the same validation and uniqueness rules as library creation.
 
-        HTTP 200 returns the updated library and revision. A stale revision or duplicate name returns HTTP 409; refresh the library list before deciding whether to retry. Renaming keeps the library ID, ownership, and project assignments unchanged.
+        HTTP 200 returns the updated library and revision. A stale revision or duplicate name returns HTTP 409; refresh the library list before deciding whether to retry. Updating keeps the library ID, ownership, and project assignments unchanged.
 
-        Renaming doesn't change the library's source."""
+        Updating doesn't change the library's source."""
 
         url = "{}/user/project-libraries/{id}".format(self.client.base_url, id=id)
 
@@ -16312,6 +16898,234 @@ class ProjectsAPI:
         # Validate into a Pydantic model (works for BaseModel and RootModel)
         return ProjectVersionDetailResponse.model_validate(json_data, extra="ignore")
 
+    def list_project_artifacts(
+        self,
+        id: Uuid,
+        version_id: Uuid,
+        *,
+        limit: Optional[int] = None,
+        page_token: Optional[str] = None,
+    ) -> "SyncPageIterator":
+        """List artifacts belonging to one saved project version. Results are ordered newest first.
+
+        Returns an iterator that automatically handles pagination.
+        Iterate over all items across all pages:
+
+            for item in client.projects.list_project_artifacts():
+                print(item)
+        """
+
+        from typing import Any, Dict
+
+        from kittycad.pagination import SyncPageIterator
+
+        # Store path parameters in closure for later use
+
+        _id = id
+
+        _version_id = version_id
+
+        # Create arguments dict, filtering out None values
+        kwargs: Dict[str, Any] = {}
+
+        if limit is not None:
+            kwargs["limit"] = limit
+
+        if page_token is not None:
+            kwargs["page_token"] = page_token
+
+        def fetch_page(**kw):
+            return self._fetch_page_list_project_artifacts(
+                id=_id, version_id=_version_id, **kw
+            )
+
+        # Create the page iterator
+        return SyncPageIterator(
+            page_fetcher=fetch_page,
+            initial_kwargs=kwargs,
+        )
+
+    def _fetch_page_list_project_artifacts(
+        self, id: Uuid, version_id: Uuid, **kwargs
+    ) -> ProjectArtifactResultsPage:
+        """Fetch a single result page with its continuation token."""
+        # Build URL with path parameters
+        url = "{}/user/projects/{id}/versions/{version_id}/artifacts".format(
+            self.client.base_url, id=id, version_id=version_id
+        )
+
+        # Add query parameters
+
+        if "limit" in kwargs and kwargs["limit"] is not None:
+            url = str(httpx.URL(url).copy_add_param("limit", str(kwargs["limit"])))
+
+        if "page_token" in kwargs and kwargs["page_token"] is not None:
+            url = str(
+                httpx.URL(url).copy_add_param("page_token", str(kwargs["page_token"]))
+            )
+
+        # Pagination parameters (limit, page_token) are already handled above as regular query params
+
+        _client = self.client.get_http_client()
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+        # Validate into a Pydantic model (supports BaseModel/RootModel)
+        return ProjectArtifactResultsPage.model_validate(json_data, extra="ignore")
+
+    list_project_artifacts_page = _fetch_page_list_project_artifacts
+
+    def create_project_artifacts(
+        self,
+        id: Uuid,
+        version_id: Uuid,
+        body: CreateArtifactsRequest,
+        file_attachments: Dict[str, SyncUpload],
+    ) -> List[ProjectArtifact]:
+        """Send a JSON `body` part containing `artifacts` with name, kind, and content_type, plus one file part per name. All files are published atomically. An upload contains at most 32 outputs and 64 MiB of file contents. Metadata is an object of at most 16 KiB per artifact. The server records the authenticated uploader and assigns user_upload provenance.
+
+        Examples:
+        ```python
+        from kittycad.models.uuid import Uuid
+        from kittycad.models.uuid import Uuid
+        from kittycad.models.create_artifacts_request import CreateArtifactsRequest
+        from kittycad.models.artifact_upload_spec import ArtifactUploadSpec
+        from typing import Any
+        from typing import List
+        from pathlib import Path
+        from typing import Dict
+        from kittycad._io_types import SyncUpload
+        from kittycad.models import ProjectArtifact
+        from typing import Union, Any, Optional, List, Tuple
+        from kittycad.types import Response
+        def example_create_project_artifacts():
+            client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+            result: List[ProjectArtifact] = client.projects.create_project_artifacts(id=Uuid("00000000-0000-4000-8000-000000000001"),
+                version_id=Uuid("00000000-0000-4000-8000-000000000001"),
+                body=CreateArtifactsRequest(
+                artifacts=[ArtifactUploadSpec(
+                content_type="<string>",
+                kind="<string>",
+                metadata={},
+                name="<string>",
+                )],
+                ),
+                file_attachments={
+                "main.kcl": Path("path/to/main.kcl"),
+                "helper.kcl": Path("path/to/helper.kcl"),
+                })
+
+
+            body: List[ProjectArtifact] = result
+            print(body)
+
+
+        ```"""
+
+        url = "{}/user/projects/{id}/versions/{version_id}/artifacts".format(
+            self.client.base_url, id=id, version_id=version_id
+        )
+
+        _client = self.client.get_http_client()
+
+        headers = httpx.Headers(self.client.get_headers())
+
+        if not file_attachments:
+            raise ValueError("At least one file attachment is required")
+
+        headers.pop("Content-Type", None)
+        response = upload_json_multipart(
+            client=_client,
+            url=url,
+            method="POST",
+            json_body=body,
+            filenames_from_keys=True,
+            file_attachments=file_attachments,
+            headers=headers,
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into annotated/collection/union types using TypeAdapter
+        from pydantic import TypeAdapter
+
+        return TypeAdapter(List[ProjectArtifact]).validate_python(
+            json_data, extra="ignore"
+        )
+
+    def get_project_artifact(
+        self,
+        id: Uuid,
+        version_id: Uuid,
+        artifact_id: Uuid,
+    ) -> ProjectArtifact:
+        """Get metadata for one artifact belonging to a saved project version."""
+
+        url = "{}/user/projects/{id}/versions/{version_id}/artifacts/{artifact_id}".format(
+            self.client.base_url, id=id, version_id=version_id, artifact_id=artifact_id
+        )
+
+        _client = self.client.get_http_client()
+
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return ProjectArtifact.model_validate(json_data, extra="ignore")
+
+    @contextmanager
+    def download_project_artifact(
+        self,
+        id: Uuid,
+        version_id: Uuid,
+        artifact_id: Uuid,
+    ) -> Iterator[httpx.Response]:
+        """Download the exact contents of an artifact belonging to a saved project version."""
+
+        url = "{}/user/projects/{id}/versions/{version_id}/artifacts/{artifact_id}/contents".format(
+            self.client.base_url, id=id, version_id=version_id, artifact_id=artifact_id
+        )
+
+        _client = self.client.get_http_client()
+
+        with _client.stream("GET", url, headers=self.client.get_headers()) as response:
+            if not response.is_success:
+                response.read()
+                raise_for_status(response)
+            yield response
+
     @contextmanager
     def download_project_version(
         self,
@@ -16875,11 +17689,11 @@ class AsyncProjectsAPI:
         id: Uuid,
         body: RenameProjectLibraryRequest,
     ) -> ProjectLibraryResponse:
-        """Send JSON containing `name` and `expected_revision`, using the library's `revision` from the last library list response. The personal owner or an admin of the active organization can rename the library. Names follow the same validation and uniqueness rules as library creation.
+        """Send `expected_revision` from the last library response and at least one of `name` or `description`. Send a Markdown string to set the description, or `null` to clear it. Omitted fields retain their existing values. The personal owner or an admin of the active organization can update the library. Names follow the same validation and uniqueness rules as library creation.
 
-        HTTP 200 returns the updated library and revision. A stale revision or duplicate name returns HTTP 409; refresh the library list before deciding whether to retry. Renaming keeps the library ID, ownership, and project assignments unchanged.
+        HTTP 200 returns the updated library and revision. A stale revision or duplicate name returns HTTP 409; refresh the library list before deciding whether to retry. Updating keeps the library ID, ownership, and project assignments unchanged.
 
-        Renaming doesn't change the library's source."""
+        Updating doesn't change the library's source."""
 
         url = "{}/user/project-libraries/{id}".format(self.client.base_url, id=id)
 
@@ -17824,6 +18638,236 @@ class AsyncProjectsAPI:
 
         # Validate into a Pydantic model (works for BaseModel and RootModel)
         return ProjectVersionDetailResponse.model_validate(json_data, extra="ignore")
+
+    def list_project_artifacts(
+        self,
+        id: Uuid,
+        version_id: Uuid,
+        *,
+        limit: Optional[int] = None,
+        page_token: Optional[str] = None,
+    ) -> "AsyncPageIterator":
+        """List artifacts belonging to one saved project version. Results are ordered newest first.
+
+        Returns an async iterator that automatically handles pagination.
+        Iterate over all items across all pages:
+
+            async for item in client.projects.list_project_artifacts():
+                print(item)
+        """
+
+        from typing import Any, Dict
+
+        from kittycad.pagination import AsyncPageIterator
+
+        # Store path parameters in closure for later use
+
+        _id = id
+
+        _version_id = version_id
+
+        # Create arguments dict, filtering out None values
+        kwargs: Dict[str, Any] = {}
+
+        if limit is not None:
+            kwargs["limit"] = limit
+
+        if page_token is not None:
+            kwargs["page_token"] = page_token
+
+        async def fetch_page(**kw):
+            return await self._fetch_page_list_project_artifacts(
+                id=_id, version_id=_version_id, **kw
+            )
+
+        # Create the async page iterator
+        return AsyncPageIterator(
+            page_fetcher=fetch_page,
+            initial_kwargs=kwargs,
+        )
+
+    async def _fetch_page_list_project_artifacts(
+        self, id: Uuid, version_id: Uuid, **kwargs
+    ) -> ProjectArtifactResultsPage:
+        """Fetch a single result page with its continuation token."""
+        # Build URL with path parameters
+        url = "{}/user/projects/{id}/versions/{version_id}/artifacts".format(
+            self.client.base_url, id=id, version_id=version_id
+        )
+
+        # Add query parameters
+
+        if "limit" in kwargs and kwargs["limit"] is not None:
+            url = str(httpx.URL(url).copy_add_param("limit", str(kwargs["limit"])))
+
+        if "page_token" in kwargs and kwargs["page_token"] is not None:
+            url = str(
+                httpx.URL(url).copy_add_param("page_token", str(kwargs["page_token"]))
+            )
+
+        # Pagination parameters (limit, page_token) are already handled above as regular query params
+
+        _client = self.client.get_http_client()
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+        # Validate into a Pydantic model (supports BaseModel/RootModel)
+        return ProjectArtifactResultsPage.model_validate(json_data, extra="ignore")
+
+    list_project_artifacts_page = _fetch_page_list_project_artifacts
+
+    async def create_project_artifacts(
+        self,
+        id: Uuid,
+        version_id: Uuid,
+        body: CreateArtifactsRequest,
+        file_attachments: Dict[str, SyncUpload],
+    ) -> List[ProjectArtifact]:
+        """Send a JSON `body` part containing `artifacts` with name, kind, and content_type, plus one file part per name. All files are published atomically. An upload contains at most 32 outputs and 64 MiB of file contents. Metadata is an object of at most 16 KiB per artifact. The server records the authenticated uploader and assigns user_upload provenance.
+
+        Examples:
+        ```python
+        from kittycad.models.uuid import Uuid
+        from kittycad.models.uuid import Uuid
+        from kittycad.models.create_artifacts_request import CreateArtifactsRequest
+        from kittycad.models.artifact_upload_spec import ArtifactUploadSpec
+        from typing import Any
+        from typing import List
+        from pathlib import Path
+        from typing import Dict
+        from kittycad._io_types import SyncUpload
+        from kittycad.models import ProjectArtifact
+        from typing import Union, Any, Optional, List, Tuple
+        from kittycad.types import Response
+        def example_create_project_artifacts():
+            client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+            result: List[ProjectArtifact] = client.projects.create_project_artifacts(id=Uuid("00000000-0000-4000-8000-000000000001"),
+                version_id=Uuid("00000000-0000-4000-8000-000000000001"),
+                body=CreateArtifactsRequest(
+                artifacts=[ArtifactUploadSpec(
+                content_type="<string>",
+                kind="<string>",
+                metadata={},
+                name="<string>",
+                )],
+                ),
+                file_attachments={
+                "main.kcl": Path("path/to/main.kcl"),
+                "helper.kcl": Path("path/to/helper.kcl"),
+                })
+
+
+            body: List[ProjectArtifact] = result
+            print(body)
+
+
+        ```"""
+
+        url = "{}/user/projects/{id}/versions/{version_id}/artifacts".format(
+            self.client.base_url, id=id, version_id=version_id
+        )
+
+        _client = self.client.get_http_client()
+
+        headers = httpx.Headers(self.client.get_headers())
+
+        if not file_attachments:
+            raise ValueError("At least one file attachment is required")
+
+        headers.pop("Content-Type", None)
+        response = await upload_json_multipart_async(
+            client=_client,
+            url=url,
+            method="POST",
+            json_body=body,
+            filenames_from_keys=True,
+            file_attachments=file_attachments,
+            headers=headers,
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into annotated/collection/union types using TypeAdapter
+        from pydantic import TypeAdapter
+
+        return TypeAdapter(List[ProjectArtifact]).validate_python(
+            json_data, extra="ignore"
+        )
+
+    async def get_project_artifact(
+        self,
+        id: Uuid,
+        version_id: Uuid,
+        artifact_id: Uuid,
+    ) -> ProjectArtifact:
+        """Get metadata for one artifact belonging to a saved project version."""
+
+        url = "{}/user/projects/{id}/versions/{version_id}/artifacts/{artifact_id}".format(
+            self.client.base_url, id=id, version_id=version_id, artifact_id=artifact_id
+        )
+
+        _client = self.client.get_http_client()
+
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return ProjectArtifact.model_validate(json_data, extra="ignore")
+
+    @asynccontextmanager
+    async def download_project_artifact(
+        self,
+        id: Uuid,
+        version_id: Uuid,
+        artifact_id: Uuid,
+    ) -> AsyncIterator[httpx.Response]:
+        """Download the exact contents of an artifact belonging to a saved project version."""
+
+        url = "{}/user/projects/{id}/versions/{version_id}/artifacts/{artifact_id}/contents".format(
+            self.client.base_url, id=id, version_id=version_id, artifact_id=artifact_id
+        )
+
+        _client = self.client.get_http_client()
+
+        async with _client.stream(
+            "GET", url, headers=self.client.get_headers()
+        ) as response:
+            if not response.is_success:
+                await response.aread()
+                raise_for_status(response)
+            yield response
 
     @asynccontextmanager
     async def download_project_version(
@@ -21117,6 +22161,66 @@ class AsyncApiTokensAPI:
         return response.json() if response.content else None
 
 
+class EventsAPI:
+    """API for events endpoints"""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    @contextmanager
+    def user_events(
+        self,
+    ) -> Iterator[httpx.Response]:
+        """Streams notifications for the authenticated user's personal projects and active organization's projects.
+
+        Returns text/event-stream. Authenticate with session cookies or a bearer token.
+
+        Wait for `ready` before loading project state with a GET. The stream sends it once its subscriptions are active. Buffer events during the GET and repeat this sequence after reconnecting. Notifications are best effort and may be duplicated or arrive out of order. Missed events are not replayed; Last-Event-ID is ignored.
+
+        Named events carry an ApiEvent JSON object. Supported events are project_changed, project_metadata_changed, project_access_changed, and project_deleted. A null changes list requires a full project manifest read. File IDs in project_changed belong to its immutable revision; use that version's download endpoint to read the notified bytes."""
+
+        url = "{}/user/events".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        with _client.stream("GET", url, headers=self.client.get_headers()) as response:
+            if not response.is_success:
+                response.read()
+                raise_for_status(response)
+            yield response
+
+
+class AsyncEventsAPI:
+    """Async API for events endpoints"""
+
+    def __init__(self, client: AsyncClient) -> None:
+        self.client = client
+
+    @asynccontextmanager
+    async def user_events(
+        self,
+    ) -> AsyncIterator[httpx.Response]:
+        """Streams notifications for the authenticated user's personal projects and active organization's projects.
+
+        Returns text/event-stream. Authenticate with session cookies or a bearer token.
+
+        Wait for `ready` before loading project state with a GET. The stream sends it once its subscriptions are active. Buffer events during the GET and repeat this sequence after reconnecting. Notifications are best effort and may be duplicated or arrive out of order. Missed events are not replayed; Last-Event-ID is ignored.
+
+        Named events carry an ApiEvent JSON object. Supported events are project_changed, project_metadata_changed, project_access_changed, and project_deleted. A null changes list requires a full project manifest read. File IDs in project_changed belong to its immutable revision; use that version's download endpoint to read the notified bytes."""
+
+        url = "{}/user/events".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        async with _client.stream(
+            "GET", url, headers=self.client.get_headers()
+        ) as response:
+            if not response.is_success:
+                await response.aread()
+                raise_for_status(response)
+            yield response
+
+
 class ModelingAPI:
     """API for modeling endpoints"""
 
@@ -21415,6 +22519,7 @@ class WebSocketMlCopilotWs:
         conversation_id: Optional[Uuid] = None,
         replay_attachment_mode: Optional[MlCopilotReplayAttachmentMode] = None,
         replay_pagination: Optional[bool] = None,
+        replay_attachment_ids: Optional[bool] = None,
         pr: Optional[int] = None,
         recv_timeout: Optional[float] = None,
         ws_factory: Optional[Callable[..., ClientConnectionSync]] = None,
@@ -21448,6 +22553,16 @@ class WebSocketMlCopilotWs:
                 url = url + "&replay_pagination=" + str(replay_pagination).lower()
             else:
                 url = url + "?replay_pagination=" + str(replay_pagination).lower()
+
+        if replay_attachment_ids is not None:
+            if "?" in url:
+                url = (
+                    url + "&replay_attachment_ids=" + str(replay_attachment_ids).lower()
+                )
+            else:
+                url = (
+                    url + "?replay_attachment_ids=" + str(replay_attachment_ids).lower()
+                )
 
         if pr is not None:
             if "?" in url:
@@ -21808,6 +22923,9 @@ class KittyCAD(Client):
         api_tokens: ApiTokensAPI - Access to api_tokens endpoints
 
 
+        events: EventsAPI - Access to events endpoints
+
+
         modeling: ModelingAPI - Access to modeling endpoints
 
     """
@@ -21845,6 +22963,8 @@ class KittyCAD(Client):
     users: "UsersAPI"
 
     api_tokens: "ApiTokensAPI"
+
+    events: "EventsAPI"
 
     modeling: "ModelingAPI"
 
@@ -21898,6 +23018,8 @@ class KittyCAD(Client):
         self.users: UsersAPI = UsersAPI(self)
 
         self.api_tokens: ApiTokensAPI = ApiTokensAPI(self)
+
+        self.events: EventsAPI = EventsAPI(self)
 
         self.modeling: ModelingAPI = ModelingAPI(self)
 
@@ -21969,6 +23091,9 @@ class AsyncKittyCAD(AsyncClient):
         api_tokens: AsyncApiTokensAPI - Access to api_tokens endpoints
 
 
+        events: AsyncEventsAPI - Access to events endpoints
+
+
         modeling: AsyncModelingAPI - Access to modeling endpoints
 
     """
@@ -22006,6 +23131,8 @@ class AsyncKittyCAD(AsyncClient):
     users: "AsyncUsersAPI"
 
     api_tokens: "AsyncApiTokensAPI"
+
+    events: "AsyncEventsAPI"
 
     modeling: "AsyncModelingAPI"
 
@@ -22059,6 +23186,8 @@ class AsyncKittyCAD(AsyncClient):
         self.users: AsyncUsersAPI = AsyncUsersAPI(self)
 
         self.api_tokens: AsyncApiTokensAPI = AsyncApiTokensAPI(self)
+
+        self.events: AsyncEventsAPI = AsyncEventsAPI(self)
 
         self.modeling: AsyncModelingAPI = AsyncModelingAPI(self)
 

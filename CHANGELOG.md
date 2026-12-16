@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Copilot clients can check `conversation_id.cloud_project_save`, send the
+  saved revision in `cloud_project`, and read `cloud_project_saved` receipts.
+- Use `with client.events.user_events() as response` and `response.iter_lines()`
+  for live project events. Async clients use `async with` and `aiter_lines()`.
+- Create, list, retrieve, and download artifacts for a saved project version.
+
+### Migration
+
+- Replace `OAuth2Scope.USER_READ`, `OAuth2Scope.MODELING`, and
+  `OAuth2Scope.ADMIN_WRITE` with `OAuth2Scope("user:read")`,
+  `OAuth2Scope("modeling")`, and `OAuth2Scope("admin:write")`. Scope names
+  now depend on the resource. Pass OAuth client IDs as strings.
+- Remove checks for `Feature.ORG_DATASET_CLOUD_PROJECTS`. The API no longer
+  returns this flag.
+
 ## v1.13.1
 
 ### Added

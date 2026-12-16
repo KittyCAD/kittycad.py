@@ -735,7 +735,7 @@ async def test_"""
         print(message)
     """
         )
-    elif file_info["binary_response"]:
+    elif file_info["streaming_response"]:
         call = f"client.{tag_name}.{fn_name}({no_client_params})"
         short_sync_example = f"def test_{fn_name}():\n    client = KittyCAD()\n    with {call} as response:\n        for chunk in response.iter_bytes():\n            print(len(chunk))\n"
         long_example = f"\n@pytest.mark.asyncio\n@pytest.mark.skip\nasync def test_{fn_name}_async():\n    from kittycad import AsyncKittyCAD\n    async with AsyncKittyCAD() as client:\n        async with {call} as response:\n            async for chunk in response.aiter_bytes():\n                print(len(chunk))\n"

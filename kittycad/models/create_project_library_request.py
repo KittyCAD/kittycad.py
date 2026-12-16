@@ -8,6 +8,8 @@ from .base import KittyCadBaseModel
 class CreateProjectLibraryRequest(KittyCadBaseModel):
     """Request to create a cloud project library."""
 
+    description: Optional[str] = None
+
     name: str
 
     scope: ProjectLibraryScope

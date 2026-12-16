@@ -1,4 +1,4 @@
-    {% if file_info.binary_response %}@asynccontextmanager
+    {% if file_info.streaming_response %}@asynccontextmanager
     {% endif %}async def {{ func_name }}(
         self,
         {% for arg in args %}
@@ -13,7 +13,7 @@
         {% endfor %}
         {% if file_info.binary_or_files %}timeout: float | httpx.Timeout | None = None,{% endif %}
         {% endif %}
-    ) {% if file_info.binary_response %} -> AsyncIterator[httpx.Response] {% elif response_type != "" %} -> {{ response_type }} {% endif %}:
+    ) {% if file_info.streaming_response %} -> AsyncIterator[httpx.Response] {% elif response_type != "" %} -> {{ response_type }} {% endif %}:
         {% if docs %}"""{{ docs }}"""{% endif %}
         
         url = "{{ url_template }}".format(self.client.base_url{% for arg in args %}{% if arg.in_url %}, {{ arg.name }}={{ arg.name }}{% endif %}{% endfor %})
@@ -37,7 +37,7 @@
             {% endif %}headers["{{ arg.header_name }}"] = str({{ arg.name }})
         {% endfor %}
         {% endif %}
-        {% if file_info.binary_response %}
+        {% if file_info.streaming_response %}
         async with _client.stream("{{ method|upper }}", url, headers={% if header_args %}headers{% else %}self.client.get_headers(){% endif %}) as response:
             if not response.is_success:
                 await response.aread()

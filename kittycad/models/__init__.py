@@ -24,6 +24,11 @@ from .aggregate_usage_collection_threshold_source import (
 from .aggregate_usage_collection_threshold_view import (
     AggregateUsageCollectionThresholdView,
 )
+from .anchor_create import AnchorCreate
+from .anchor_create_params import AnchorCreateParams
+from .anchor_location import AnchorLocation
+from .anchor_orientation import AnchorOrientation
+from .anchor_transform import AnchorTransform
 from .angle import Angle
 from .annotation_basic_dimension import AnnotationBasicDimension
 from .annotation_feature_control import AnnotationFeatureControl
@@ -32,7 +37,9 @@ from .annotation_line_end import AnnotationLineEnd
 from .annotation_line_end_options import AnnotationLineEndOptions
 from .annotation_mbd_basic_dimension import AnnotationMbdBasicDimension
 from .annotation_mbd_control_frame import AnnotationMbdControlFrame
+from .annotation_mbd_dimension_cut_type import AnnotationMbdDimensionCutType
 from .annotation_mbd_leader_position import AnnotationMbdLeaderPosition
+from .annotation_mbd_tolerance_display import AnnotationMbdToleranceDisplay
 from .annotation_options import AnnotationOptions
 from .annotation_text_alignment_x import AnnotationTextAlignmentX
 from .annotation_text_alignment_y import AnnotationTextAlignmentY
@@ -45,10 +52,17 @@ from .api_call_with_price import ApiCallWithPrice
 from .api_call_with_price_results_page import ApiCallWithPriceResultsPage
 from .api_endpoint import ApiEndpoint
 from .api_error import ApiError
+from .api_event import ApiEvent
 from .api_token import ApiToken
 from .api_token_results_page import ApiTokenResultsPage
 from .api_token_uuid import ApiTokenUuid
 from .api_token_with_full_token import ApiTokenWithFullToken
+from .artifact_upload_spec import ArtifactUploadSpec
+from .assembly_component_placement import AssemblyComponentPlacement
+from .assembly_definition_create import AssemblyDefinitionCreate
+from .assembly_pose import AssemblyPose
+from .assembly_solve import AssemblySolve
+from .assembly_solve_status import AssemblySolveStatus
 from .async_api_call_output import AsyncApiCallOutput
 from .attachment_ref import AttachmentRef
 from .auth_api_key_response import AuthApiKeyResponse
@@ -106,6 +120,7 @@ from .conversion_sort_mode import ConversionSortMode
 from .country_code import CountryCode
 from .coupon import Coupon
 from .create_address_request import CreateAddressRequest
+from .create_artifacts_request import CreateArtifactsRequest
 from .create_custom_model import CreateCustomModel
 from .create_o_auth2_app_request import CreateOAuth2AppRequest
 from .create_org_dataset import CreateOrgDataset
@@ -125,6 +140,7 @@ from .curve_debug import CurveDebug
 from .curve_get_control_points import CurveGetControlPoints
 from .curve_get_end_points import CurveGetEndPoints
 from .curve_get_type import CurveGetType
+from .curve_location import CurveLocation
 from .curve_set_constraint import CurveSetConstraint
 from .curve_type import CurveType
 from .curve_type_debug import CurveTypeDebug
@@ -243,7 +259,12 @@ from .factory_customer_job_version_results_page import (
     FactoryCustomerJobVersionResultsPage,
 )
 from .factory_customer_quote import FactoryCustomerQuote
+from .factory_invoice_document import FactoryInvoiceDocument
+from .factory_invoice_line import FactoryInvoiceLine
+from .factory_invoice_summary import FactoryInvoiceSummary
+from .factory_invoice_summary_results_page import FactoryInvoiceSummaryResultsPage
 from .factory_job_response import FactoryJobResponse
+from .factory_payment_authorization import FactoryPaymentAuthorization
 from .factory_quote_acceptance import FactoryQuoteAcceptance
 from .factory_quote_detail import FactoryQuoteDetail
 from .factory_quote_preview import FactoryQuotePreview
@@ -276,6 +297,7 @@ from .highlight_set_entity import HighlightSetEntity
 from .ice_server import IceServer
 from .id_sort_mode import IdSortMode
 from .idp_metadata_source import IdpMetadataSource
+from .iges_import_target_representation import IgesImportTargetRepresentation
 from .image_format import ImageFormat
 from .import_file import ImportFile
 from .import_files import ImportFiles
@@ -314,6 +336,9 @@ from .make_axes_gizmo import MakeAxesGizmo
 from .make_offset_path import MakeOffsetPath
 from .make_plane import MakePlane
 from .mass import Mass
+from .mate import Mate
+from .mate_target import MateTarget
+from .mate_type import MateType
 from .mbd_symbol import MbdSymbol
 from .method import Method
 from .mirror_across import MirrorAcross
@@ -321,6 +346,8 @@ from .ml_copilot_access_denied_code import MlCopilotAccessDeniedCode
 from .ml_copilot_client_command import MlCopilotClientCommand
 from .ml_copilot_client_command_status import MlCopilotClientCommandStatus
 from .ml_copilot_client_message import MlCopilotClientMessage
+from .ml_copilot_cloud_project import MlCopilotCloudProject
+from .ml_copilot_cloud_save_receipt import MlCopilotCloudSaveReceipt
 from .ml_copilot_file import MlCopilotFile
 from .ml_copilot_mode_option import MlCopilotModeOption
 from .ml_copilot_project_revision import MlCopilotProjectRevision
@@ -400,6 +427,8 @@ from .origin_type import OriginType
 from .output_file import OutputFile
 from .output_format2d import OutputFormat2d
 from .output_format3d import OutputFormat3d
+from .part_definition_create import PartDefinitionCreate
+from .part_instance_create_params import PartInstanceCreateParams
 from .path_command import PathCommand
 from .path_component_constraint_bound import PathComponentConstraintBound
 from .path_component_constraint_type import PathComponentConstraintType
@@ -433,10 +462,13 @@ from .privacy_settings import PrivacySettings
 from .project_access_response import ProjectAccessResponse
 from .project_access_scope import ProjectAccessScope
 from .project_archive_format import ProjectArchiveFormat
+from .project_artifact import ProjectArtifact
+from .project_artifact_results_page import ProjectArtifactResultsPage
 from .project_category_response import ProjectCategoryResponse
 from .project_category_response_results_page import ProjectCategoryResponseResultsPage
 from .project_download_error_response import ProjectDownloadErrorResponse
 from .project_entity_to_plane import ProjectEntityToPlane
+from .project_file_change import ProjectFileChange
 from .project_file_response import ProjectFileResponse
 from .project_library_response import ProjectLibraryResponse
 from .project_library_response_results_page import ProjectLibraryResponseResultsPage
@@ -469,6 +501,8 @@ from .public_project_owner_response import PublicProjectOwnerResponse
 from .public_project_response import PublicProjectResponse
 from .public_project_response_results_page import PublicProjectResponseResultsPage
 from .public_project_vote_response import PublicProjectVoteResponse
+from .purchase_outcome import PurchaseOutcome
+from .purchase_status import PurchaseStatus
 from .query_entity_type import QueryEntityType
 from .query_entity_type_with_point import QueryEntityTypeWithPoint
 from .raw_file import RawFile
@@ -570,6 +604,7 @@ from .surface_area import SurfaceArea
 from .surface_blend import SurfaceBlend
 from .surface_created import SurfaceCreated
 from .surface_edge_reference import SurfaceEdgeReference
+from .surface_location import SurfaceLocation
 from .sweep import Sweep
 from .system import System
 from .take_snapshot import TakeSnapshot
@@ -641,6 +676,7 @@ from .web_socket_response import WebSocketResponse
 from .website_cad_user_info_form import WebsiteCadUserInfoForm
 from .website_sales_form import WebsiteSalesForm
 from .website_support_form import WebsiteSupportForm
+from .which_edge import WhichEdge
 from .winding import Winding
 from .world_coordinate_system import WorldCoordinateSystem
 from .zoo_product_subscription import ZooProductSubscription

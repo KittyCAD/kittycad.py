@@ -5,6 +5,9 @@ from typing_extensions import Annotated
 
 from ..models.add_hole_from_offset import AddHoleFromOffset
 from ..models.adjacency_info import AdjacencyInfo
+from ..models.anchor_create import AnchorCreate
+from ..models.assembly_definition_create import AssemblyDefinitionCreate
+from ..models.assembly_solve import AssemblySolve
 from ..models.begin_execution import BeginExecution
 from ..models.boolean_imprint import BooleanImprint
 from ..models.boolean_intersection import BooleanIntersection
@@ -105,6 +108,7 @@ from ..models.object_set_name import ObjectSetName
 from ..models.object_visible import ObjectVisible
 from ..models.offset_surface import OffsetSurface
 from ..models.orient_to_face import OrientToFace
+from ..models.part_definition_create import PartDefinitionCreate
 from ..models.path_get_curve_uuid import PathGetCurveUuid
 from ..models.path_get_curve_uuids_for_vertices import PathGetCurveUuidsForVertices
 from ..models.path_get_info import PathGetInfo
@@ -1610,6 +1614,38 @@ class OptionSetKclVersion(KittyCadBaseModel):
     type: Literal["set_kcl_version"] = "set_kcl_version"
 
 
+class OptionAnchorCreate(KittyCadBaseModel):
+    """"""
+
+    data: AnchorCreate
+
+    type: Literal["anchor_create"] = "anchor_create"
+
+
+class OptionAssemblySolve(KittyCadBaseModel):
+    """"""
+
+    data: AssemblySolve
+
+    type: Literal["assembly_solve"] = "assembly_solve"
+
+
+class OptionPartDefinitionCreate(KittyCadBaseModel):
+    """"""
+
+    data: PartDefinitionCreate
+
+    type: Literal["part_definition_create"] = "part_definition_create"
+
+
+class OptionAssemblyDefinitionCreate(KittyCadBaseModel):
+    """"""
+
+    data: AssemblyDefinitionCreate
+
+    type: Literal["assembly_definition_create"] = "assembly_definition_create"
+
+
 OkModelingCmdResponse = RootModel[
     Annotated[
         Union[
@@ -1790,6 +1826,10 @@ OkModelingCmdResponse = RootModel[
             OptionClosestEdge,
             OptionSketchGetInfo,
             OptionSetKclVersion,
+            OptionAnchorCreate,
+            OptionAssemblySolve,
+            OptionPartDefinitionCreate,
+            OptionAssemblyDefinitionCreate,
         ],
         Field(discriminator="type"),
     ]
