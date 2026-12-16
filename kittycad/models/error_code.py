@@ -36,6 +36,10 @@ class ErrorCode(str, Enum):
 
     INVALID_BSON = "invalid_bson"
 
+    """# The encoded preview exceeds the requested size limit."""  # noqa: E501
+
+    PREVIEW_TOO_LARGE = "preview_too_large"
+
     """# Client sent a message which is not accepted over this protocol."""  # noqa: E501
 
     WRONG_PROTOCOL = "wrong_protocol"

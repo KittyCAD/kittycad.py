@@ -2,9 +2,9 @@ from enum import Enum
 
 
 class CompressionType(str, Enum):
-    """Compression requested for a binary command response. Small or incompressible responses may remain uncompressed."""  # noqa: E501
+    """Compression requested by a command. Small or incompressible payloads may remain uncompressed."""  # noqa: E501
 
-    """# Zstandard framing, detected by magic bytes `28 b5 2f fd`, around the complete MessagePack response."""  # noqa: E501
+    """# Zstandard framing, detected by magic bytes `28 b5 2f fd`."""  # noqa: E501
 
     ZSTD = "zstd"
 

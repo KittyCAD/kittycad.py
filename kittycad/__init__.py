@@ -3092,12 +3092,12 @@ class FileAPI:
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
         from kittycad.models.direction import Direction
-        from kittycad.models.selection import OptionMeshByIndex
+        from kittycad.models.selection import OptionSceneByName
         from kittycad.models.selection import Selection
         from kittycad.models.stl_storage import StlStorage
         from kittycad.models.unit_length import UnitLength
         from kittycad.models.output_format3d import OutputFormat3d
-        from kittycad.models.input_format3d import OptionNx
+        from kittycad.models.input_format3d import OptionPly
         from kittycad.models.system import System
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
@@ -3105,6 +3105,7 @@ class FileAPI:
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
         from kittycad.models.direction import Direction
+        from kittycad.models.unit_length import UnitLength
         from kittycad.models.input_format3d import InputFormat3d
         from pathlib import Path
         from typing import Dict
@@ -3127,13 +3128,13 @@ class FileAPI:
                 direction=Direction.POSITIVE,
                 ),
                 ),
-                selection=Selection(OptionMeshByIndex(
-                index=10,
+                selection=Selection(OptionSceneByName(
+                name="<string>",
                 )),
                 storage=StlStorage.ASCII,
                 units=UnitLength.CM,
                 )),
-                src_format=InputFormat3d(OptionNx(
+                src_format=InputFormat3d(OptionPly(
                 coords=System(
                 forward=AxisDirectionPair(
                 axis=Axis.Y,
@@ -3144,7 +3145,7 @@ class FileAPI:
                 direction=Direction.POSITIVE,
                 ),
                 ),
-                split_closed_faces=False,
+                units=UnitLength.CM,
                 )),
                 ),
                 file_attachments={
@@ -3557,12 +3558,12 @@ class AsyncFileAPI:
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
         from kittycad.models.direction import Direction
-        from kittycad.models.selection import OptionMeshByIndex
+        from kittycad.models.selection import OptionSceneByName
         from kittycad.models.selection import Selection
         from kittycad.models.stl_storage import StlStorage
         from kittycad.models.unit_length import UnitLength
         from kittycad.models.output_format3d import OutputFormat3d
-        from kittycad.models.input_format3d import OptionNx
+        from kittycad.models.input_format3d import OptionPly
         from kittycad.models.system import System
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
@@ -3570,6 +3571,7 @@ class AsyncFileAPI:
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
         from kittycad.models.direction import Direction
+        from kittycad.models.unit_length import UnitLength
         from kittycad.models.input_format3d import InputFormat3d
         from pathlib import Path
         from typing import Dict
@@ -3592,13 +3594,13 @@ class AsyncFileAPI:
                 direction=Direction.POSITIVE,
                 ),
                 ),
-                selection=Selection(OptionMeshByIndex(
-                index=10,
+                selection=Selection(OptionSceneByName(
+                name="<string>",
                 )),
                 storage=StlStorage.ASCII,
                 units=UnitLength.CM,
                 )),
-                src_format=InputFormat3d(OptionNx(
+                src_format=InputFormat3d(OptionPly(
                 coords=System(
                 forward=AxisDirectionPair(
                 axis=Axis.Y,
@@ -3609,7 +3611,7 @@ class AsyncFileAPI:
                 direction=Direction.POSITIVE,
                 ),
                 ),
-                split_closed_faces=False,
+                units=UnitLength.CM,
                 )),
                 ),
                 file_attachments={

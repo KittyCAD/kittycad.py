@@ -47390,10 +47390,10 @@
         }
       },
       "CompressionType": {
-        "description": "Compression requested for a binary command response. Small or incompressible responses may remain uncompressed.",
+        "description": "Compression requested by a command. Small or incompressible payloads may remain uncompressed.",
         "oneOf": [
           {
-            "description": "Zstandard framing, detected by magic bytes `28 b5 2f fd`, around the complete MessagePack response.",
+            "description": "Zstandard framing, detected by magic bytes `28 b5 2f fd`.",
             "type": "string",
             "enum": [
               "zstd"
@@ -49927,6 +49927,13 @@
             "type": "string",
             "enum": [
               "invalid_bson"
+            ]
+          },
+          {
+            "description": "The encoded preview exceeds the requested size limit.",
+            "type": "string",
+            "enum": [
+              "preview_too_large"
             ]
           },
           {
@@ -59379,7 +59386,7 @@
             "properties": {
               "compression": {
                 "nullable": true,
-                "description": "Optional compression for the binary response. Defaults to uncompressed.",
+                "description": "Optional compression of the complete binary MessagePack response. Defaults to uncompressed.",
                 "allOf": [
                   {
                     "$ref": "#/components/schemas/CompressionType"
@@ -78289,6 +78296,52 @@
             "required": [
               "batch_id",
               "requests",
+              "type"
+            ]
+          },
+          {
+            "description": "Capture scene geometry at this point in the command stream and return a 3DM export.\n\nOn success, the server sends a binary MessagePack `export` response with the 3DM file in `resp.data.files`. If the encoded file exceeds `max_bytes`, the server sends a JSON text error with code `preview_too_large`.",
+            "type": "object",
+            "properties": {
+              "compression": {
+                "nullable": true,
+                "description": "Optional compression of the 3DM file bytes. Compressed files use the `.3dm.zst` extension. The response envelope stays MessagePack.",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CompressionType"
+                  }
+                ]
+              },
+              "entity_ids": {
+                "description": "Bodies to capture. An empty list captures all visible bodies.",
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "max_bytes": {
+                "nullable": true,
+                "description": "Maximum 3DM size in bytes before optional compression, if specified.",
+                "type": "integer",
+                "format": "uint64",
+                "minimum": 0
+              },
+              "request_id": {
+                "description": "ID to correlate with the export response.",
+                "type": "string",
+                "format": "uuid"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "preview_export"
+                ]
+              }
+            },
+            "required": [
+              "request_id",
               "type"
             ]
           },

@@ -114,7 +114,6 @@ from kittycad.models.api_token_uuid import ApiTokenUuid
 from kittycad.models.artifact_upload_spec import ArtifactUploadSpec
 from kittycad.models.axis import Axis
 from kittycad.models.axis_direction_pair import AxisDirectionPair
-from kittycad.models.base64data import Base64Data
 from kittycad.models.billing_info import BillingInfo
 from kittycad.models.client_error_report import ClientErrorReport
 from kittycad.models.code_language import CodeLanguage
@@ -149,33 +148,22 @@ from kittycad.models.factory_payment_authorization import FactoryPaymentAuthoriz
 from kittycad.models.file_export_format import FileExportFormat
 from kittycad.models.file_import_format import FileImportFormat
 from kittycad.models.id_sort_mode import IdSortMode
-from kittycad.models.idp_metadata_source import (
-    IdpMetadataSource,
-    OptionBase64EncodedXml,
-    OptionUrl,
-)
-from kittycad.models.input_format3d import InputFormat3d, OptionNx
+from kittycad.models.idp_metadata_source import IdpMetadataSource, OptionUrl
+from kittycad.models.input_format3d import InputFormat3d, OptionPly
 from kittycad.models.kcl_code_completion_params import KclCodeCompletionParams
 from kittycad.models.kcl_code_completion_request import KclCodeCompletionRequest
-from kittycad.models.kcl_migration_request import KclMigrationRequest
-from kittycad.models.kcl_migration_target import KclMigrationTarget
 from kittycad.models.kcl_project_library_source import KclProjectLibrarySource
 from kittycad.models.kcl_project_share_link_access_mode import (
     KclProjectShareLinkAccessMode,
 )
 from kittycad.models.kcl_version import KclVersion
 from kittycad.models.lenient_url import LenientUrl
-from kittycad.models.ml_copilot_client_command import MlCopilotClientCommand
-from kittycad.models.ml_copilot_client_message import (
-    OptionMigrateKcl,
-    OptionUpdateClientCommandSchema,
-)
-from kittycad.models.ml_copilot_project_snapshot_metadata import (
-    MlCopilotProjectSnapshotMetadata,
-)
+from kittycad.models.ml_copilot_client_message import OptionProjectContext, OptionUser
+from kittycad.models.ml_copilot_file import MlCopilotFile
 from kittycad.models.ml_copilot_replay_attachment_mode import (
     MlCopilotReplayAttachmentMode,
 )
+from kittycad.models.ml_copilot_tool import MlCopilotTool
 from kittycad.models.ml_feedback import MlFeedback
 from kittycad.models.o_auth2_app_grant_type import OAuth2AppGrantType
 from kittycad.models.org_dataset_source import OrgDatasetSource
@@ -194,12 +182,14 @@ from kittycad.models.public_mailing_list_membership_request import (
     PublicMailingListMembershipRequest,
 )
 from kittycad.models.rename_project_library_request import RenameProjectLibraryRequest
-from kittycad.models.rtc_ice_candidate_init import RtcIceCandidateInit
 from kittycad.models.sales_inquiry_type import SalesInquiryType
 from kittycad.models.saml_identity_provider_create import SamlIdentityProviderCreate
-from kittycad.models.selection import OptionMeshByIndex, Selection
+from kittycad.models.selection import OptionSceneByName, Selection
 from kittycad.models.service_account_uuid import ServiceAccountUuid
 from kittycad.models.session_uuid import SessionUuid
+from kittycad.models.source_position import SourcePosition
+from kittycad.models.source_range import SourceRange
+from kittycad.models.source_range_prompt import SourceRangePrompt
 from kittycad.models.stl_storage import StlStorage
 from kittycad.models.storage_provider import StorageProvider
 from kittycad.models.support_inquiry_type import SupportInquiryType
@@ -230,7 +220,7 @@ from kittycad.models.update_user import UpdateUser
 from kittycad.models.user_identifier import UserIdentifier
 from kittycad.models.user_org_role import UserOrgRole
 from kittycad.models.uuid import Uuid
-from kittycad.models.web_socket_request import OptionTrickleIce
+from kittycad.models.web_socket_request import OptionPing
 from kittycad.models.website_sales_form import WebsiteSalesForm
 from kittycad.models.website_support_form import WebsiteSupportForm
 from kittycad.models.zoo_product_subscriptions_org_request import (
@@ -892,8 +882,8 @@ def test_create_file_conversion_options():
                         ),
                     ),
                     selection=Selection(
-                        OptionMeshByIndex(
-                            index=10,
+                        OptionSceneByName(
+                            name="<string>",
                         )
                     ),
                     storage=StlStorage.ASCII,
@@ -901,7 +891,7 @@ def test_create_file_conversion_options():
                 )
             ),
             src_format=InputFormat3d(
-                OptionNx(
+                OptionPly(
                     coords=System(
                         forward=AxisDirectionPair(
                             axis=Axis.Y,
@@ -912,7 +902,7 @@ def test_create_file_conversion_options():
                             direction=Direction.POSITIVE,
                         ),
                     ),
-                    split_closed_faces=False,
+                    units=UnitLength.CM,
                 )
             ),
         ),
@@ -948,8 +938,8 @@ async def test_create_file_conversion_options_async():
                         ),
                     ),
                     selection=Selection(
-                        OptionMeshByIndex(
-                            index=10,
+                        OptionSceneByName(
+                            name="<string>",
                         )
                     ),
                     storage=StlStorage.ASCII,
@@ -957,7 +947,7 @@ async def test_create_file_conversion_options_async():
                 )
             ),
             src_format=InputFormat3d(
-                OptionNx(
+                OptionPly(
                     coords=System(
                         forward=AxisDirectionPair(
                             axis=Axis.Y,
@@ -968,7 +958,7 @@ async def test_create_file_conversion_options_async():
                             direction=Direction.POSITIVE,
                         ),
                     ),
-                    split_closed_faces=False,
+                    units=UnitLength.CM,
                 )
             ),
         ),
@@ -3343,8 +3333,8 @@ def test_update_org_saml_idp():
         body=SamlIdentityProviderCreate(
             idp_entity_id="<string>",
             idp_metadata_source=IdpMetadataSource(
-                OptionBase64EncodedXml(
-                    data=Base64Data(b"<bytes>"),
+                OptionUrl(
+                    url="<string>",
                 )
             ),
             technical_contact_email="<string>",
@@ -3366,8 +3356,8 @@ async def test_update_org_saml_idp_async():
         body=SamlIdentityProviderCreate(
             idp_entity_id="<string>",
             idp_metadata_source=IdpMetadataSource(
-                OptionBase64EncodedXml(
-                    data=Base64Data(b"<bytes>"),
+                OptionUrl(
+                    url="<string>",
                 )
             ),
             technical_contact_email="<string>",
@@ -7136,18 +7126,32 @@ def test_ml_copilot_ws():
         # Send a message.
         websocket.send(
             MlCopilotClientMessage(
-                OptionMigrateKcl(
-                    request=KclMigrationRequest(
-                        allow_preview=False,
-                        current_files={"<string>": b"<bytes>"},
-                        entrypoint="<string>",
-                        project_snapshot=MlCopilotProjectSnapshotMetadata(
-                            project_id="<string>",
-                            snapshot_id="<string>",
-                        ),
-                        request_id=Uuid("00000000-0000-4000-8000-000000000001"),
-                        target=KclMigrationTarget.VAL_3_0_PREVIEW,
-                    ),
+                OptionUser(
+                    additional_files=[
+                        MlCopilotFile(
+                            data=b"<bytes>",
+                            mimetype="<string>",
+                            name="<string>",
+                        )
+                    ],
+                    content="<string>",
+                    current_files={"<string>": b"<bytes>"},
+                    forced_tools=[MlCopilotTool.EDIT_KCL_CODE],
+                    source_ranges=[
+                        SourceRangePrompt(
+                            prompt="<string>",
+                            range=SourceRange(
+                                end=SourcePosition(
+                                    column=10,
+                                    line=10,
+                                ),
+                                start=SourcePosition(
+                                    column=10,
+                                    line=10,
+                                ),
+                            ),
+                        )
+                    ],
                 )
             )
         )
@@ -7193,17 +7197,8 @@ def test_ml_reasoning_ws():
         # Send a message.
         websocket.send(
             MlCopilotClientMessage(
-                OptionUpdateClientCommandSchema(
-                    commands=[
-                        MlCopilotClientCommand(
-                            description="<string>",
-                            id="<string>",
-                            input_schema={},
-                            title="<string>",
-                        )
-                    ],
-                    protocol_version=10,
-                    revision=10,
+                OptionProjectContext(
+                    current_files={"<string>": b"<bytes>"},
                 )
             )
         )
@@ -7255,15 +7250,7 @@ def test_modeling_commands_ws():
         pr=None,
     ) as websocket:
         # Send a message.
-        websocket.send(
-            WebSocketRequest(
-                OptionTrickleIce(
-                    candidate=RtcIceCandidateInit(
-                        candidate="<string>",
-                    ),
-                )
-            )
-        )
+        websocket.send(WebSocketRequest(OptionPing()))
 
         # Get a message.
         message = websocket.recv()
