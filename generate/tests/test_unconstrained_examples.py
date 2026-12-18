@@ -6,7 +6,19 @@ from types import ModuleType
 import pytest
 
 from generate.generate import generate_type_and_example_python
+from generate.schema_utils import get_refs, get_type_name
 from generate.type_generators import generate_object_type_code
+
+
+def test_free_form_object_matches_unconstrained_value_schema() -> None:
+    fields = {"type": "object", "additionalProperties": True}
+    assert get_refs(fields) == []
+    assert get_type_name(fields) == "Dict[str, Any]"
+    assert generate_type_and_example_python(
+        "", fields, {}, None, None
+    ) == generate_type_and_example_python(
+        "", {"type": "object", "additionalProperties": {}}, {}, None, None
+    )
 
 
 @pytest.mark.parametrize(
