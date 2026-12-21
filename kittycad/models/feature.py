@@ -24,14 +24,6 @@ class Feature(str, Enum):
 
     EMAIL_WITH_S_E_S = "email_with_s_e_s"
 
-    """# Grants access to the internal execution jobs API."""  # noqa: E501
-
-    EXECUTION_JOBS = "execution_jobs"
-
-    """# Enables the authenticated hosted MCP proxy."""  # noqa: E501
-
-    HOSTED_MCP = "hosted_mcp"
-
     """# Ingest documents and images in org datasets using cloud projects."""  # noqa: E501
 
     ORG_DATASET_REFERENCE_FILES = "org_dataset_reference_files"
@@ -84,9 +76,9 @@ class Feature(str, Enum):
 
     SCENE_BROWSER = "scene_browser"
 
-    """# Enables the refactored project shell in Zoo Design Studio."""  # noqa: E501
+    """# Enables the new Homebase experience in Zoo Design Studio."""  # noqa: E501
 
-    ZDS_PROJECT_SHELL_REFACTOR = "zds_project_shell_refactor"
+    ZDS_HOMEBASE = "zds_homebase"
 
     """# Enables plugins in Zoo Design Studio."""  # noqa: E501
 
@@ -119,10 +111,6 @@ class Feature(str, Enum):
     """# Enables the Pydantic AI runtime for supported Zookeeper turns."""  # noqa: E501
 
     ZOOKEEPER_PYDANTIC_AI = "zookeeper_pydantic_ai"
-
-    """# Enables sponsored, time-limited KCL project migration."""  # noqa: E501
-
-    ZOOKEEPER_KCL_MIGRATION = "zookeeper_kcl_migration"
 
     """# Allow creating a session via an existing API key"""  # noqa: E501
 

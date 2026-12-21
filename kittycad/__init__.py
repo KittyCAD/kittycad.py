@@ -60,7 +60,13 @@ from .models.api_token_with_full_token import ApiTokenWithFullToken
 from .models.async_api_call_output import AsyncApiCallOutput
 from .models.auth_api_key_response import AuthApiKeyResponse
 from .models.auth_callback import AuthCallback
+from .models.auto_repurchase import AutoRepurchase
 from .models.billing_info import BillingInfo
+from .models.bundle_approval import BundleApproval
+from .models.bundle_checkout import BundleCheckout
+from .models.bundle_overview import BundleOverview
+from .models.bundle_quote import BundleQuote
+from .models.bundle_quote_request import BundleQuoteRequest
 from .models.client_error_report import ClientErrorReport
 from .models.client_error_report_accepted import ClientErrorReportAccepted
 from .models.code_language import CodeLanguage
@@ -115,6 +121,7 @@ from .models.factory_customer_job_summary_results_page import (
 from .models.factory_customer_job_version_results_page import (
     FactoryCustomerJobVersionResultsPage,
 )
+from .models.factory_intake_form import FactoryIntakeForm
 from .models.factory_invoice_document import FactoryInvoiceDocument
 from .models.factory_invoice_summary_results_page import (
     FactoryInvoiceSummaryResultsPage,
@@ -123,6 +130,7 @@ from .models.factory_job_response import FactoryJobResponse
 from .models.factory_payment_authorization import FactoryPaymentAuthorization
 from .models.factory_quote_acceptance import FactoryQuoteAcceptance
 from .models.factory_quote_detail import FactoryQuoteDetail
+from .models.factory_revision_form import FactoryRevisionForm
 from .models.file_bounding_box import FileBoundingBox
 from .models.file_center_of_mass import FileCenterOfMass
 from .models.file_conversion import FileConversion
@@ -203,6 +211,7 @@ from .models.project_version_detail_response import ProjectVersionDetailResponse
 from .models.project_version_summary_response_results_page import (
     ProjectVersionSummaryResponseResultsPage,
 )
+from .models.public_bundle_offer import PublicBundleOffer
 from .models.public_email_marketing_consent_request import (
     PublicEmailMarketingConsentRequest,
 )
@@ -216,6 +225,7 @@ from .models.public_project_response_results_page import (
 from .models.public_project_vote_response import PublicProjectVoteResponse
 from .models.purchase_outcome import PurchaseOutcome
 from .models.rename_project_library_request import RenameProjectLibraryRequest
+from .models.repurchase_approval import RepurchaseApproval
 from .models.saml_identity_provider import SamlIdentityProvider
 from .models.saml_identity_provider_create import SamlIdentityProviderCreate
 from .models.service_account import ServiceAccount
@@ -2095,6 +2105,2792 @@ class AsyncHiddenAPI:
         return response.json() if response.content else None
 
 
+class PaymentsAPI:
+    """API for payments endpoints"""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def get_public_credit_bundles(
+        self,
+    ) -> List[PublicBundleOffer]:
+        """List credit bundles currently available for sale."""
+
+        url = "{}/billing/credit-bundles".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into annotated/collection/union types using TypeAdapter
+        from pydantic import TypeAdapter
+
+        return TypeAdapter(List[PublicBundleOffer]).validate_python(
+            json_data, extra="ignore"
+        )
+
+    def get_org_usage_collection_threshold(
+        self,
+    ) -> AggregateUsageCollectionThresholdView:
+        """Get the authenticated organization's aggregate-usage collection threshold."""
+
+        url = "{}/org/billing/usage-collection-threshold".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return AggregateUsageCollectionThresholdView.model_validate(
+            json_data, extra="ignore"
+        )
+
+    def set_org_usage_collection_threshold(
+        self,
+        body: AggregateUsageCollectionThresholdSet,
+    ) -> AggregateUsageCollectionThresholdView:
+        """Set the authenticated organization's aggregate-usage collection threshold."""
+
+        url = "{}/org/billing/usage-collection-threshold".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.put(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return AggregateUsageCollectionThresholdView.model_validate(
+            json_data, extra="ignore"
+        )
+
+    def reset_org_usage_collection_threshold(
+        self,
+        expected_version: int,
+    ) -> AggregateUsageCollectionThresholdView:
+        """Restore the default for the authenticated organization's aggregate-usage collection threshold."""
+
+        url = "{}/org/billing/usage-collection-threshold".format(self.client.base_url)
+
+        if expected_version is not None:
+            url = str(
+                httpx.URL(url).copy_add_param("expected_version", str(expected_version))
+            )
+
+        _client = self.client.get_http_client()
+
+        response = _client.delete(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return AggregateUsageCollectionThresholdView.model_validate(
+            json_data, extra="ignore"
+        )
+
+    def get_payment_information_for_org(
+        self,
+    ) -> Customer:
+        """This includes billing address, phone, and name.
+
+        This endpoint requires authentication by an org admin. It gets the payment information for the authenticated user's org."""
+
+        url = "{}/org/payment".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return Customer.model_validate(json_data, extra="ignore")
+
+    def update_payment_information_for_org(
+        self,
+        body: BillingInfo,
+    ) -> Customer:
+        """This includes billing address, phone, and name.
+
+        This endpoint requires authentication by an org admin. It updates the payment information for the authenticated user's org."""
+
+        url = "{}/org/payment".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.put(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return Customer.model_validate(json_data, extra="ignore")
+
+    def create_payment_information_for_org(
+        self,
+        body: BillingInfo,
+    ) -> Customer:
+        """This includes billing address, phone, and name.
+
+        This endpoint requires authentication by the org admin. It creates the payment information for the authenticated user's org."""
+
+        url = "{}/org/payment".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return Customer.model_validate(json_data, extra="ignore")
+
+    def delete_payment_information_for_org(
+        self,
+    ):
+        """This includes billing address, phone, and name.
+
+        This endpoint requires authentication by an org admin. It deletes the payment information for the authenticated user's org."""
+
+        url = "{}/org/payment".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.delete(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        return response.json() if response.content else None
+
+    def get_payment_balance_for_org(
+        self,
+        *,
+        include_total_due: Optional[bool] = None,
+    ) -> CustomerBalance:
+        """This endpoint requires authentication by any member of an org. It gets the balance information for the authenticated user's org."""
+
+        url = "{}/org/payment/balance".format(self.client.base_url)
+
+        if include_total_due is not None:
+            url = str(
+                httpx.URL(url).copy_add_param(
+                    "include_total_due", str(include_total_due).lower()
+                )
+            )
+
+        _client = self.client.get_http_client()
+
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return CustomerBalance.model_validate(json_data, extra="ignore")
+
+    def create_payment_intent_for_org(
+        self,
+    ) -> PaymentIntent:
+        """This endpoint requires authentication by the org admin. It creates a new payment intent for the authenticated user's org's org."""
+
+        url = "{}/org/payment/intent".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return PaymentIntent.model_validate(json_data, extra="ignore")
+
+    def list_invoices_for_org(
+        self,
+        *,
+        limit: Optional[int] = None,
+        page_token: Optional[str] = None,
+    ) -> "SyncPageIterator":
+        """This endpoint requires authentication by an org admin. It lists invoices for the authenticated user's org.
+
+        Returns an iterator that automatically handles pagination.
+        Iterate over all items across all pages:
+
+            for item in client.payments.list_invoices_for_org():
+                print(item)
+        """
+
+        from typing import Any, Dict
+
+        from kittycad.pagination import SyncPageIterator
+
+        # Store path parameters in closure for later use
+
+        # Create arguments dict, filtering out None values
+        kwargs: Dict[str, Any] = {}
+
+        if limit is not None:
+            kwargs["limit"] = limit
+
+        if page_token is not None:
+            kwargs["page_token"] = page_token
+
+        def fetch_page(**kw):
+            return self._fetch_page_list_invoices_for_org(**kw)
+
+        # Create the page iterator
+        return SyncPageIterator(
+            page_fetcher=fetch_page,
+            initial_kwargs=kwargs,
+        )
+
+    def _fetch_page_list_invoices_for_org(self, **kwargs) -> InvoiceResultsPage:
+        """Fetch a single result page with its continuation token."""
+        # Build URL with path parameters
+        url = "{}/org/payment/invoices".format(self.client.base_url)
+
+        # Add query parameters
+
+        if "limit" in kwargs and kwargs["limit"] is not None:
+            url = str(httpx.URL(url).copy_add_param("limit", str(kwargs["limit"])))
+
+        if "page_token" in kwargs and kwargs["page_token"] is not None:
+            url = str(
+                httpx.URL(url).copy_add_param("page_token", str(kwargs["page_token"]))
+            )
+
+        # Pagination parameters (limit, page_token) are already handled above as regular query params
+
+        _client = self.client.get_http_client()
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+        # Validate into a Pydantic model (supports BaseModel/RootModel)
+        return InvoiceResultsPage.model_validate(json_data, extra="ignore")
+
+    list_invoices_for_org_page = _fetch_page_list_invoices_for_org
+
+    def redirect_payment_method_portal_link_for_org(
+        self,
+        *,
+        return_url: Optional[str] = None,
+    ):
+        """If the request is not authenticated, this redirects to website login with a callback back to this endpoint. If authenticated as an org admin, it creates a fresh hosted Stripe portal session and redirects the browser to it."""
+
+        url = "{}/org/payment/method-portal-link".format(self.client.base_url)
+
+        if return_url is not None:
+            url = str(httpx.URL(url).copy_add_param("return_url", str(return_url)))
+
+        _client = self.client.get_http_client()
+
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        return response.json() if response.content else None
+
+    def list_payment_methods_for_org(
+        self,
+        *,
+        limit: Optional[int] = None,
+        page_token: Optional[str] = None,
+    ) -> "SyncPageIterator":
+        """This endpoint requires authentication by an org member. It lists payment methods for the authenticated user's org, with the valid default card first. The response identifies the default card, or null when none is valid.
+
+        Returns an iterator that automatically handles pagination.
+        Iterate over all items across all pages:
+
+            for item in client.payments.list_payment_methods_for_org():
+                print(item)
+        """
+
+        from typing import Any, Dict
+
+        from kittycad.pagination import SyncPageIterator
+
+        # Store path parameters in closure for later use
+
+        # Create arguments dict, filtering out None values
+        kwargs: Dict[str, Any] = {}
+
+        if limit is not None:
+            kwargs["limit"] = limit
+
+        if page_token is not None:
+            kwargs["page_token"] = page_token
+
+        def fetch_page(**kw):
+            return self._fetch_page_list_payment_methods_for_org(**kw)
+
+        # Create the page iterator
+        return SyncPageIterator(
+            page_fetcher=fetch_page,
+            initial_kwargs=kwargs,
+        )
+
+    def _fetch_page_list_payment_methods_for_org(
+        self, **kwargs
+    ) -> PaymentMethodResultsPage:
+        """Fetch a single result page with its continuation token."""
+        # Build URL with path parameters
+        url = "{}/org/payment/methods".format(self.client.base_url)
+
+        # Add query parameters
+
+        if "limit" in kwargs and kwargs["limit"] is not None:
+            url = str(httpx.URL(url).copy_add_param("limit", str(kwargs["limit"])))
+
+        if "page_token" in kwargs and kwargs["page_token"] is not None:
+            url = str(
+                httpx.URL(url).copy_add_param("page_token", str(kwargs["page_token"]))
+            )
+
+        # Pagination parameters (limit, page_token) are already handled above as regular query params
+
+        _client = self.client.get_http_client()
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+        # Validate into a Pydantic model (supports BaseModel/RootModel)
+        return PaymentMethodResultsPage.model_validate(json_data, extra="ignore")
+
+    list_payment_methods_for_org_page = _fetch_page_list_payment_methods_for_org
+
+    def delete_payment_method_for_org(
+        self,
+        id: str,
+    ):
+        """This endpoint requires authentication by an org admin. It deletes the specified payment method for the authenticated user's org."""
+
+        url = "{}/org/payment/methods/{id}".format(self.client.base_url, id=id)
+
+        _client = self.client.get_http_client()
+
+        response = _client.delete(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        return response.json() if response.content else None
+
+    def set_default_payment_method_for_org(
+        self,
+        id: str,
+    ):
+        """This endpoint requires authentication by an org admin. It sets the default payment method for the authenticated user's org."""
+
+        url = "{}/org/payment/methods/{id}/default".format(self.client.base_url, id=id)
+
+        _client = self.client.get_http_client()
+
+        response = _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        return response.json() if response.content else None
+
+    def get_org_subscription(
+        self,
+        *,
+        checkout: Optional[str] = None,
+    ) -> ZooProductSubscriptions:
+        """This endpoint requires authentication by any member of an org. It gets the subscription for the authenticated user's org."""
+
+        url = "{}/org/payment/subscriptions".format(self.client.base_url)
+
+        if checkout is not None:
+            url = str(httpx.URL(url).copy_add_param("checkout", str(checkout)))
+
+        _client = self.client.get_http_client()
+
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
+
+    def update_org_subscription(
+        self,
+        body: ZooProductSubscriptionsOrgRequest,
+    ) -> ZooProductSubscriptions:
+        """This endpoint requires authentication by an org admin. It updates the subscription for the authenticated user's org."""
+
+        url = "{}/org/payment/subscriptions".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.put(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
+
+    def create_org_subscription(
+        self,
+        body: ZooProductSubscriptionsOrgRequest,
+    ) -> ZooProductSubscriptions:
+        """This endpoint requires authentication by an org admin. It creates the subscription for the authenticated user's org."""
+
+        url = "{}/org/payment/subscriptions".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
+
+    def validate_customer_tax_information_for_org(
+        self,
+    ):
+        """This endpoint requires authentication by an org admin. It will return an error if the org's information is not valid for automatic tax. Otherwise, it will return an empty successful response."""
+
+        url = "{}/org/payment/tax".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        return response.json() if response.content else None
+
+    def authorize_user_bundle_repurchase(
+        self,
+        body: RepurchaseApproval,
+    ) -> AutoRepurchase:
+        """Metered API usage that spends the last available credit can trigger one purchase of the same bundle on the same card. The total including tax cannot exceed the approved charge or the remaining period limit. A decline pauses repurchases. Enabling at zero does not initiate a charge."""
+
+        url = "{}/user/billing/auto-repurchase".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.put(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return AutoRepurchase.model_validate(json_data, extra="ignore")
+
+    def revoke_user_bundle_repurchase(
+        self,
+        authorization_id: Uuid,
+    ):
+        """Revoke permission for future repurchases. A payment already in progress may finish."""
+
+        url = "{}/user/billing/auto-repurchase".format(self.client.base_url)
+
+        if authorization_id is not None:
+            url = str(
+                httpx.URL(url).copy_add_param("authorization_id", str(authorization_id))
+            )
+
+        _client = self.client.get_http_client()
+
+        response = _client.delete(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        return response.json() if response.content else None
+
+    def purchase_user_bundle(
+        self,
+        body: BundleApproval,
+    ) -> BundleCheckout:
+        """Show the quoted total and card before submitting. The first successful purchase switches off pay-as-you-go. Reuse the same quote ID after network errors or bank authentication. Never store the client secret or include it in a URL."""
+
+        url = "{}/user/billing/bundle-purchases".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return BundleCheckout.model_validate(json_data, extra="ignore")
+
+    def quote_user_bundle(
+        self,
+        body: BundleQuoteRequest,
+    ) -> BundleQuote:
+        """Quote a personal credit bundle, including tax and the saved card to charge."""
+
+        url = "{}/user/billing/bundle-quotes".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return BundleQuote.model_validate(json_data, extra="ignore")
+
+    def get_user_bundles(
+        self,
+    ) -> BundleOverview:
+        """Credits can fund existing usage invoices. Factory orders are excluded. Checking this page never charges a payment method."""
+
+        url = "{}/user/billing/bundles".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return BundleOverview.model_validate(json_data, extra="ignore")
+
+    def get_user_usage_collection_threshold(
+        self,
+    ) -> AggregateUsageCollectionThresholdView:
+        """The effective threshold is the amount of accrued, unfunded usage that causes an early invoice before the normal billing-period close."""
+
+        url = "{}/user/billing/usage-collection-threshold".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return AggregateUsageCollectionThresholdView.model_validate(
+            json_data, extra="ignore"
+        )
+
+    def set_user_usage_collection_threshold(
+        self,
+        body: AggregateUsageCollectionThresholdSet,
+    ) -> AggregateUsageCollectionThresholdView:
+        """Set your personal aggregate-usage collection threshold."""
+
+        url = "{}/user/billing/usage-collection-threshold".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.put(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return AggregateUsageCollectionThresholdView.model_validate(
+            json_data, extra="ignore"
+        )
+
+    def reset_user_usage_collection_threshold(
+        self,
+        expected_version: int,
+    ) -> AggregateUsageCollectionThresholdView:
+        """Restore the default for your personal aggregate-usage collection threshold."""
+
+        url = "{}/user/billing/usage-collection-threshold".format(self.client.base_url)
+
+        if expected_version is not None:
+            url = str(
+                httpx.URL(url).copy_add_param("expected_version", str(expected_version))
+            )
+
+        _client = self.client.get_http_client()
+
+        response = _client.delete(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return AggregateUsageCollectionThresholdView.model_validate(
+            json_data, extra="ignore"
+        )
+
+    def get_payment_information_for_user(
+        self,
+    ) -> Customer:
+        """This includes billing address, phone, and name.
+
+        This endpoint requires authentication by any Zoo user. It gets the payment information for the authenticated user."""
+
+        url = "{}/user/payment".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return Customer.model_validate(json_data, extra="ignore")
+
+    def update_payment_information_for_user(
+        self,
+        body: BillingInfo,
+    ) -> Customer:
+        """This includes billing address, phone, and name.
+
+        This endpoint requires authentication by any Zoo user. It updates the payment information for the authenticated user."""
+
+        url = "{}/user/payment".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.put(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return Customer.model_validate(json_data, extra="ignore")
+
+    def create_payment_information_for_user(
+        self,
+        body: BillingInfo,
+    ) -> Customer:
+        """This includes billing address, phone, and name.
+
+        This endpoint requires authentication by any Zoo user. It creates the payment information for the authenticated user."""
+
+        url = "{}/user/payment".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return Customer.model_validate(json_data, extra="ignore")
+
+    def delete_payment_information_for_user(
+        self,
+    ):
+        """This includes billing address, phone, and name.
+
+        This endpoint requires authentication by any Zoo user. It deletes the payment information for the authenticated user."""
+
+        url = "{}/user/payment".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.delete(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        return response.json() if response.content else None
+
+    def get_payment_balance_for_user(
+        self,
+        *,
+        include_total_due: Optional[bool] = None,
+    ) -> CustomerBalance:
+        """This endpoint requires authentication by any Zoo user. It gets the balance information for the authenticated user."""
+
+        url = "{}/user/payment/balance".format(self.client.base_url)
+
+        if include_total_due is not None:
+            url = str(
+                httpx.URL(url).copy_add_param(
+                    "include_total_due", str(include_total_due).lower()
+                )
+            )
+
+        _client = self.client.get_http_client()
+
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return CustomerBalance.model_validate(json_data, extra="ignore")
+
+    def create_payment_intent_for_user(
+        self,
+    ) -> PaymentIntent:
+        """This endpoint requires authentication by any Zoo user. It creates a new payment intent for the authenticated user."""
+
+        url = "{}/user/payment/intent".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return PaymentIntent.model_validate(json_data, extra="ignore")
+
+    def list_invoices_for_user(
+        self,
+        *,
+        limit: Optional[int] = None,
+        page_token: Optional[str] = None,
+    ) -> "SyncPageIterator":
+        """This endpoint requires authentication by any Zoo user. It lists invoices for the authenticated user.
+
+        Returns an iterator that automatically handles pagination.
+        Iterate over all items across all pages:
+
+            for item in client.payments.list_invoices_for_user():
+                print(item)
+        """
+
+        from typing import Any, Dict
+
+        from kittycad.pagination import SyncPageIterator
+
+        # Store path parameters in closure for later use
+
+        # Create arguments dict, filtering out None values
+        kwargs: Dict[str, Any] = {}
+
+        if limit is not None:
+            kwargs["limit"] = limit
+
+        if page_token is not None:
+            kwargs["page_token"] = page_token
+
+        def fetch_page(**kw):
+            return self._fetch_page_list_invoices_for_user(**kw)
+
+        # Create the page iterator
+        return SyncPageIterator(
+            page_fetcher=fetch_page,
+            initial_kwargs=kwargs,
+        )
+
+    def _fetch_page_list_invoices_for_user(self, **kwargs) -> InvoiceResultsPage:
+        """Fetch a single result page with its continuation token."""
+        # Build URL with path parameters
+        url = "{}/user/payment/invoices".format(self.client.base_url)
+
+        # Add query parameters
+
+        if "limit" in kwargs and kwargs["limit"] is not None:
+            url = str(httpx.URL(url).copy_add_param("limit", str(kwargs["limit"])))
+
+        if "page_token" in kwargs and kwargs["page_token"] is not None:
+            url = str(
+                httpx.URL(url).copy_add_param("page_token", str(kwargs["page_token"]))
+            )
+
+        # Pagination parameters (limit, page_token) are already handled above as regular query params
+
+        _client = self.client.get_http_client()
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+        # Validate into a Pydantic model (supports BaseModel/RootModel)
+        return InvoiceResultsPage.model_validate(json_data, extra="ignore")
+
+    list_invoices_for_user_page = _fetch_page_list_invoices_for_user
+
+    def redirect_payment_method_portal_link_for_user(
+        self,
+        *,
+        return_url: Optional[str] = None,
+    ):
+        """If the request is not authenticated, this redirects to website login with a callback back to this endpoint. If authenticated, it creates a fresh hosted Stripe portal session and redirects the browser to it."""
+
+        url = "{}/user/payment/method-portal-link".format(self.client.base_url)
+
+        if return_url is not None:
+            url = str(httpx.URL(url).copy_add_param("return_url", str(return_url)))
+
+        _client = self.client.get_http_client()
+
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        return response.json() if response.content else None
+
+    def list_payment_methods_for_user(
+        self,
+        *,
+        limit: Optional[int] = None,
+        page_token: Optional[str] = None,
+    ) -> "SyncPageIterator":
+        """This endpoint requires authentication by any Zoo user. It lists payment methods for the authenticated user, with the valid default card first. The response identifies the default card, or null when none is valid.
+
+        Returns an iterator that automatically handles pagination.
+        Iterate over all items across all pages:
+
+            for item in client.payments.list_payment_methods_for_user():
+                print(item)
+        """
+
+        from typing import Any, Dict
+
+        from kittycad.pagination import SyncPageIterator
+
+        # Store path parameters in closure for later use
+
+        # Create arguments dict, filtering out None values
+        kwargs: Dict[str, Any] = {}
+
+        if limit is not None:
+            kwargs["limit"] = limit
+
+        if page_token is not None:
+            kwargs["page_token"] = page_token
+
+        def fetch_page(**kw):
+            return self._fetch_page_list_payment_methods_for_user(**kw)
+
+        # Create the page iterator
+        return SyncPageIterator(
+            page_fetcher=fetch_page,
+            initial_kwargs=kwargs,
+        )
+
+    def _fetch_page_list_payment_methods_for_user(
+        self, **kwargs
+    ) -> PaymentMethodResultsPage:
+        """Fetch a single result page with its continuation token."""
+        # Build URL with path parameters
+        url = "{}/user/payment/methods".format(self.client.base_url)
+
+        # Add query parameters
+
+        if "limit" in kwargs and kwargs["limit"] is not None:
+            url = str(httpx.URL(url).copy_add_param("limit", str(kwargs["limit"])))
+
+        if "page_token" in kwargs and kwargs["page_token"] is not None:
+            url = str(
+                httpx.URL(url).copy_add_param("page_token", str(kwargs["page_token"]))
+            )
+
+        # Pagination parameters (limit, page_token) are already handled above as regular query params
+
+        _client = self.client.get_http_client()
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+        # Validate into a Pydantic model (supports BaseModel/RootModel)
+        return PaymentMethodResultsPage.model_validate(json_data, extra="ignore")
+
+    list_payment_methods_for_user_page = _fetch_page_list_payment_methods_for_user
+
+    def delete_payment_method_for_user(
+        self,
+        id: str,
+    ):
+        """This endpoint requires authentication by any Zoo user. It deletes the specified payment method for the authenticated user."""
+
+        url = "{}/user/payment/methods/{id}".format(self.client.base_url, id=id)
+
+        _client = self.client.get_http_client()
+
+        response = _client.delete(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        return response.json() if response.content else None
+
+    def set_default_payment_method_for_user(
+        self,
+        id: str,
+    ):
+        """This endpoint requires authentication by any Zoo user. It sets the default payment method for the authenticated user."""
+
+        url = "{}/user/payment/methods/{id}/default".format(self.client.base_url, id=id)
+
+        _client = self.client.get_http_client()
+
+        response = _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        return response.json() if response.content else None
+
+    def get_user_subscription(
+        self,
+        *,
+        checkout: Optional[str] = None,
+    ) -> ZooProductSubscriptions:
+        """This endpoint requires authentication by any Zoo user. It gets the subscription for the user."""
+
+        url = "{}/user/payment/subscriptions".format(self.client.base_url)
+
+        if checkout is not None:
+            url = str(httpx.URL(url).copy_add_param("checkout", str(checkout)))
+
+        _client = self.client.get_http_client()
+
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
+
+    def update_user_subscription(
+        self,
+        body: ZooProductSubscriptionsUserRequest,
+    ) -> ZooProductSubscriptions:
+        """This endpoint requires authentication by any Zoo user. It updates the subscription for the user."""
+
+        url = "{}/user/payment/subscriptions".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.put(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
+
+    def create_user_subscription(
+        self,
+        body: ZooProductSubscriptionsUserRequest,
+    ) -> ZooProductSubscriptions:
+        """This endpoint requires authentication by any Zoo user. It creates the subscription for the user."""
+
+        url = "{}/user/payment/subscriptions".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
+
+    def validate_customer_tax_information_for_user(
+        self,
+    ):
+        """This endpoint requires authentication by any Zoo user. It will return an error if the user's information is not valid for automatic tax. Otherwise, it will return an empty successful response."""
+
+        url = "{}/user/payment/tax".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        return response.json() if response.content else None
+
+
+class AsyncPaymentsAPI:
+    """Async API for payments endpoints"""
+
+    def __init__(self, client: AsyncClient) -> None:
+        self.client = client
+
+    async def get_public_credit_bundles(
+        self,
+    ) -> List[PublicBundleOffer]:
+        """List credit bundles currently available for sale."""
+
+        url = "{}/billing/credit-bundles".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into annotated/collection/union types using TypeAdapter
+        from pydantic import TypeAdapter
+
+        return TypeAdapter(List[PublicBundleOffer]).validate_python(
+            json_data, extra="ignore"
+        )
+
+    async def get_org_usage_collection_threshold(
+        self,
+    ) -> AggregateUsageCollectionThresholdView:
+        """Get the authenticated organization's aggregate-usage collection threshold."""
+
+        url = "{}/org/billing/usage-collection-threshold".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return AggregateUsageCollectionThresholdView.model_validate(
+            json_data, extra="ignore"
+        )
+
+    async def set_org_usage_collection_threshold(
+        self,
+        body: AggregateUsageCollectionThresholdSet,
+    ) -> AggregateUsageCollectionThresholdView:
+        """Set the authenticated organization's aggregate-usage collection threshold."""
+
+        url = "{}/org/billing/usage-collection-threshold".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.put(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return AggregateUsageCollectionThresholdView.model_validate(
+            json_data, extra="ignore"
+        )
+
+    async def reset_org_usage_collection_threshold(
+        self,
+        expected_version: int,
+    ) -> AggregateUsageCollectionThresholdView:
+        """Restore the default for the authenticated organization's aggregate-usage collection threshold."""
+
+        url = "{}/org/billing/usage-collection-threshold".format(self.client.base_url)
+
+        if expected_version is not None:
+            url = str(
+                httpx.URL(url).copy_add_param("expected_version", str(expected_version))
+            )
+
+        _client = self.client.get_http_client()
+
+        response = await _client.delete(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return AggregateUsageCollectionThresholdView.model_validate(
+            json_data, extra="ignore"
+        )
+
+    async def get_payment_information_for_org(
+        self,
+    ) -> Customer:
+        """This includes billing address, phone, and name.
+
+        This endpoint requires authentication by an org admin. It gets the payment information for the authenticated user's org."""
+
+        url = "{}/org/payment".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return Customer.model_validate(json_data, extra="ignore")
+
+    async def update_payment_information_for_org(
+        self,
+        body: BillingInfo,
+    ) -> Customer:
+        """This includes billing address, phone, and name.
+
+        This endpoint requires authentication by an org admin. It updates the payment information for the authenticated user's org."""
+
+        url = "{}/org/payment".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.put(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return Customer.model_validate(json_data, extra="ignore")
+
+    async def create_payment_information_for_org(
+        self,
+        body: BillingInfo,
+    ) -> Customer:
+        """This includes billing address, phone, and name.
+
+        This endpoint requires authentication by the org admin. It creates the payment information for the authenticated user's org."""
+
+        url = "{}/org/payment".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return Customer.model_validate(json_data, extra="ignore")
+
+    async def delete_payment_information_for_org(
+        self,
+    ):
+        """This includes billing address, phone, and name.
+
+        This endpoint requires authentication by an org admin. It deletes the payment information for the authenticated user's org."""
+
+        url = "{}/org/payment".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.delete(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        return response.json() if response.content else None
+
+    async def get_payment_balance_for_org(
+        self,
+        *,
+        include_total_due: Optional[bool] = None,
+    ) -> CustomerBalance:
+        """This endpoint requires authentication by any member of an org. It gets the balance information for the authenticated user's org."""
+
+        url = "{}/org/payment/balance".format(self.client.base_url)
+
+        if include_total_due is not None:
+            url = str(
+                httpx.URL(url).copy_add_param(
+                    "include_total_due", str(include_total_due).lower()
+                )
+            )
+
+        _client = self.client.get_http_client()
+
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return CustomerBalance.model_validate(json_data, extra="ignore")
+
+    async def create_payment_intent_for_org(
+        self,
+    ) -> PaymentIntent:
+        """This endpoint requires authentication by the org admin. It creates a new payment intent for the authenticated user's org's org."""
+
+        url = "{}/org/payment/intent".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return PaymentIntent.model_validate(json_data, extra="ignore")
+
+    def list_invoices_for_org(
+        self,
+        *,
+        limit: Optional[int] = None,
+        page_token: Optional[str] = None,
+    ) -> "AsyncPageIterator":
+        """This endpoint requires authentication by an org admin. It lists invoices for the authenticated user's org.
+
+        Returns an async iterator that automatically handles pagination.
+        Iterate over all items across all pages:
+
+            async for item in client.payments.list_invoices_for_org():
+                print(item)
+        """
+
+        from typing import Any, Dict
+
+        from kittycad.pagination import AsyncPageIterator
+
+        # Store path parameters in closure for later use
+
+        # Create arguments dict, filtering out None values
+        kwargs: Dict[str, Any] = {}
+
+        if limit is not None:
+            kwargs["limit"] = limit
+
+        if page_token is not None:
+            kwargs["page_token"] = page_token
+
+        async def fetch_page(**kw):
+            return await self._fetch_page_list_invoices_for_org(**kw)
+
+        # Create the async page iterator
+        return AsyncPageIterator(
+            page_fetcher=fetch_page,
+            initial_kwargs=kwargs,
+        )
+
+    async def _fetch_page_list_invoices_for_org(self, **kwargs) -> InvoiceResultsPage:
+        """Fetch a single result page with its continuation token."""
+        # Build URL with path parameters
+        url = "{}/org/payment/invoices".format(self.client.base_url)
+
+        # Add query parameters
+
+        if "limit" in kwargs and kwargs["limit"] is not None:
+            url = str(httpx.URL(url).copy_add_param("limit", str(kwargs["limit"])))
+
+        if "page_token" in kwargs and kwargs["page_token"] is not None:
+            url = str(
+                httpx.URL(url).copy_add_param("page_token", str(kwargs["page_token"]))
+            )
+
+        # Pagination parameters (limit, page_token) are already handled above as regular query params
+
+        _client = self.client.get_http_client()
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+        # Validate into a Pydantic model (supports BaseModel/RootModel)
+        return InvoiceResultsPage.model_validate(json_data, extra="ignore")
+
+    list_invoices_for_org_page = _fetch_page_list_invoices_for_org
+
+    async def redirect_payment_method_portal_link_for_org(
+        self,
+        *,
+        return_url: Optional[str] = None,
+    ):
+        """If the request is not authenticated, this redirects to website login with a callback back to this endpoint. If authenticated as an org admin, it creates a fresh hosted Stripe portal session and redirects the browser to it."""
+
+        url = "{}/org/payment/method-portal-link".format(self.client.base_url)
+
+        if return_url is not None:
+            url = str(httpx.URL(url).copy_add_param("return_url", str(return_url)))
+
+        _client = self.client.get_http_client()
+
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        return response.json() if response.content else None
+
+    def list_payment_methods_for_org(
+        self,
+        *,
+        limit: Optional[int] = None,
+        page_token: Optional[str] = None,
+    ) -> "AsyncPageIterator":
+        """This endpoint requires authentication by an org member. It lists payment methods for the authenticated user's org, with the valid default card first. The response identifies the default card, or null when none is valid.
+
+        Returns an async iterator that automatically handles pagination.
+        Iterate over all items across all pages:
+
+            async for item in client.payments.list_payment_methods_for_org():
+                print(item)
+        """
+
+        from typing import Any, Dict
+
+        from kittycad.pagination import AsyncPageIterator
+
+        # Store path parameters in closure for later use
+
+        # Create arguments dict, filtering out None values
+        kwargs: Dict[str, Any] = {}
+
+        if limit is not None:
+            kwargs["limit"] = limit
+
+        if page_token is not None:
+            kwargs["page_token"] = page_token
+
+        async def fetch_page(**kw):
+            return await self._fetch_page_list_payment_methods_for_org(**kw)
+
+        # Create the async page iterator
+        return AsyncPageIterator(
+            page_fetcher=fetch_page,
+            initial_kwargs=kwargs,
+        )
+
+    async def _fetch_page_list_payment_methods_for_org(
+        self, **kwargs
+    ) -> PaymentMethodResultsPage:
+        """Fetch a single result page with its continuation token."""
+        # Build URL with path parameters
+        url = "{}/org/payment/methods".format(self.client.base_url)
+
+        # Add query parameters
+
+        if "limit" in kwargs and kwargs["limit"] is not None:
+            url = str(httpx.URL(url).copy_add_param("limit", str(kwargs["limit"])))
+
+        if "page_token" in kwargs and kwargs["page_token"] is not None:
+            url = str(
+                httpx.URL(url).copy_add_param("page_token", str(kwargs["page_token"]))
+            )
+
+        # Pagination parameters (limit, page_token) are already handled above as regular query params
+
+        _client = self.client.get_http_client()
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+        # Validate into a Pydantic model (supports BaseModel/RootModel)
+        return PaymentMethodResultsPage.model_validate(json_data, extra="ignore")
+
+    list_payment_methods_for_org_page = _fetch_page_list_payment_methods_for_org
+
+    async def delete_payment_method_for_org(
+        self,
+        id: str,
+    ):
+        """This endpoint requires authentication by an org admin. It deletes the specified payment method for the authenticated user's org."""
+
+        url = "{}/org/payment/methods/{id}".format(self.client.base_url, id=id)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.delete(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        return response.json() if response.content else None
+
+    async def set_default_payment_method_for_org(
+        self,
+        id: str,
+    ):
+        """This endpoint requires authentication by an org admin. It sets the default payment method for the authenticated user's org."""
+
+        url = "{}/org/payment/methods/{id}/default".format(self.client.base_url, id=id)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        return response.json() if response.content else None
+
+    async def get_org_subscription(
+        self,
+        *,
+        checkout: Optional[str] = None,
+    ) -> ZooProductSubscriptions:
+        """This endpoint requires authentication by any member of an org. It gets the subscription for the authenticated user's org."""
+
+        url = "{}/org/payment/subscriptions".format(self.client.base_url)
+
+        if checkout is not None:
+            url = str(httpx.URL(url).copy_add_param("checkout", str(checkout)))
+
+        _client = self.client.get_http_client()
+
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
+
+    async def update_org_subscription(
+        self,
+        body: ZooProductSubscriptionsOrgRequest,
+    ) -> ZooProductSubscriptions:
+        """This endpoint requires authentication by an org admin. It updates the subscription for the authenticated user's org."""
+
+        url = "{}/org/payment/subscriptions".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.put(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
+
+    async def create_org_subscription(
+        self,
+        body: ZooProductSubscriptionsOrgRequest,
+    ) -> ZooProductSubscriptions:
+        """This endpoint requires authentication by an org admin. It creates the subscription for the authenticated user's org."""
+
+        url = "{}/org/payment/subscriptions".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
+
+    async def validate_customer_tax_information_for_org(
+        self,
+    ):
+        """This endpoint requires authentication by an org admin. It will return an error if the org's information is not valid for automatic tax. Otherwise, it will return an empty successful response."""
+
+        url = "{}/org/payment/tax".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        return response.json() if response.content else None
+
+    async def authorize_user_bundle_repurchase(
+        self,
+        body: RepurchaseApproval,
+    ) -> AutoRepurchase:
+        """Metered API usage that spends the last available credit can trigger one purchase of the same bundle on the same card. The total including tax cannot exceed the approved charge or the remaining period limit. A decline pauses repurchases. Enabling at zero does not initiate a charge."""
+
+        url = "{}/user/billing/auto-repurchase".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.put(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return AutoRepurchase.model_validate(json_data, extra="ignore")
+
+    async def revoke_user_bundle_repurchase(
+        self,
+        authorization_id: Uuid,
+    ):
+        """Revoke permission for future repurchases. A payment already in progress may finish."""
+
+        url = "{}/user/billing/auto-repurchase".format(self.client.base_url)
+
+        if authorization_id is not None:
+            url = str(
+                httpx.URL(url).copy_add_param("authorization_id", str(authorization_id))
+            )
+
+        _client = self.client.get_http_client()
+
+        response = await _client.delete(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        return response.json() if response.content else None
+
+    async def purchase_user_bundle(
+        self,
+        body: BundleApproval,
+    ) -> BundleCheckout:
+        """Show the quoted total and card before submitting. The first successful purchase switches off pay-as-you-go. Reuse the same quote ID after network errors or bank authentication. Never store the client secret or include it in a URL."""
+
+        url = "{}/user/billing/bundle-purchases".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return BundleCheckout.model_validate(json_data, extra="ignore")
+
+    async def quote_user_bundle(
+        self,
+        body: BundleQuoteRequest,
+    ) -> BundleQuote:
+        """Quote a personal credit bundle, including tax and the saved card to charge."""
+
+        url = "{}/user/billing/bundle-quotes".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return BundleQuote.model_validate(json_data, extra="ignore")
+
+    async def get_user_bundles(
+        self,
+    ) -> BundleOverview:
+        """Credits can fund existing usage invoices. Factory orders are excluded. Checking this page never charges a payment method."""
+
+        url = "{}/user/billing/bundles".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return BundleOverview.model_validate(json_data, extra="ignore")
+
+    async def get_user_usage_collection_threshold(
+        self,
+    ) -> AggregateUsageCollectionThresholdView:
+        """The effective threshold is the amount of accrued, unfunded usage that causes an early invoice before the normal billing-period close."""
+
+        url = "{}/user/billing/usage-collection-threshold".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return AggregateUsageCollectionThresholdView.model_validate(
+            json_data, extra="ignore"
+        )
+
+    async def set_user_usage_collection_threshold(
+        self,
+        body: AggregateUsageCollectionThresholdSet,
+    ) -> AggregateUsageCollectionThresholdView:
+        """Set your personal aggregate-usage collection threshold."""
+
+        url = "{}/user/billing/usage-collection-threshold".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.put(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return AggregateUsageCollectionThresholdView.model_validate(
+            json_data, extra="ignore"
+        )
+
+    async def reset_user_usage_collection_threshold(
+        self,
+        expected_version: int,
+    ) -> AggregateUsageCollectionThresholdView:
+        """Restore the default for your personal aggregate-usage collection threshold."""
+
+        url = "{}/user/billing/usage-collection-threshold".format(self.client.base_url)
+
+        if expected_version is not None:
+            url = str(
+                httpx.URL(url).copy_add_param("expected_version", str(expected_version))
+            )
+
+        _client = self.client.get_http_client()
+
+        response = await _client.delete(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return AggregateUsageCollectionThresholdView.model_validate(
+            json_data, extra="ignore"
+        )
+
+    async def get_payment_information_for_user(
+        self,
+    ) -> Customer:
+        """This includes billing address, phone, and name.
+
+        This endpoint requires authentication by any Zoo user. It gets the payment information for the authenticated user."""
+
+        url = "{}/user/payment".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return Customer.model_validate(json_data, extra="ignore")
+
+    async def update_payment_information_for_user(
+        self,
+        body: BillingInfo,
+    ) -> Customer:
+        """This includes billing address, phone, and name.
+
+        This endpoint requires authentication by any Zoo user. It updates the payment information for the authenticated user."""
+
+        url = "{}/user/payment".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.put(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return Customer.model_validate(json_data, extra="ignore")
+
+    async def create_payment_information_for_user(
+        self,
+        body: BillingInfo,
+    ) -> Customer:
+        """This includes billing address, phone, and name.
+
+        This endpoint requires authentication by any Zoo user. It creates the payment information for the authenticated user."""
+
+        url = "{}/user/payment".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return Customer.model_validate(json_data, extra="ignore")
+
+    async def delete_payment_information_for_user(
+        self,
+    ):
+        """This includes billing address, phone, and name.
+
+        This endpoint requires authentication by any Zoo user. It deletes the payment information for the authenticated user."""
+
+        url = "{}/user/payment".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.delete(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        return response.json() if response.content else None
+
+    async def get_payment_balance_for_user(
+        self,
+        *,
+        include_total_due: Optional[bool] = None,
+    ) -> CustomerBalance:
+        """This endpoint requires authentication by any Zoo user. It gets the balance information for the authenticated user."""
+
+        url = "{}/user/payment/balance".format(self.client.base_url)
+
+        if include_total_due is not None:
+            url = str(
+                httpx.URL(url).copy_add_param(
+                    "include_total_due", str(include_total_due).lower()
+                )
+            )
+
+        _client = self.client.get_http_client()
+
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return CustomerBalance.model_validate(json_data, extra="ignore")
+
+    async def create_payment_intent_for_user(
+        self,
+    ) -> PaymentIntent:
+        """This endpoint requires authentication by any Zoo user. It creates a new payment intent for the authenticated user."""
+
+        url = "{}/user/payment/intent".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return PaymentIntent.model_validate(json_data, extra="ignore")
+
+    def list_invoices_for_user(
+        self,
+        *,
+        limit: Optional[int] = None,
+        page_token: Optional[str] = None,
+    ) -> "AsyncPageIterator":
+        """This endpoint requires authentication by any Zoo user. It lists invoices for the authenticated user.
+
+        Returns an async iterator that automatically handles pagination.
+        Iterate over all items across all pages:
+
+            async for item in client.payments.list_invoices_for_user():
+                print(item)
+        """
+
+        from typing import Any, Dict
+
+        from kittycad.pagination import AsyncPageIterator
+
+        # Store path parameters in closure for later use
+
+        # Create arguments dict, filtering out None values
+        kwargs: Dict[str, Any] = {}
+
+        if limit is not None:
+            kwargs["limit"] = limit
+
+        if page_token is not None:
+            kwargs["page_token"] = page_token
+
+        async def fetch_page(**kw):
+            return await self._fetch_page_list_invoices_for_user(**kw)
+
+        # Create the async page iterator
+        return AsyncPageIterator(
+            page_fetcher=fetch_page,
+            initial_kwargs=kwargs,
+        )
+
+    async def _fetch_page_list_invoices_for_user(self, **kwargs) -> InvoiceResultsPage:
+        """Fetch a single result page with its continuation token."""
+        # Build URL with path parameters
+        url = "{}/user/payment/invoices".format(self.client.base_url)
+
+        # Add query parameters
+
+        if "limit" in kwargs and kwargs["limit"] is not None:
+            url = str(httpx.URL(url).copy_add_param("limit", str(kwargs["limit"])))
+
+        if "page_token" in kwargs and kwargs["page_token"] is not None:
+            url = str(
+                httpx.URL(url).copy_add_param("page_token", str(kwargs["page_token"]))
+            )
+
+        # Pagination parameters (limit, page_token) are already handled above as regular query params
+
+        _client = self.client.get_http_client()
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+        # Validate into a Pydantic model (supports BaseModel/RootModel)
+        return InvoiceResultsPage.model_validate(json_data, extra="ignore")
+
+    list_invoices_for_user_page = _fetch_page_list_invoices_for_user
+
+    async def redirect_payment_method_portal_link_for_user(
+        self,
+        *,
+        return_url: Optional[str] = None,
+    ):
+        """If the request is not authenticated, this redirects to website login with a callback back to this endpoint. If authenticated, it creates a fresh hosted Stripe portal session and redirects the browser to it."""
+
+        url = "{}/user/payment/method-portal-link".format(self.client.base_url)
+
+        if return_url is not None:
+            url = str(httpx.URL(url).copy_add_param("return_url", str(return_url)))
+
+        _client = self.client.get_http_client()
+
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        return response.json() if response.content else None
+
+    def list_payment_methods_for_user(
+        self,
+        *,
+        limit: Optional[int] = None,
+        page_token: Optional[str] = None,
+    ) -> "AsyncPageIterator":
+        """This endpoint requires authentication by any Zoo user. It lists payment methods for the authenticated user, with the valid default card first. The response identifies the default card, or null when none is valid.
+
+        Returns an async iterator that automatically handles pagination.
+        Iterate over all items across all pages:
+
+            async for item in client.payments.list_payment_methods_for_user():
+                print(item)
+        """
+
+        from typing import Any, Dict
+
+        from kittycad.pagination import AsyncPageIterator
+
+        # Store path parameters in closure for later use
+
+        # Create arguments dict, filtering out None values
+        kwargs: Dict[str, Any] = {}
+
+        if limit is not None:
+            kwargs["limit"] = limit
+
+        if page_token is not None:
+            kwargs["page_token"] = page_token
+
+        async def fetch_page(**kw):
+            return await self._fetch_page_list_payment_methods_for_user(**kw)
+
+        # Create the async page iterator
+        return AsyncPageIterator(
+            page_fetcher=fetch_page,
+            initial_kwargs=kwargs,
+        )
+
+    async def _fetch_page_list_payment_methods_for_user(
+        self, **kwargs
+    ) -> PaymentMethodResultsPage:
+        """Fetch a single result page with its continuation token."""
+        # Build URL with path parameters
+        url = "{}/user/payment/methods".format(self.client.base_url)
+
+        # Add query parameters
+
+        if "limit" in kwargs and kwargs["limit"] is not None:
+            url = str(httpx.URL(url).copy_add_param("limit", str(kwargs["limit"])))
+
+        if "page_token" in kwargs and kwargs["page_token"] is not None:
+            url = str(
+                httpx.URL(url).copy_add_param("page_token", str(kwargs["page_token"]))
+            )
+
+        # Pagination parameters (limit, page_token) are already handled above as regular query params
+
+        _client = self.client.get_http_client()
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+        # Validate into a Pydantic model (supports BaseModel/RootModel)
+        return PaymentMethodResultsPage.model_validate(json_data, extra="ignore")
+
+    list_payment_methods_for_user_page = _fetch_page_list_payment_methods_for_user
+
+    async def delete_payment_method_for_user(
+        self,
+        id: str,
+    ):
+        """This endpoint requires authentication by any Zoo user. It deletes the specified payment method for the authenticated user."""
+
+        url = "{}/user/payment/methods/{id}".format(self.client.base_url, id=id)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.delete(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        return response.json() if response.content else None
+
+    async def set_default_payment_method_for_user(
+        self,
+        id: str,
+    ):
+        """This endpoint requires authentication by any Zoo user. It sets the default payment method for the authenticated user."""
+
+        url = "{}/user/payment/methods/{id}/default".format(self.client.base_url, id=id)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        return response.json() if response.content else None
+
+    async def get_user_subscription(
+        self,
+        *,
+        checkout: Optional[str] = None,
+    ) -> ZooProductSubscriptions:
+        """This endpoint requires authentication by any Zoo user. It gets the subscription for the user."""
+
+        url = "{}/user/payment/subscriptions".format(self.client.base_url)
+
+        if checkout is not None:
+            url = str(httpx.URL(url).copy_add_param("checkout", str(checkout)))
+
+        _client = self.client.get_http_client()
+
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
+
+    async def update_user_subscription(
+        self,
+        body: ZooProductSubscriptionsUserRequest,
+    ) -> ZooProductSubscriptions:
+        """This endpoint requires authentication by any Zoo user. It updates the subscription for the user."""
+
+        url = "{}/user/payment/subscriptions".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.put(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
+
+    async def create_user_subscription(
+        self,
+        body: ZooProductSubscriptionsUserRequest,
+    ) -> ZooProductSubscriptions:
+        """This endpoint requires authentication by any Zoo user. It creates the subscription for the user."""
+
+        url = "{}/user/payment/subscriptions".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
+
+    async def validate_customer_tax_information_for_user(
+        self,
+    ):
+        """This endpoint requires authentication by any Zoo user. It will return an error if the user's information is not valid for automatic tax. Otherwise, it will return an empty successful response."""
+
+        url = "{}/user/payment/tax".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        return response.json() if response.content else None
+
+
 class ExecutorAPI:
     """API for executor endpoints"""
 
@@ -2261,7 +5057,7 @@ class ExecutorAPI:
         idempotency_key: str,
         body: ExecutionJobCreateRequest,
     ) -> ExecutionJobResponse:
-        """Requires the execution_jobs feature for the active user or organization. Retry a submission with the same Idempotency-Key and request body to recover the original job."""
+        """Retry a submission with the same Idempotency-Key and request body to recover the original job."""
 
         url = "{}/execution/jobs".format(self.client.base_url)
 
@@ -2695,7 +5491,7 @@ class AsyncExecutorAPI:
         idempotency_key: str,
         body: ExecutionJobCreateRequest,
     ) -> ExecutionJobResponse:
-        """Requires the execution_jobs feature for the active user or organization. Retry a submission with the same Idempotency-Key and request body to recover the original job."""
+        """Retry a submission with the same Idempotency-Key and request body to recover the original job."""
 
         url = "{}/execution/jobs".format(self.client.base_url)
 
@@ -3092,12 +5888,12 @@ class FileAPI:
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
         from kittycad.models.direction import Direction
-        from kittycad.models.selection import OptionSceneByName
+        from kittycad.models.selection import OptionMeshByIndex
         from kittycad.models.selection import Selection
         from kittycad.models.stl_storage import StlStorage
         from kittycad.models.unit_length import UnitLength
         from kittycad.models.output_format3d import OutputFormat3d
-        from kittycad.models.input_format3d import OptionPly
+        from kittycad.models.input_format3d import OptionParasolid
         from kittycad.models.system import System
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
@@ -3105,7 +5901,6 @@ class FileAPI:
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
         from kittycad.models.direction import Direction
-        from kittycad.models.unit_length import UnitLength
         from kittycad.models.input_format3d import InputFormat3d
         from pathlib import Path
         from typing import Dict
@@ -3128,13 +5923,13 @@ class FileAPI:
                 direction=Direction.POSITIVE,
                 ),
                 ),
-                selection=Selection(OptionSceneByName(
-                name="<string>",
+                selection=Selection(OptionMeshByIndex(
+                index=10,
                 )),
                 storage=StlStorage.ASCII,
                 units=UnitLength.CM,
                 )),
-                src_format=InputFormat3d(OptionPly(
+                src_format=InputFormat3d(OptionParasolid(
                 coords=System(
                 forward=AxisDirectionPair(
                 axis=Axis.Y,
@@ -3145,7 +5940,7 @@ class FileAPI:
                 direction=Direction.POSITIVE,
                 ),
                 ),
-                units=UnitLength.CM,
+                split_closed_faces=False,
                 )),
                 ),
                 file_attachments={
@@ -3558,12 +6353,12 @@ class AsyncFileAPI:
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
         from kittycad.models.direction import Direction
-        from kittycad.models.selection import OptionSceneByName
+        from kittycad.models.selection import OptionMeshByIndex
         from kittycad.models.selection import Selection
         from kittycad.models.stl_storage import StlStorage
         from kittycad.models.unit_length import UnitLength
         from kittycad.models.output_format3d import OutputFormat3d
-        from kittycad.models.input_format3d import OptionPly
+        from kittycad.models.input_format3d import OptionParasolid
         from kittycad.models.system import System
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
@@ -3571,7 +6366,6 @@ class AsyncFileAPI:
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
         from kittycad.models.direction import Direction
-        from kittycad.models.unit_length import UnitLength
         from kittycad.models.input_format3d import InputFormat3d
         from pathlib import Path
         from typing import Dict
@@ -3594,13 +6388,13 @@ class AsyncFileAPI:
                 direction=Direction.POSITIVE,
                 ),
                 ),
-                selection=Selection(OptionSceneByName(
-                name="<string>",
+                selection=Selection(OptionMeshByIndex(
+                index=10,
                 )),
                 storage=StlStorage.ASCII,
                 units=UnitLength.CM,
                 )),
-                src_format=InputFormat3d(OptionPly(
+                src_format=InputFormat3d(OptionParasolid(
                 coords=System(
                 forward=AxisDirectionPair(
                 axis=Axis.Y,
@@ -3611,7 +6405,7 @@ class AsyncFileAPI:
                 direction=Direction.POSITIVE,
                 ),
                 ),
-                units=UnitLength.CM,
+                split_closed_faces=False,
                 )),
                 ),
                 file_attachments={
@@ -10249,2428 +13043,6 @@ class AsyncAddressesAPI:
         return response.json() if response.content else None
 
 
-class PaymentsAPI:
-    """API for payments endpoints"""
-
-    def __init__(self, client: Client) -> None:
-        self.client = client
-
-    def get_org_usage_collection_threshold(
-        self,
-    ) -> AggregateUsageCollectionThresholdView:
-        """Get the authenticated organization's aggregate-usage collection threshold."""
-
-        url = "{}/org/billing/usage-collection-threshold".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return AggregateUsageCollectionThresholdView.model_validate(
-            json_data, extra="ignore"
-        )
-
-    def set_org_usage_collection_threshold(
-        self,
-        body: AggregateUsageCollectionThresholdSet,
-    ) -> AggregateUsageCollectionThresholdView:
-        """Set the authenticated organization's aggregate-usage collection threshold."""
-
-        url = "{}/org/billing/usage-collection-threshold".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = _client.put(
-            url=url,
-            headers=self.client.get_headers(),
-            content=serialize_request_body(body),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return AggregateUsageCollectionThresholdView.model_validate(
-            json_data, extra="ignore"
-        )
-
-    def reset_org_usage_collection_threshold(
-        self,
-        expected_version: int,
-    ) -> AggregateUsageCollectionThresholdView:
-        """Restore the default for the authenticated organization's aggregate-usage collection threshold."""
-
-        url = "{}/org/billing/usage-collection-threshold".format(self.client.base_url)
-
-        if expected_version is not None:
-            url = str(
-                httpx.URL(url).copy_add_param("expected_version", str(expected_version))
-            )
-
-        _client = self.client.get_http_client()
-
-        response = _client.delete(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return AggregateUsageCollectionThresholdView.model_validate(
-            json_data, extra="ignore"
-        )
-
-    def get_payment_information_for_org(
-        self,
-    ) -> Customer:
-        """This includes billing address, phone, and name.
-
-        This endpoint requires authentication by an org admin. It gets the payment information for the authenticated user's org."""
-
-        url = "{}/org/payment".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return Customer.model_validate(json_data, extra="ignore")
-
-    def update_payment_information_for_org(
-        self,
-        body: BillingInfo,
-    ) -> Customer:
-        """This includes billing address, phone, and name.
-
-        This endpoint requires authentication by an org admin. It updates the payment information for the authenticated user's org."""
-
-        url = "{}/org/payment".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = _client.put(
-            url=url,
-            headers=self.client.get_headers(),
-            content=serialize_request_body(body),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return Customer.model_validate(json_data, extra="ignore")
-
-    def create_payment_information_for_org(
-        self,
-        body: BillingInfo,
-    ) -> Customer:
-        """This includes billing address, phone, and name.
-
-        This endpoint requires authentication by the org admin. It creates the payment information for the authenticated user's org."""
-
-        url = "{}/org/payment".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = _client.post(
-            url=url,
-            headers=self.client.get_headers(),
-            content=serialize_request_body(body),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return Customer.model_validate(json_data, extra="ignore")
-
-    def delete_payment_information_for_org(
-        self,
-    ):
-        """This includes billing address, phone, and name.
-
-        This endpoint requires authentication by an org admin. It deletes the payment information for the authenticated user's org."""
-
-        url = "{}/org/payment".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = _client.delete(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
-
-    def get_payment_balance_for_org(
-        self,
-        *,
-        include_total_due: Optional[bool] = None,
-    ) -> CustomerBalance:
-        """This endpoint requires authentication by any member of an org. It gets the balance information for the authenticated user's org."""
-
-        url = "{}/org/payment/balance".format(self.client.base_url)
-
-        if include_total_due is not None:
-            url = str(
-                httpx.URL(url).copy_add_param(
-                    "include_total_due", str(include_total_due).lower()
-                )
-            )
-
-        _client = self.client.get_http_client()
-
-        response = _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return CustomerBalance.model_validate(json_data, extra="ignore")
-
-    def create_payment_intent_for_org(
-        self,
-    ) -> PaymentIntent:
-        """This endpoint requires authentication by the org admin. It creates a new payment intent for the authenticated user's org's org."""
-
-        url = "{}/org/payment/intent".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = _client.post(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return PaymentIntent.model_validate(json_data, extra="ignore")
-
-    def list_invoices_for_org(
-        self,
-        *,
-        limit: Optional[int] = None,
-        page_token: Optional[str] = None,
-    ) -> "SyncPageIterator":
-        """This endpoint requires authentication by an org admin. It lists invoices for the authenticated user's org.
-
-        Returns an iterator that automatically handles pagination.
-        Iterate over all items across all pages:
-
-            for item in client.payments.list_invoices_for_org():
-                print(item)
-        """
-
-        from typing import Any, Dict
-
-        from kittycad.pagination import SyncPageIterator
-
-        # Store path parameters in closure for later use
-
-        # Create arguments dict, filtering out None values
-        kwargs: Dict[str, Any] = {}
-
-        if limit is not None:
-            kwargs["limit"] = limit
-
-        if page_token is not None:
-            kwargs["page_token"] = page_token
-
-        def fetch_page(**kw):
-            return self._fetch_page_list_invoices_for_org(**kw)
-
-        # Create the page iterator
-        return SyncPageIterator(
-            page_fetcher=fetch_page,
-            initial_kwargs=kwargs,
-        )
-
-    def _fetch_page_list_invoices_for_org(self, **kwargs) -> InvoiceResultsPage:
-        """Fetch a single result page with its continuation token."""
-        # Build URL with path parameters
-        url = "{}/org/payment/invoices".format(self.client.base_url)
-
-        # Add query parameters
-
-        if "limit" in kwargs and kwargs["limit"] is not None:
-            url = str(httpx.URL(url).copy_add_param("limit", str(kwargs["limit"])))
-
-        if "page_token" in kwargs and kwargs["page_token"] is not None:
-            url = str(
-                httpx.URL(url).copy_add_param("page_token", str(kwargs["page_token"]))
-            )
-
-        # Pagination parameters (limit, page_token) are already handled above as regular query params
-
-        _client = self.client.get_http_client()
-        response = _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-        # Validate into a Pydantic model (supports BaseModel/RootModel)
-        return InvoiceResultsPage.model_validate(json_data, extra="ignore")
-
-    list_invoices_for_org_page = _fetch_page_list_invoices_for_org
-
-    def redirect_payment_method_portal_link_for_org(
-        self,
-        *,
-        return_url: Optional[str] = None,
-    ):
-        """If the request is not authenticated, this redirects to website login with a callback back to this endpoint. If authenticated as an org admin, it creates a fresh hosted Stripe portal session and redirects the browser to it."""
-
-        url = "{}/org/payment/method-portal-link".format(self.client.base_url)
-
-        if return_url is not None:
-            url = str(httpx.URL(url).copy_add_param("return_url", str(return_url)))
-
-        _client = self.client.get_http_client()
-
-        response = _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
-
-    def list_payment_methods_for_org(
-        self,
-        *,
-        limit: Optional[int] = None,
-        page_token: Optional[str] = None,
-    ) -> "SyncPageIterator":
-        """This endpoint requires authentication by an org member. It lists payment methods for the authenticated user's org, with the valid default card first. The response identifies the default card, or null when none is valid.
-
-        Returns an iterator that automatically handles pagination.
-        Iterate over all items across all pages:
-
-            for item in client.payments.list_payment_methods_for_org():
-                print(item)
-        """
-
-        from typing import Any, Dict
-
-        from kittycad.pagination import SyncPageIterator
-
-        # Store path parameters in closure for later use
-
-        # Create arguments dict, filtering out None values
-        kwargs: Dict[str, Any] = {}
-
-        if limit is not None:
-            kwargs["limit"] = limit
-
-        if page_token is not None:
-            kwargs["page_token"] = page_token
-
-        def fetch_page(**kw):
-            return self._fetch_page_list_payment_methods_for_org(**kw)
-
-        # Create the page iterator
-        return SyncPageIterator(
-            page_fetcher=fetch_page,
-            initial_kwargs=kwargs,
-        )
-
-    def _fetch_page_list_payment_methods_for_org(
-        self, **kwargs
-    ) -> PaymentMethodResultsPage:
-        """Fetch a single result page with its continuation token."""
-        # Build URL with path parameters
-        url = "{}/org/payment/methods".format(self.client.base_url)
-
-        # Add query parameters
-
-        if "limit" in kwargs and kwargs["limit"] is not None:
-            url = str(httpx.URL(url).copy_add_param("limit", str(kwargs["limit"])))
-
-        if "page_token" in kwargs and kwargs["page_token"] is not None:
-            url = str(
-                httpx.URL(url).copy_add_param("page_token", str(kwargs["page_token"]))
-            )
-
-        # Pagination parameters (limit, page_token) are already handled above as regular query params
-
-        _client = self.client.get_http_client()
-        response = _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-        # Validate into a Pydantic model (supports BaseModel/RootModel)
-        return PaymentMethodResultsPage.model_validate(json_data, extra="ignore")
-
-    list_payment_methods_for_org_page = _fetch_page_list_payment_methods_for_org
-
-    def delete_payment_method_for_org(
-        self,
-        id: str,
-    ):
-        """This endpoint requires authentication by an org admin. It deletes the specified payment method for the authenticated user's org."""
-
-        url = "{}/org/payment/methods/{id}".format(self.client.base_url, id=id)
-
-        _client = self.client.get_http_client()
-
-        response = _client.delete(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
-
-    def set_default_payment_method_for_org(
-        self,
-        id: str,
-    ):
-        """This endpoint requires authentication by an org admin. It sets the default payment method for the authenticated user's org."""
-
-        url = "{}/org/payment/methods/{id}/default".format(self.client.base_url, id=id)
-
-        _client = self.client.get_http_client()
-
-        response = _client.post(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
-
-    def get_org_subscription(
-        self,
-    ) -> ZooProductSubscriptions:
-        """This endpoint requires authentication by any member of an org. It gets the subscription for the authenticated user's org."""
-
-        url = "{}/org/payment/subscriptions".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
-
-    def update_org_subscription(
-        self,
-        body: ZooProductSubscriptionsOrgRequest,
-    ) -> ZooProductSubscriptions:
-        """This endpoint requires authentication by an org admin. It updates the subscription for the authenticated user's org."""
-
-        url = "{}/org/payment/subscriptions".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = _client.put(
-            url=url,
-            headers=self.client.get_headers(),
-            content=serialize_request_body(body),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
-
-    def create_org_subscription(
-        self,
-        body: ZooProductSubscriptionsOrgRequest,
-    ) -> ZooProductSubscriptions:
-        """This endpoint requires authentication by an org admin. It creates the subscription for the authenticated user's org."""
-
-        url = "{}/org/payment/subscriptions".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = _client.post(
-            url=url,
-            headers=self.client.get_headers(),
-            content=serialize_request_body(body),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
-
-    def validate_customer_tax_information_for_org(
-        self,
-    ):
-        """This endpoint requires authentication by an org admin. It will return an error if the org's information is not valid for automatic tax. Otherwise, it will return an empty successful response."""
-
-        url = "{}/org/payment/tax".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
-
-    def get_user_usage_collection_threshold(
-        self,
-    ) -> AggregateUsageCollectionThresholdView:
-        """The effective threshold is the amount of accrued, unfunded usage that causes an early invoice before the normal billing-period close."""
-
-        url = "{}/user/billing/usage-collection-threshold".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return AggregateUsageCollectionThresholdView.model_validate(
-            json_data, extra="ignore"
-        )
-
-    def set_user_usage_collection_threshold(
-        self,
-        body: AggregateUsageCollectionThresholdSet,
-    ) -> AggregateUsageCollectionThresholdView:
-        """Set your personal aggregate-usage collection threshold."""
-
-        url = "{}/user/billing/usage-collection-threshold".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = _client.put(
-            url=url,
-            headers=self.client.get_headers(),
-            content=serialize_request_body(body),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return AggregateUsageCollectionThresholdView.model_validate(
-            json_data, extra="ignore"
-        )
-
-    def reset_user_usage_collection_threshold(
-        self,
-        expected_version: int,
-    ) -> AggregateUsageCollectionThresholdView:
-        """Restore the default for your personal aggregate-usage collection threshold."""
-
-        url = "{}/user/billing/usage-collection-threshold".format(self.client.base_url)
-
-        if expected_version is not None:
-            url = str(
-                httpx.URL(url).copy_add_param("expected_version", str(expected_version))
-            )
-
-        _client = self.client.get_http_client()
-
-        response = _client.delete(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return AggregateUsageCollectionThresholdView.model_validate(
-            json_data, extra="ignore"
-        )
-
-    def get_payment_information_for_user(
-        self,
-    ) -> Customer:
-        """This includes billing address, phone, and name.
-
-        This endpoint requires authentication by any Zoo user. It gets the payment information for the authenticated user."""
-
-        url = "{}/user/payment".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return Customer.model_validate(json_data, extra="ignore")
-
-    def update_payment_information_for_user(
-        self,
-        body: BillingInfo,
-    ) -> Customer:
-        """This includes billing address, phone, and name.
-
-        This endpoint requires authentication by any Zoo user. It updates the payment information for the authenticated user."""
-
-        url = "{}/user/payment".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = _client.put(
-            url=url,
-            headers=self.client.get_headers(),
-            content=serialize_request_body(body),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return Customer.model_validate(json_data, extra="ignore")
-
-    def create_payment_information_for_user(
-        self,
-        body: BillingInfo,
-    ) -> Customer:
-        """This includes billing address, phone, and name.
-
-        This endpoint requires authentication by any Zoo user. It creates the payment information for the authenticated user."""
-
-        url = "{}/user/payment".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = _client.post(
-            url=url,
-            headers=self.client.get_headers(),
-            content=serialize_request_body(body),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return Customer.model_validate(json_data, extra="ignore")
-
-    def delete_payment_information_for_user(
-        self,
-    ):
-        """This includes billing address, phone, and name.
-
-        This endpoint requires authentication by any Zoo user. It deletes the payment information for the authenticated user."""
-
-        url = "{}/user/payment".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = _client.delete(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
-
-    def get_payment_balance_for_user(
-        self,
-        *,
-        include_total_due: Optional[bool] = None,
-    ) -> CustomerBalance:
-        """This endpoint requires authentication by any Zoo user. It gets the balance information for the authenticated user."""
-
-        url = "{}/user/payment/balance".format(self.client.base_url)
-
-        if include_total_due is not None:
-            url = str(
-                httpx.URL(url).copy_add_param(
-                    "include_total_due", str(include_total_due).lower()
-                )
-            )
-
-        _client = self.client.get_http_client()
-
-        response = _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return CustomerBalance.model_validate(json_data, extra="ignore")
-
-    def create_payment_intent_for_user(
-        self,
-    ) -> PaymentIntent:
-        """This endpoint requires authentication by any Zoo user. It creates a new payment intent for the authenticated user."""
-
-        url = "{}/user/payment/intent".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = _client.post(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return PaymentIntent.model_validate(json_data, extra="ignore")
-
-    def list_invoices_for_user(
-        self,
-        *,
-        limit: Optional[int] = None,
-        page_token: Optional[str] = None,
-    ) -> "SyncPageIterator":
-        """This endpoint requires authentication by any Zoo user. It lists invoices for the authenticated user.
-
-        Returns an iterator that automatically handles pagination.
-        Iterate over all items across all pages:
-
-            for item in client.payments.list_invoices_for_user():
-                print(item)
-        """
-
-        from typing import Any, Dict
-
-        from kittycad.pagination import SyncPageIterator
-
-        # Store path parameters in closure for later use
-
-        # Create arguments dict, filtering out None values
-        kwargs: Dict[str, Any] = {}
-
-        if limit is not None:
-            kwargs["limit"] = limit
-
-        if page_token is not None:
-            kwargs["page_token"] = page_token
-
-        def fetch_page(**kw):
-            return self._fetch_page_list_invoices_for_user(**kw)
-
-        # Create the page iterator
-        return SyncPageIterator(
-            page_fetcher=fetch_page,
-            initial_kwargs=kwargs,
-        )
-
-    def _fetch_page_list_invoices_for_user(self, **kwargs) -> InvoiceResultsPage:
-        """Fetch a single result page with its continuation token."""
-        # Build URL with path parameters
-        url = "{}/user/payment/invoices".format(self.client.base_url)
-
-        # Add query parameters
-
-        if "limit" in kwargs and kwargs["limit"] is not None:
-            url = str(httpx.URL(url).copy_add_param("limit", str(kwargs["limit"])))
-
-        if "page_token" in kwargs and kwargs["page_token"] is not None:
-            url = str(
-                httpx.URL(url).copy_add_param("page_token", str(kwargs["page_token"]))
-            )
-
-        # Pagination parameters (limit, page_token) are already handled above as regular query params
-
-        _client = self.client.get_http_client()
-        response = _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-        # Validate into a Pydantic model (supports BaseModel/RootModel)
-        return InvoiceResultsPage.model_validate(json_data, extra="ignore")
-
-    list_invoices_for_user_page = _fetch_page_list_invoices_for_user
-
-    def redirect_payment_method_portal_link_for_user(
-        self,
-        *,
-        return_url: Optional[str] = None,
-    ):
-        """If the request is not authenticated, this redirects to website login with a callback back to this endpoint. If authenticated, it creates a fresh hosted Stripe portal session and redirects the browser to it."""
-
-        url = "{}/user/payment/method-portal-link".format(self.client.base_url)
-
-        if return_url is not None:
-            url = str(httpx.URL(url).copy_add_param("return_url", str(return_url)))
-
-        _client = self.client.get_http_client()
-
-        response = _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
-
-    def list_payment_methods_for_user(
-        self,
-        *,
-        limit: Optional[int] = None,
-        page_token: Optional[str] = None,
-    ) -> "SyncPageIterator":
-        """This endpoint requires authentication by any Zoo user. It lists payment methods for the authenticated user, with the valid default card first. The response identifies the default card, or null when none is valid.
-
-        Returns an iterator that automatically handles pagination.
-        Iterate over all items across all pages:
-
-            for item in client.payments.list_payment_methods_for_user():
-                print(item)
-        """
-
-        from typing import Any, Dict
-
-        from kittycad.pagination import SyncPageIterator
-
-        # Store path parameters in closure for later use
-
-        # Create arguments dict, filtering out None values
-        kwargs: Dict[str, Any] = {}
-
-        if limit is not None:
-            kwargs["limit"] = limit
-
-        if page_token is not None:
-            kwargs["page_token"] = page_token
-
-        def fetch_page(**kw):
-            return self._fetch_page_list_payment_methods_for_user(**kw)
-
-        # Create the page iterator
-        return SyncPageIterator(
-            page_fetcher=fetch_page,
-            initial_kwargs=kwargs,
-        )
-
-    def _fetch_page_list_payment_methods_for_user(
-        self, **kwargs
-    ) -> PaymentMethodResultsPage:
-        """Fetch a single result page with its continuation token."""
-        # Build URL with path parameters
-        url = "{}/user/payment/methods".format(self.client.base_url)
-
-        # Add query parameters
-
-        if "limit" in kwargs and kwargs["limit"] is not None:
-            url = str(httpx.URL(url).copy_add_param("limit", str(kwargs["limit"])))
-
-        if "page_token" in kwargs and kwargs["page_token"] is not None:
-            url = str(
-                httpx.URL(url).copy_add_param("page_token", str(kwargs["page_token"]))
-            )
-
-        # Pagination parameters (limit, page_token) are already handled above as regular query params
-
-        _client = self.client.get_http_client()
-        response = _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-        # Validate into a Pydantic model (supports BaseModel/RootModel)
-        return PaymentMethodResultsPage.model_validate(json_data, extra="ignore")
-
-    list_payment_methods_for_user_page = _fetch_page_list_payment_methods_for_user
-
-    def delete_payment_method_for_user(
-        self,
-        id: str,
-    ):
-        """This endpoint requires authentication by any Zoo user. It deletes the specified payment method for the authenticated user."""
-
-        url = "{}/user/payment/methods/{id}".format(self.client.base_url, id=id)
-
-        _client = self.client.get_http_client()
-
-        response = _client.delete(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
-
-    def set_default_payment_method_for_user(
-        self,
-        id: str,
-    ):
-        """This endpoint requires authentication by any Zoo user. It sets the default payment method for the authenticated user."""
-
-        url = "{}/user/payment/methods/{id}/default".format(self.client.base_url, id=id)
-
-        _client = self.client.get_http_client()
-
-        response = _client.post(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
-
-    def get_user_subscription(
-        self,
-    ) -> ZooProductSubscriptions:
-        """This endpoint requires authentication by any Zoo user. It gets the subscription for the user."""
-
-        url = "{}/user/payment/subscriptions".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
-
-    def update_user_subscription(
-        self,
-        body: ZooProductSubscriptionsUserRequest,
-    ) -> ZooProductSubscriptions:
-        """This endpoint requires authentication by any Zoo user. It updates the subscription for the user."""
-
-        url = "{}/user/payment/subscriptions".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = _client.put(
-            url=url,
-            headers=self.client.get_headers(),
-            content=serialize_request_body(body),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
-
-    def create_user_subscription(
-        self,
-        body: ZooProductSubscriptionsUserRequest,
-    ) -> ZooProductSubscriptions:
-        """This endpoint requires authentication by any Zoo user. It creates the subscription for the user."""
-
-        url = "{}/user/payment/subscriptions".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = _client.post(
-            url=url,
-            headers=self.client.get_headers(),
-            content=serialize_request_body(body),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
-
-    def validate_customer_tax_information_for_user(
-        self,
-    ):
-        """This endpoint requires authentication by any Zoo user. It will return an error if the user's information is not valid for automatic tax. Otherwise, it will return an empty successful response."""
-
-        url = "{}/user/payment/tax".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
-
-
-class AsyncPaymentsAPI:
-    """Async API for payments endpoints"""
-
-    def __init__(self, client: AsyncClient) -> None:
-        self.client = client
-
-    async def get_org_usage_collection_threshold(
-        self,
-    ) -> AggregateUsageCollectionThresholdView:
-        """Get the authenticated organization's aggregate-usage collection threshold."""
-
-        url = "{}/org/billing/usage-collection-threshold".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return AggregateUsageCollectionThresholdView.model_validate(
-            json_data, extra="ignore"
-        )
-
-    async def set_org_usage_collection_threshold(
-        self,
-        body: AggregateUsageCollectionThresholdSet,
-    ) -> AggregateUsageCollectionThresholdView:
-        """Set the authenticated organization's aggregate-usage collection threshold."""
-
-        url = "{}/org/billing/usage-collection-threshold".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.put(
-            url=url,
-            headers=self.client.get_headers(),
-            content=serialize_request_body(body),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return AggregateUsageCollectionThresholdView.model_validate(
-            json_data, extra="ignore"
-        )
-
-    async def reset_org_usage_collection_threshold(
-        self,
-        expected_version: int,
-    ) -> AggregateUsageCollectionThresholdView:
-        """Restore the default for the authenticated organization's aggregate-usage collection threshold."""
-
-        url = "{}/org/billing/usage-collection-threshold".format(self.client.base_url)
-
-        if expected_version is not None:
-            url = str(
-                httpx.URL(url).copy_add_param("expected_version", str(expected_version))
-            )
-
-        _client = self.client.get_http_client()
-
-        response = await _client.delete(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return AggregateUsageCollectionThresholdView.model_validate(
-            json_data, extra="ignore"
-        )
-
-    async def get_payment_information_for_org(
-        self,
-    ) -> Customer:
-        """This includes billing address, phone, and name.
-
-        This endpoint requires authentication by an org admin. It gets the payment information for the authenticated user's org."""
-
-        url = "{}/org/payment".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return Customer.model_validate(json_data, extra="ignore")
-
-    async def update_payment_information_for_org(
-        self,
-        body: BillingInfo,
-    ) -> Customer:
-        """This includes billing address, phone, and name.
-
-        This endpoint requires authentication by an org admin. It updates the payment information for the authenticated user's org."""
-
-        url = "{}/org/payment".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.put(
-            url=url,
-            headers=self.client.get_headers(),
-            content=serialize_request_body(body),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return Customer.model_validate(json_data, extra="ignore")
-
-    async def create_payment_information_for_org(
-        self,
-        body: BillingInfo,
-    ) -> Customer:
-        """This includes billing address, phone, and name.
-
-        This endpoint requires authentication by the org admin. It creates the payment information for the authenticated user's org."""
-
-        url = "{}/org/payment".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.post(
-            url=url,
-            headers=self.client.get_headers(),
-            content=serialize_request_body(body),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return Customer.model_validate(json_data, extra="ignore")
-
-    async def delete_payment_information_for_org(
-        self,
-    ):
-        """This includes billing address, phone, and name.
-
-        This endpoint requires authentication by an org admin. It deletes the payment information for the authenticated user's org."""
-
-        url = "{}/org/payment".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.delete(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
-
-    async def get_payment_balance_for_org(
-        self,
-        *,
-        include_total_due: Optional[bool] = None,
-    ) -> CustomerBalance:
-        """This endpoint requires authentication by any member of an org. It gets the balance information for the authenticated user's org."""
-
-        url = "{}/org/payment/balance".format(self.client.base_url)
-
-        if include_total_due is not None:
-            url = str(
-                httpx.URL(url).copy_add_param(
-                    "include_total_due", str(include_total_due).lower()
-                )
-            )
-
-        _client = self.client.get_http_client()
-
-        response = await _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return CustomerBalance.model_validate(json_data, extra="ignore")
-
-    async def create_payment_intent_for_org(
-        self,
-    ) -> PaymentIntent:
-        """This endpoint requires authentication by the org admin. It creates a new payment intent for the authenticated user's org's org."""
-
-        url = "{}/org/payment/intent".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.post(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return PaymentIntent.model_validate(json_data, extra="ignore")
-
-    def list_invoices_for_org(
-        self,
-        *,
-        limit: Optional[int] = None,
-        page_token: Optional[str] = None,
-    ) -> "AsyncPageIterator":
-        """This endpoint requires authentication by an org admin. It lists invoices for the authenticated user's org.
-
-        Returns an async iterator that automatically handles pagination.
-        Iterate over all items across all pages:
-
-            async for item in client.payments.list_invoices_for_org():
-                print(item)
-        """
-
-        from typing import Any, Dict
-
-        from kittycad.pagination import AsyncPageIterator
-
-        # Store path parameters in closure for later use
-
-        # Create arguments dict, filtering out None values
-        kwargs: Dict[str, Any] = {}
-
-        if limit is not None:
-            kwargs["limit"] = limit
-
-        if page_token is not None:
-            kwargs["page_token"] = page_token
-
-        async def fetch_page(**kw):
-            return await self._fetch_page_list_invoices_for_org(**kw)
-
-        # Create the async page iterator
-        return AsyncPageIterator(
-            page_fetcher=fetch_page,
-            initial_kwargs=kwargs,
-        )
-
-    async def _fetch_page_list_invoices_for_org(self, **kwargs) -> InvoiceResultsPage:
-        """Fetch a single result page with its continuation token."""
-        # Build URL with path parameters
-        url = "{}/org/payment/invoices".format(self.client.base_url)
-
-        # Add query parameters
-
-        if "limit" in kwargs and kwargs["limit"] is not None:
-            url = str(httpx.URL(url).copy_add_param("limit", str(kwargs["limit"])))
-
-        if "page_token" in kwargs and kwargs["page_token"] is not None:
-            url = str(
-                httpx.URL(url).copy_add_param("page_token", str(kwargs["page_token"]))
-            )
-
-        # Pagination parameters (limit, page_token) are already handled above as regular query params
-
-        _client = self.client.get_http_client()
-        response = await _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-        # Validate into a Pydantic model (supports BaseModel/RootModel)
-        return InvoiceResultsPage.model_validate(json_data, extra="ignore")
-
-    list_invoices_for_org_page = _fetch_page_list_invoices_for_org
-
-    async def redirect_payment_method_portal_link_for_org(
-        self,
-        *,
-        return_url: Optional[str] = None,
-    ):
-        """If the request is not authenticated, this redirects to website login with a callback back to this endpoint. If authenticated as an org admin, it creates a fresh hosted Stripe portal session and redirects the browser to it."""
-
-        url = "{}/org/payment/method-portal-link".format(self.client.base_url)
-
-        if return_url is not None:
-            url = str(httpx.URL(url).copy_add_param("return_url", str(return_url)))
-
-        _client = self.client.get_http_client()
-
-        response = await _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
-
-    def list_payment_methods_for_org(
-        self,
-        *,
-        limit: Optional[int] = None,
-        page_token: Optional[str] = None,
-    ) -> "AsyncPageIterator":
-        """This endpoint requires authentication by an org member. It lists payment methods for the authenticated user's org, with the valid default card first. The response identifies the default card, or null when none is valid.
-
-        Returns an async iterator that automatically handles pagination.
-        Iterate over all items across all pages:
-
-            async for item in client.payments.list_payment_methods_for_org():
-                print(item)
-        """
-
-        from typing import Any, Dict
-
-        from kittycad.pagination import AsyncPageIterator
-
-        # Store path parameters in closure for later use
-
-        # Create arguments dict, filtering out None values
-        kwargs: Dict[str, Any] = {}
-
-        if limit is not None:
-            kwargs["limit"] = limit
-
-        if page_token is not None:
-            kwargs["page_token"] = page_token
-
-        async def fetch_page(**kw):
-            return await self._fetch_page_list_payment_methods_for_org(**kw)
-
-        # Create the async page iterator
-        return AsyncPageIterator(
-            page_fetcher=fetch_page,
-            initial_kwargs=kwargs,
-        )
-
-    async def _fetch_page_list_payment_methods_for_org(
-        self, **kwargs
-    ) -> PaymentMethodResultsPage:
-        """Fetch a single result page with its continuation token."""
-        # Build URL with path parameters
-        url = "{}/org/payment/methods".format(self.client.base_url)
-
-        # Add query parameters
-
-        if "limit" in kwargs and kwargs["limit"] is not None:
-            url = str(httpx.URL(url).copy_add_param("limit", str(kwargs["limit"])))
-
-        if "page_token" in kwargs and kwargs["page_token"] is not None:
-            url = str(
-                httpx.URL(url).copy_add_param("page_token", str(kwargs["page_token"]))
-            )
-
-        # Pagination parameters (limit, page_token) are already handled above as regular query params
-
-        _client = self.client.get_http_client()
-        response = await _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-        # Validate into a Pydantic model (supports BaseModel/RootModel)
-        return PaymentMethodResultsPage.model_validate(json_data, extra="ignore")
-
-    list_payment_methods_for_org_page = _fetch_page_list_payment_methods_for_org
-
-    async def delete_payment_method_for_org(
-        self,
-        id: str,
-    ):
-        """This endpoint requires authentication by an org admin. It deletes the specified payment method for the authenticated user's org."""
-
-        url = "{}/org/payment/methods/{id}".format(self.client.base_url, id=id)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.delete(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
-
-    async def set_default_payment_method_for_org(
-        self,
-        id: str,
-    ):
-        """This endpoint requires authentication by an org admin. It sets the default payment method for the authenticated user's org."""
-
-        url = "{}/org/payment/methods/{id}/default".format(self.client.base_url, id=id)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.post(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
-
-    async def get_org_subscription(
-        self,
-    ) -> ZooProductSubscriptions:
-        """This endpoint requires authentication by any member of an org. It gets the subscription for the authenticated user's org."""
-
-        url = "{}/org/payment/subscriptions".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
-
-    async def update_org_subscription(
-        self,
-        body: ZooProductSubscriptionsOrgRequest,
-    ) -> ZooProductSubscriptions:
-        """This endpoint requires authentication by an org admin. It updates the subscription for the authenticated user's org."""
-
-        url = "{}/org/payment/subscriptions".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.put(
-            url=url,
-            headers=self.client.get_headers(),
-            content=serialize_request_body(body),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
-
-    async def create_org_subscription(
-        self,
-        body: ZooProductSubscriptionsOrgRequest,
-    ) -> ZooProductSubscriptions:
-        """This endpoint requires authentication by an org admin. It creates the subscription for the authenticated user's org."""
-
-        url = "{}/org/payment/subscriptions".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.post(
-            url=url,
-            headers=self.client.get_headers(),
-            content=serialize_request_body(body),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
-
-    async def validate_customer_tax_information_for_org(
-        self,
-    ):
-        """This endpoint requires authentication by an org admin. It will return an error if the org's information is not valid for automatic tax. Otherwise, it will return an empty successful response."""
-
-        url = "{}/org/payment/tax".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
-
-    async def get_user_usage_collection_threshold(
-        self,
-    ) -> AggregateUsageCollectionThresholdView:
-        """The effective threshold is the amount of accrued, unfunded usage that causes an early invoice before the normal billing-period close."""
-
-        url = "{}/user/billing/usage-collection-threshold".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return AggregateUsageCollectionThresholdView.model_validate(
-            json_data, extra="ignore"
-        )
-
-    async def set_user_usage_collection_threshold(
-        self,
-        body: AggregateUsageCollectionThresholdSet,
-    ) -> AggregateUsageCollectionThresholdView:
-        """Set your personal aggregate-usage collection threshold."""
-
-        url = "{}/user/billing/usage-collection-threshold".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.put(
-            url=url,
-            headers=self.client.get_headers(),
-            content=serialize_request_body(body),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return AggregateUsageCollectionThresholdView.model_validate(
-            json_data, extra="ignore"
-        )
-
-    async def reset_user_usage_collection_threshold(
-        self,
-        expected_version: int,
-    ) -> AggregateUsageCollectionThresholdView:
-        """Restore the default for your personal aggregate-usage collection threshold."""
-
-        url = "{}/user/billing/usage-collection-threshold".format(self.client.base_url)
-
-        if expected_version is not None:
-            url = str(
-                httpx.URL(url).copy_add_param("expected_version", str(expected_version))
-            )
-
-        _client = self.client.get_http_client()
-
-        response = await _client.delete(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return AggregateUsageCollectionThresholdView.model_validate(
-            json_data, extra="ignore"
-        )
-
-    async def get_payment_information_for_user(
-        self,
-    ) -> Customer:
-        """This includes billing address, phone, and name.
-
-        This endpoint requires authentication by any Zoo user. It gets the payment information for the authenticated user."""
-
-        url = "{}/user/payment".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return Customer.model_validate(json_data, extra="ignore")
-
-    async def update_payment_information_for_user(
-        self,
-        body: BillingInfo,
-    ) -> Customer:
-        """This includes billing address, phone, and name.
-
-        This endpoint requires authentication by any Zoo user. It updates the payment information for the authenticated user."""
-
-        url = "{}/user/payment".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.put(
-            url=url,
-            headers=self.client.get_headers(),
-            content=serialize_request_body(body),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return Customer.model_validate(json_data, extra="ignore")
-
-    async def create_payment_information_for_user(
-        self,
-        body: BillingInfo,
-    ) -> Customer:
-        """This includes billing address, phone, and name.
-
-        This endpoint requires authentication by any Zoo user. It creates the payment information for the authenticated user."""
-
-        url = "{}/user/payment".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.post(
-            url=url,
-            headers=self.client.get_headers(),
-            content=serialize_request_body(body),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return Customer.model_validate(json_data, extra="ignore")
-
-    async def delete_payment_information_for_user(
-        self,
-    ):
-        """This includes billing address, phone, and name.
-
-        This endpoint requires authentication by any Zoo user. It deletes the payment information for the authenticated user."""
-
-        url = "{}/user/payment".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.delete(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
-
-    async def get_payment_balance_for_user(
-        self,
-        *,
-        include_total_due: Optional[bool] = None,
-    ) -> CustomerBalance:
-        """This endpoint requires authentication by any Zoo user. It gets the balance information for the authenticated user."""
-
-        url = "{}/user/payment/balance".format(self.client.base_url)
-
-        if include_total_due is not None:
-            url = str(
-                httpx.URL(url).copy_add_param(
-                    "include_total_due", str(include_total_due).lower()
-                )
-            )
-
-        _client = self.client.get_http_client()
-
-        response = await _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return CustomerBalance.model_validate(json_data, extra="ignore")
-
-    async def create_payment_intent_for_user(
-        self,
-    ) -> PaymentIntent:
-        """This endpoint requires authentication by any Zoo user. It creates a new payment intent for the authenticated user."""
-
-        url = "{}/user/payment/intent".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.post(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return PaymentIntent.model_validate(json_data, extra="ignore")
-
-    def list_invoices_for_user(
-        self,
-        *,
-        limit: Optional[int] = None,
-        page_token: Optional[str] = None,
-    ) -> "AsyncPageIterator":
-        """This endpoint requires authentication by any Zoo user. It lists invoices for the authenticated user.
-
-        Returns an async iterator that automatically handles pagination.
-        Iterate over all items across all pages:
-
-            async for item in client.payments.list_invoices_for_user():
-                print(item)
-        """
-
-        from typing import Any, Dict
-
-        from kittycad.pagination import AsyncPageIterator
-
-        # Store path parameters in closure for later use
-
-        # Create arguments dict, filtering out None values
-        kwargs: Dict[str, Any] = {}
-
-        if limit is not None:
-            kwargs["limit"] = limit
-
-        if page_token is not None:
-            kwargs["page_token"] = page_token
-
-        async def fetch_page(**kw):
-            return await self._fetch_page_list_invoices_for_user(**kw)
-
-        # Create the async page iterator
-        return AsyncPageIterator(
-            page_fetcher=fetch_page,
-            initial_kwargs=kwargs,
-        )
-
-    async def _fetch_page_list_invoices_for_user(self, **kwargs) -> InvoiceResultsPage:
-        """Fetch a single result page with its continuation token."""
-        # Build URL with path parameters
-        url = "{}/user/payment/invoices".format(self.client.base_url)
-
-        # Add query parameters
-
-        if "limit" in kwargs and kwargs["limit"] is not None:
-            url = str(httpx.URL(url).copy_add_param("limit", str(kwargs["limit"])))
-
-        if "page_token" in kwargs and kwargs["page_token"] is not None:
-            url = str(
-                httpx.URL(url).copy_add_param("page_token", str(kwargs["page_token"]))
-            )
-
-        # Pagination parameters (limit, page_token) are already handled above as regular query params
-
-        _client = self.client.get_http_client()
-        response = await _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-        # Validate into a Pydantic model (supports BaseModel/RootModel)
-        return InvoiceResultsPage.model_validate(json_data, extra="ignore")
-
-    list_invoices_for_user_page = _fetch_page_list_invoices_for_user
-
-    async def redirect_payment_method_portal_link_for_user(
-        self,
-        *,
-        return_url: Optional[str] = None,
-    ):
-        """If the request is not authenticated, this redirects to website login with a callback back to this endpoint. If authenticated, it creates a fresh hosted Stripe portal session and redirects the browser to it."""
-
-        url = "{}/user/payment/method-portal-link".format(self.client.base_url)
-
-        if return_url is not None:
-            url = str(httpx.URL(url).copy_add_param("return_url", str(return_url)))
-
-        _client = self.client.get_http_client()
-
-        response = await _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
-
-    def list_payment_methods_for_user(
-        self,
-        *,
-        limit: Optional[int] = None,
-        page_token: Optional[str] = None,
-    ) -> "AsyncPageIterator":
-        """This endpoint requires authentication by any Zoo user. It lists payment methods for the authenticated user, with the valid default card first. The response identifies the default card, or null when none is valid.
-
-        Returns an async iterator that automatically handles pagination.
-        Iterate over all items across all pages:
-
-            async for item in client.payments.list_payment_methods_for_user():
-                print(item)
-        """
-
-        from typing import Any, Dict
-
-        from kittycad.pagination import AsyncPageIterator
-
-        # Store path parameters in closure for later use
-
-        # Create arguments dict, filtering out None values
-        kwargs: Dict[str, Any] = {}
-
-        if limit is not None:
-            kwargs["limit"] = limit
-
-        if page_token is not None:
-            kwargs["page_token"] = page_token
-
-        async def fetch_page(**kw):
-            return await self._fetch_page_list_payment_methods_for_user(**kw)
-
-        # Create the async page iterator
-        return AsyncPageIterator(
-            page_fetcher=fetch_page,
-            initial_kwargs=kwargs,
-        )
-
-    async def _fetch_page_list_payment_methods_for_user(
-        self, **kwargs
-    ) -> PaymentMethodResultsPage:
-        """Fetch a single result page with its continuation token."""
-        # Build URL with path parameters
-        url = "{}/user/payment/methods".format(self.client.base_url)
-
-        # Add query parameters
-
-        if "limit" in kwargs and kwargs["limit"] is not None:
-            url = str(httpx.URL(url).copy_add_param("limit", str(kwargs["limit"])))
-
-        if "page_token" in kwargs and kwargs["page_token"] is not None:
-            url = str(
-                httpx.URL(url).copy_add_param("page_token", str(kwargs["page_token"]))
-            )
-
-        # Pagination parameters (limit, page_token) are already handled above as regular query params
-
-        _client = self.client.get_http_client()
-        response = await _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-        # Validate into a Pydantic model (supports BaseModel/RootModel)
-        return PaymentMethodResultsPage.model_validate(json_data, extra="ignore")
-
-    list_payment_methods_for_user_page = _fetch_page_list_payment_methods_for_user
-
-    async def delete_payment_method_for_user(
-        self,
-        id: str,
-    ):
-        """This endpoint requires authentication by any Zoo user. It deletes the specified payment method for the authenticated user."""
-
-        url = "{}/user/payment/methods/{id}".format(self.client.base_url, id=id)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.delete(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
-
-    async def set_default_payment_method_for_user(
-        self,
-        id: str,
-    ):
-        """This endpoint requires authentication by any Zoo user. It sets the default payment method for the authenticated user."""
-
-        url = "{}/user/payment/methods/{id}/default".format(self.client.base_url, id=id)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.post(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
-
-    async def get_user_subscription(
-        self,
-    ) -> ZooProductSubscriptions:
-        """This endpoint requires authentication by any Zoo user. It gets the subscription for the user."""
-
-        url = "{}/user/payment/subscriptions".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
-
-    async def update_user_subscription(
-        self,
-        body: ZooProductSubscriptionsUserRequest,
-    ) -> ZooProductSubscriptions:
-        """This endpoint requires authentication by any Zoo user. It updates the subscription for the user."""
-
-        url = "{}/user/payment/subscriptions".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.put(
-            url=url,
-            headers=self.client.get_headers(),
-            content=serialize_request_body(body),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
-
-    async def create_user_subscription(
-        self,
-        body: ZooProductSubscriptionsUserRequest,
-    ) -> ZooProductSubscriptions:
-        """This endpoint requires authentication by any Zoo user. It creates the subscription for the user."""
-
-        url = "{}/user/payment/subscriptions".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.post(
-            url=url,
-            headers=self.client.get_headers(),
-            content=serialize_request_body(body),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        if not response.content:
-            return None  # type: ignore
-
-        json_data = response.json()
-
-        # Validate into a Pydantic model (works for BaseModel and RootModel)
-        return ZooProductSubscriptions.model_validate(json_data, extra="ignore")
-
-    async def validate_customer_tax_information_for_user(
-        self,
-    ):
-        """This endpoint requires authentication by any Zoo user. It will return an error if the user's information is not valid for automatic tax. Otherwise, it will return an empty successful response."""
-
-        url = "{}/user/payment/tax".format(self.client.base_url)
-
-        _client = self.client.get_http_client()
-
-        response = await _client.get(
-            url=url,
-            headers=self.client.get_headers(),
-        )
-
-        if not response.is_success:
-            from kittycad.response_helpers import raise_for_status
-
-            raise_for_status(response)
-
-        return response.json() if response.content else None
-
-
 class FactoryAPI:
     """API for factory endpoints"""
 
@@ -13216,8 +13588,44 @@ class FactoryAPI:
     def create_org_factory_job_version(
         self,
         job_id: Uuid,
+        body: FactoryRevisionForm,
+        file_attachments: Dict[str, SyncUpload],
     ) -> FactoryJobResponse:
-        """Submit a complete new revision as a current human member of the owning organization."""
+        """Submit a complete new revision as a current human member of the owning organization.
+
+        Examples:
+        ```python
+        from kittycad.models.uuid import Uuid
+        from kittycad.models.factory_revision_form import FactoryRevisionForm
+        from typing import Any
+        from kittycad.models.uuid import Uuid
+        from typing import List
+        from pathlib import Path
+        from typing import Dict
+        from kittycad._io_types import SyncUpload
+        from kittycad.models import FactoryJobResponse
+        from typing import Union, Any, Optional, List, Tuple
+        from kittycad.types import Response
+        def example_create_org_factory_job_version():
+            client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+            result: FactoryJobResponse = client.factory.create_org_factory_job_version(job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+                body=FactoryRevisionForm(
+                fields={"<string>": {}},
+                project_id=Uuid("00000000-0000-4000-8000-000000000001"),
+                removed_files=["<string>"],
+                ),
+                file_attachments={
+                "main.kcl": Path("path/to/main.kcl"),
+                "helper.kcl": Path("path/to/helper.kcl"),
+                })
+
+
+            body: FactoryJobResponse = result
+            print(body)
+
+
+        ```"""
 
         url = "{}/org/factory/jobs/{job_id}/versions".format(
             self.client.base_url, job_id=job_id
@@ -13225,9 +13633,17 @@ class FactoryAPI:
 
         _client = self.client.get_http_client()
 
-        response = _client.post(
+        headers = httpx.Headers(self.client.get_headers())
+
+        headers.pop("Content-Type", None)
+        response = upload_json_multipart(
+            client=_client,
             url=url,
-            headers=self.client.get_headers(),
+            method="POST",
+            json_body=body,
+            filenames_from_keys=True,
+            file_attachments=file_attachments,
+            headers=headers,
         )
 
         if not response.is_success:
@@ -13517,8 +13933,12 @@ class FactoryAPI:
 
     def create_user_factory_job(
         self,
+        body: FactoryIntakeForm,
+        file_attachments: Dict[str, SyncUpload],
     ) -> FactoryJobResponse:
-        """The request is `multipart/form-data`: - one JSON part named `body` (`FactoryIntakeForm`) whose `fields` object holds   intake data (material, finish, quantity, notes, …). Material and finish   are required customer-visible catalog names; all other fields are stored   verbatim so they can be added or renamed without an API change.   The same JSON part requires `shipping_address_revision_id` and `is_expedited`.   First create a delivery address through `/user/addresses` or `/org/addresses`   for the job's owner, then submit its `revision_id`, not its stable card `id`.   All delivery fields except company and street2 are required for Factory.   `is_expedited` is required and accepts booleans or the exact strings "true"/"false".   The job pins that revision without changing billing or following later address-book edits. - one or more file parts (any part name). At least one file is required.
+        """The request is `multipart/form-data`: - one JSON part named `body` (`FactoryIntakeForm`) whose `fields` object holds   intake data (material, finish, quantity, notes, …). Material and finish   are required customer-visible catalog names; all other fields are stored   verbatim so they can be added or renamed without an API change.   The same JSON part requires `shipping_address_revision_id` and `is_expedited`.   First create a delivery address through `/user/addresses` or `/org/addresses`   for the job's owner, then submit its `revision_id`, not its stable card `id`.   All delivery fields except company and street2 are required for Factory.   `is_expedited` is required and accepts booleans or the exact strings "true"/"false".   The job pins that revision without changing billing or following later address-book edits. - uploaded file parts, unless selecting models from a saved Project.
+
+        For an itemized job, put an ordered array named `parts` beside `fields` in the JSON. Each part specifies `path`, `quantity`, `material`, `finish`, optional `notes` and `supporting_files`. Link each supporting PDF by path. Upload STEP or STP files, or supply a `project_id` and select KCL files from one saved Project version. In the latter case each model and PDF also specifies its `project_version_id`. Keep only shared `needed_by` and `notes` in `fields`.
 
         The submitter's identity (email, name, user id) comes from the authenticated account, not the form.
 
@@ -13528,15 +13948,56 @@ class FactoryAPI:
 
         Example request (curl): ``` curl -X POST https://api.zoo.dev/user/factory/jobs \\   -H "Authorization: Bearer $ZOO_API_TOKEN" \\   -F 'body={"fields":{"material":"6061 Aluminum","finish":"Anodized","quantity":10},"shipping_address_revision_id":"00000000-0000-4000-8000-000000000001","is_expedited":false};type=application/json' \\   -F 'file=@bracket.step' ```
 
-        Returns `201` with the created job (`FactoryJobResponse`)."""
+        Returns `201` with the created job (`FactoryJobResponse`).
+
+        Examples:
+        ```python
+        from kittycad.models.factory_intake_form import FactoryIntakeForm
+        from typing import Any
+        from kittycad.models.uuid import Uuid
+        from kittycad.models.uuid import Uuid
+        from pathlib import Path
+        from typing import Dict
+        from kittycad._io_types import SyncUpload
+        from kittycad.models import FactoryJobResponse
+        from typing import Union, Any, Optional, List, Tuple
+        from kittycad.types import Response
+        def example_create_user_factory_job():
+            client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+            result: FactoryJobResponse = client.factory.create_user_factory_job(body=FactoryIntakeForm(
+                fields={},
+                is_expedited=False,
+                project_id=Uuid("00000000-0000-4000-8000-000000000001"),
+                shipping_address_revision_id=Uuid("00000000-0000-4000-8000-000000000001"),
+                ),
+                file_attachments={
+                "main.kcl": Path("path/to/main.kcl"),
+                "helper.kcl": Path("path/to/helper.kcl"),
+                })
+
+
+            body: FactoryJobResponse = result
+            print(body)
+
+
+        ```"""
 
         url = "{}/user/factory/jobs".format(self.client.base_url)
 
         _client = self.client.get_http_client()
 
-        response = _client.post(
+        headers = httpx.Headers(self.client.get_headers())
+
+        headers.pop("Content-Type", None)
+        response = upload_json_multipart(
+            client=_client,
             url=url,
-            headers=self.client.get_headers(),
+            method="POST",
+            json_body=body,
+            filenames_from_keys=True,
+            file_attachments=file_attachments,
+            headers=headers,
         )
 
         if not response.is_success:
@@ -13675,7 +14136,7 @@ class FactoryAPI:
         *,
         use_credits: Optional[bool] = None,
     ) -> FactoryQuoteDetail:
-        """Get your published Factory quote with its current shipping, tax, credits, and checkout total."""
+        """Get your published Factory quote with shipping, tax, and the checkout total."""
 
         url = "{}/user/factory/jobs/{job_id}/quotes/{quote_id}".format(
             self.client.base_url, job_id=job_id, quote_id=quote_id
@@ -13926,8 +14387,44 @@ class FactoryAPI:
     def create_user_factory_job_version(
         self,
         job_id: Uuid,
+        body: FactoryRevisionForm,
+        file_attachments: Dict[str, SyncUpload],
     ) -> FactoryJobResponse:
-        """Submit a complete new revision of a personal Factory job."""
+        """Submit a complete new revision of a personal Factory job.
+
+        Examples:
+        ```python
+        from kittycad.models.uuid import Uuid
+        from kittycad.models.factory_revision_form import FactoryRevisionForm
+        from typing import Any
+        from kittycad.models.uuid import Uuid
+        from typing import List
+        from pathlib import Path
+        from typing import Dict
+        from kittycad._io_types import SyncUpload
+        from kittycad.models import FactoryJobResponse
+        from typing import Union, Any, Optional, List, Tuple
+        from kittycad.types import Response
+        def example_create_user_factory_job_version():
+            client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+            result: FactoryJobResponse = client.factory.create_user_factory_job_version(job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+                body=FactoryRevisionForm(
+                fields={"<string>": {}},
+                project_id=Uuid("00000000-0000-4000-8000-000000000001"),
+                removed_files=["<string>"],
+                ),
+                file_attachments={
+                "main.kcl": Path("path/to/main.kcl"),
+                "helper.kcl": Path("path/to/helper.kcl"),
+                })
+
+
+            body: FactoryJobResponse = result
+            print(body)
+
+
+        ```"""
 
         url = "{}/user/factory/jobs/{job_id}/versions".format(
             self.client.base_url, job_id=job_id
@@ -13935,9 +14432,17 @@ class FactoryAPI:
 
         _client = self.client.get_http_client()
 
-        response = _client.post(
+        headers = httpx.Headers(self.client.get_headers())
+
+        headers.pop("Content-Type", None)
+        response = upload_json_multipart(
+            client=_client,
             url=url,
-            headers=self.client.get_headers(),
+            method="POST",
+            json_body=body,
+            filenames_from_keys=True,
+            file_attachments=file_attachments,
+            headers=headers,
         )
 
         if not response.is_success:
@@ -14606,8 +15111,44 @@ class AsyncFactoryAPI:
     async def create_org_factory_job_version(
         self,
         job_id: Uuid,
+        body: FactoryRevisionForm,
+        file_attachments: Dict[str, SyncUpload],
     ) -> FactoryJobResponse:
-        """Submit a complete new revision as a current human member of the owning organization."""
+        """Submit a complete new revision as a current human member of the owning organization.
+
+        Examples:
+        ```python
+        from kittycad.models.uuid import Uuid
+        from kittycad.models.factory_revision_form import FactoryRevisionForm
+        from typing import Any
+        from kittycad.models.uuid import Uuid
+        from typing import List
+        from pathlib import Path
+        from typing import Dict
+        from kittycad._io_types import SyncUpload
+        from kittycad.models import FactoryJobResponse
+        from typing import Union, Any, Optional, List, Tuple
+        from kittycad.types import Response
+        def example_create_org_factory_job_version():
+            client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+            result: FactoryJobResponse = client.factory.create_org_factory_job_version(job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+                body=FactoryRevisionForm(
+                fields={"<string>": {}},
+                project_id=Uuid("00000000-0000-4000-8000-000000000001"),
+                removed_files=["<string>"],
+                ),
+                file_attachments={
+                "main.kcl": Path("path/to/main.kcl"),
+                "helper.kcl": Path("path/to/helper.kcl"),
+                })
+
+
+            body: FactoryJobResponse = result
+            print(body)
+
+
+        ```"""
 
         url = "{}/org/factory/jobs/{job_id}/versions".format(
             self.client.base_url, job_id=job_id
@@ -14615,9 +15156,17 @@ class AsyncFactoryAPI:
 
         _client = self.client.get_http_client()
 
-        response = await _client.post(
+        headers = httpx.Headers(self.client.get_headers())
+
+        headers.pop("Content-Type", None)
+        response = await upload_json_multipart_async(
+            client=_client,
             url=url,
-            headers=self.client.get_headers(),
+            method="POST",
+            json_body=body,
+            filenames_from_keys=True,
+            file_attachments=file_attachments,
+            headers=headers,
         )
 
         if not response.is_success:
@@ -14907,8 +15456,12 @@ class AsyncFactoryAPI:
 
     async def create_user_factory_job(
         self,
+        body: FactoryIntakeForm,
+        file_attachments: Dict[str, SyncUpload],
     ) -> FactoryJobResponse:
-        """The request is `multipart/form-data`: - one JSON part named `body` (`FactoryIntakeForm`) whose `fields` object holds   intake data (material, finish, quantity, notes, …). Material and finish   are required customer-visible catalog names; all other fields are stored   verbatim so they can be added or renamed without an API change.   The same JSON part requires `shipping_address_revision_id` and `is_expedited`.   First create a delivery address through `/user/addresses` or `/org/addresses`   for the job's owner, then submit its `revision_id`, not its stable card `id`.   All delivery fields except company and street2 are required for Factory.   `is_expedited` is required and accepts booleans or the exact strings "true"/"false".   The job pins that revision without changing billing or following later address-book edits. - one or more file parts (any part name). At least one file is required.
+        """The request is `multipart/form-data`: - one JSON part named `body` (`FactoryIntakeForm`) whose `fields` object holds   intake data (material, finish, quantity, notes, …). Material and finish   are required customer-visible catalog names; all other fields are stored   verbatim so they can be added or renamed without an API change.   The same JSON part requires `shipping_address_revision_id` and `is_expedited`.   First create a delivery address through `/user/addresses` or `/org/addresses`   for the job's owner, then submit its `revision_id`, not its stable card `id`.   All delivery fields except company and street2 are required for Factory.   `is_expedited` is required and accepts booleans or the exact strings "true"/"false".   The job pins that revision without changing billing or following later address-book edits. - uploaded file parts, unless selecting models from a saved Project.
+
+        For an itemized job, put an ordered array named `parts` beside `fields` in the JSON. Each part specifies `path`, `quantity`, `material`, `finish`, optional `notes` and `supporting_files`. Link each supporting PDF by path. Upload STEP or STP files, or supply a `project_id` and select KCL files from one saved Project version. In the latter case each model and PDF also specifies its `project_version_id`. Keep only shared `needed_by` and `notes` in `fields`.
 
         The submitter's identity (email, name, user id) comes from the authenticated account, not the form.
 
@@ -14918,15 +15471,56 @@ class AsyncFactoryAPI:
 
         Example request (curl): ``` curl -X POST https://api.zoo.dev/user/factory/jobs \\   -H "Authorization: Bearer $ZOO_API_TOKEN" \\   -F 'body={"fields":{"material":"6061 Aluminum","finish":"Anodized","quantity":10},"shipping_address_revision_id":"00000000-0000-4000-8000-000000000001","is_expedited":false};type=application/json' \\   -F 'file=@bracket.step' ```
 
-        Returns `201` with the created job (`FactoryJobResponse`)."""
+        Returns `201` with the created job (`FactoryJobResponse`).
+
+        Examples:
+        ```python
+        from kittycad.models.factory_intake_form import FactoryIntakeForm
+        from typing import Any
+        from kittycad.models.uuid import Uuid
+        from kittycad.models.uuid import Uuid
+        from pathlib import Path
+        from typing import Dict
+        from kittycad._io_types import SyncUpload
+        from kittycad.models import FactoryJobResponse
+        from typing import Union, Any, Optional, List, Tuple
+        from kittycad.types import Response
+        def example_create_user_factory_job():
+            client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+            result: FactoryJobResponse = client.factory.create_user_factory_job(body=FactoryIntakeForm(
+                fields={},
+                is_expedited=False,
+                project_id=Uuid("00000000-0000-4000-8000-000000000001"),
+                shipping_address_revision_id=Uuid("00000000-0000-4000-8000-000000000001"),
+                ),
+                file_attachments={
+                "main.kcl": Path("path/to/main.kcl"),
+                "helper.kcl": Path("path/to/helper.kcl"),
+                })
+
+
+            body: FactoryJobResponse = result
+            print(body)
+
+
+        ```"""
 
         url = "{}/user/factory/jobs".format(self.client.base_url)
 
         _client = self.client.get_http_client()
 
-        response = await _client.post(
+        headers = httpx.Headers(self.client.get_headers())
+
+        headers.pop("Content-Type", None)
+        response = await upload_json_multipart_async(
+            client=_client,
             url=url,
-            headers=self.client.get_headers(),
+            method="POST",
+            json_body=body,
+            filenames_from_keys=True,
+            file_attachments=file_attachments,
+            headers=headers,
         )
 
         if not response.is_success:
@@ -15065,7 +15659,7 @@ class AsyncFactoryAPI:
         *,
         use_credits: Optional[bool] = None,
     ) -> FactoryQuoteDetail:
-        """Get your published Factory quote with its current shipping, tax, credits, and checkout total."""
+        """Get your published Factory quote with shipping, tax, and the checkout total."""
 
         url = "{}/user/factory/jobs/{job_id}/quotes/{quote_id}".format(
             self.client.base_url, job_id=job_id, quote_id=quote_id
@@ -15318,8 +15912,44 @@ class AsyncFactoryAPI:
     async def create_user_factory_job_version(
         self,
         job_id: Uuid,
+        body: FactoryRevisionForm,
+        file_attachments: Dict[str, SyncUpload],
     ) -> FactoryJobResponse:
-        """Submit a complete new revision of a personal Factory job."""
+        """Submit a complete new revision of a personal Factory job.
+
+        Examples:
+        ```python
+        from kittycad.models.uuid import Uuid
+        from kittycad.models.factory_revision_form import FactoryRevisionForm
+        from typing import Any
+        from kittycad.models.uuid import Uuid
+        from typing import List
+        from pathlib import Path
+        from typing import Dict
+        from kittycad._io_types import SyncUpload
+        from kittycad.models import FactoryJobResponse
+        from typing import Union, Any, Optional, List, Tuple
+        from kittycad.types import Response
+        def example_create_user_factory_job_version():
+            client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+            result: FactoryJobResponse = client.factory.create_user_factory_job_version(job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+                body=FactoryRevisionForm(
+                fields={"<string>": {}},
+                project_id=Uuid("00000000-0000-4000-8000-000000000001"),
+                removed_files=["<string>"],
+                ),
+                file_attachments={
+                "main.kcl": Path("path/to/main.kcl"),
+                "helper.kcl": Path("path/to/helper.kcl"),
+                })
+
+
+            body: FactoryJobResponse = result
+            print(body)
+
+
+        ```"""
 
         url = "{}/user/factory/jobs/{job_id}/versions".format(
             self.client.base_url, job_id=job_id
@@ -15327,9 +15957,17 @@ class AsyncFactoryAPI:
 
         _client = self.client.get_http_client()
 
-        response = await _client.post(
+        headers = httpx.Headers(self.client.get_headers())
+
+        headers.pop("Content-Type", None)
+        response = await upload_json_multipart_async(
+            client=_client,
             url=url,
-            headers=self.client.get_headers(),
+            method="POST",
+            json_body=body,
+            filenames_from_keys=True,
+            file_attachments=file_attachments,
+            headers=headers,
         )
 
         if not response.is_success:
@@ -16255,10 +16893,19 @@ class ProjectsAPI:
     def get_project(
         self,
         id: Uuid,
+        *,
+        include_scene: Optional[bool] = None,
     ) -> ProjectResponse:
         """Get one of the authenticated user's projects."""
 
         url = "{}/user/projects/{id}".format(self.client.base_url, id=id)
+
+        if include_scene is not None:
+            url = str(
+                httpx.URL(url).copy_add_param(
+                    "include_scene", str(include_scene).lower()
+                )
+            )
 
         _client = self.client.get_http_client()
 
@@ -16286,7 +16933,9 @@ class ProjectsAPI:
         body: UpdateProjectRequest,
         file_attachments: Dict[str, SyncUpload],
     ) -> ProjectResponse:
-        """Content saves use the project's content `revision` as `expected_revision` and preserve its current library assignment and publication state. Omitting `library_id`, setting it to null, or supplying another library ID here does not move the project. Use `PUT /user/projects/{id}/library` with `metadata_revision` for library changes.
+        """An unchanged save returns the current version.
+
+        Content saves use the project's content `revision` as `expected_revision` and preserve its current library assignment and publication state. Omitting `library_id`, setting it to null, or supplying another library ID here does not move the project. Use `PUT /user/projects/{id}/library` with `metadata_revision` for library changes.
 
         Examples:
         ```python
@@ -16873,12 +17522,21 @@ class ProjectsAPI:
         self,
         id: Uuid,
         version_id: Uuid,
+        *,
+        include_scene: Optional[bool] = None,
     ) -> ProjectVersionDetailResponse:
         """Get metadata and files for a single saved project version."""
 
         url = "{}/user/projects/{id}/versions/{version_id}".format(
             self.client.base_url, id=id, version_id=version_id
         )
+
+        if include_scene is not None:
+            url = str(
+                httpx.URL(url).copy_add_param(
+                    "include_scene", str(include_scene).lower()
+                )
+            )
 
         _client = self.client.get_http_client()
 
@@ -17992,10 +18650,19 @@ class AsyncProjectsAPI:
     async def get_project(
         self,
         id: Uuid,
+        *,
+        include_scene: Optional[bool] = None,
     ) -> ProjectResponse:
         """Get one of the authenticated user's projects."""
 
         url = "{}/user/projects/{id}".format(self.client.base_url, id=id)
+
+        if include_scene is not None:
+            url = str(
+                httpx.URL(url).copy_add_param(
+                    "include_scene", str(include_scene).lower()
+                )
+            )
 
         _client = self.client.get_http_client()
 
@@ -18023,7 +18690,9 @@ class AsyncProjectsAPI:
         body: UpdateProjectRequest,
         file_attachments: Dict[str, SyncUpload],
     ) -> ProjectResponse:
-        """Content saves use the project's content `revision` as `expected_revision` and preserve its current library assignment and publication state. Omitting `library_id`, setting it to null, or supplying another library ID here does not move the project. Use `PUT /user/projects/{id}/library` with `metadata_revision` for library changes.
+        """An unchanged save returns the current version.
+
+        Content saves use the project's content `revision` as `expected_revision` and preserve its current library assignment and publication state. Omitting `library_id`, setting it to null, or supplying another library ID here does not move the project. Use `PUT /user/projects/{id}/library` with `metadata_revision` for library changes.
 
         Examples:
         ```python
@@ -18614,12 +19283,21 @@ class AsyncProjectsAPI:
         self,
         id: Uuid,
         version_id: Uuid,
+        *,
+        include_scene: Optional[bool] = None,
     ) -> ProjectVersionDetailResponse:
         """Get metadata and files for a single saved project version."""
 
         url = "{}/user/projects/{id}/versions/{version_id}".format(
             self.client.base_url, id=id, version_id=version_id
         )
+
+        if include_scene is not None:
+            url = str(
+                httpx.URL(url).copy_add_param(
+                    "include_scene", str(include_scene).lower()
+                )
+            )
 
         _client = self.client.get_http_client()
 
@@ -22886,6 +23564,9 @@ class KittyCAD(Client):
         hidden: HiddenAPI - Access to hidden endpoints
 
 
+        payments: PaymentsAPI - Access to payments endpoints
+
+
         executor: ExecutorAPI - Access to executor endpoints
 
 
@@ -22902,9 +23583,6 @@ class KittyCAD(Client):
 
 
         addresses: AddressesAPI - Access to addresses endpoints
-
-
-        payments: PaymentsAPI - Access to payments endpoints
 
 
         factory: FactoryAPI - Access to factory endpoints
@@ -22940,6 +23618,8 @@ class KittyCAD(Client):
 
     hidden: "HiddenAPI"
 
+    payments: "PaymentsAPI"
+
     executor: "ExecutorAPI"
 
     file: "FileAPI"
@@ -22951,8 +23631,6 @@ class KittyCAD(Client):
     orgs: "OrgsAPI"
 
     addresses: "AddressesAPI"
-
-    payments: "PaymentsAPI"
 
     factory: "FactoryAPI"
 
@@ -22995,6 +23673,8 @@ class KittyCAD(Client):
 
         self.hidden: HiddenAPI = HiddenAPI(self)
 
+        self.payments: PaymentsAPI = PaymentsAPI(self)
+
         self.executor: ExecutorAPI = ExecutorAPI(self)
 
         self.file: FileAPI = FileAPI(self)
@@ -23006,8 +23686,6 @@ class KittyCAD(Client):
         self.orgs: OrgsAPI = OrgsAPI(self)
 
         self.addresses: AddressesAPI = AddressesAPI(self)
-
-        self.payments: PaymentsAPI = PaymentsAPI(self)
 
         self.factory: FactoryAPI = FactoryAPI(self)
 
@@ -23054,6 +23732,9 @@ class AsyncKittyCAD(AsyncClient):
         hidden: AsyncHiddenAPI - Access to hidden endpoints
 
 
+        payments: AsyncPaymentsAPI - Access to payments endpoints
+
+
         executor: AsyncExecutorAPI - Access to executor endpoints
 
 
@@ -23070,9 +23751,6 @@ class AsyncKittyCAD(AsyncClient):
 
 
         addresses: AsyncAddressesAPI - Access to addresses endpoints
-
-
-        payments: AsyncPaymentsAPI - Access to payments endpoints
 
 
         factory: AsyncFactoryAPI - Access to factory endpoints
@@ -23108,6 +23786,8 @@ class AsyncKittyCAD(AsyncClient):
 
     hidden: "AsyncHiddenAPI"
 
+    payments: "AsyncPaymentsAPI"
+
     executor: "AsyncExecutorAPI"
 
     file: "AsyncFileAPI"
@@ -23119,8 +23799,6 @@ class AsyncKittyCAD(AsyncClient):
     orgs: "AsyncOrgsAPI"
 
     addresses: "AsyncAddressesAPI"
-
-    payments: "AsyncPaymentsAPI"
 
     factory: "AsyncFactoryAPI"
 
@@ -23163,6 +23841,8 @@ class AsyncKittyCAD(AsyncClient):
 
         self.hidden: AsyncHiddenAPI = AsyncHiddenAPI(self)
 
+        self.payments: AsyncPaymentsAPI = AsyncPaymentsAPI(self)
+
         self.executor: AsyncExecutorAPI = AsyncExecutorAPI(self)
 
         self.file: AsyncFileAPI = AsyncFileAPI(self)
@@ -23174,8 +23854,6 @@ class AsyncKittyCAD(AsyncClient):
         self.orgs: AsyncOrgsAPI = AsyncOrgsAPI(self)
 
         self.addresses: AsyncAddressesAPI = AsyncAddressesAPI(self)
-
-        self.payments: AsyncPaymentsAPI = AsyncPaymentsAPI(self)
 
         self.factory: AsyncFactoryAPI = AsyncFactoryAPI(self)
 

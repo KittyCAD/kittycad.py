@@ -4,6 +4,7 @@ from typing import List, Optional
 from ..models.kcl_project_preview_status import KclProjectPreviewStatus
 from ..models.kcl_project_version_ancestry_status import KclProjectVersionAncestryStatus
 from ..models.project_file_response import ProjectFileResponse
+from ..models.project_scene import ProjectScene
 from ..models.uuid import Uuid
 from .base import KittyCadBaseModel
 
@@ -32,5 +33,7 @@ class ProjectVersionDetailResponse(KittyCadBaseModel):
     preview_url: Optional[str] = None
 
     project_toml_path: str
+
+    scene: Optional[ProjectScene] = None
 
     title: str

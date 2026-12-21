@@ -47,6 +47,7 @@ from .annotation_text_options import AnnotationTextOptions
 from .annotation_type import AnnotationType
 from .announcement import Announcement
 from .announcement_results_page import AnnouncementResultsPage
+from .announcement_video import AnnouncementVideo
 from .api_call_status import ApiCallStatus
 from .api_call_with_price import ApiCallWithPrice
 from .api_call_with_price_results_page import ApiCallWithPriceResultsPage
@@ -67,6 +68,7 @@ from .async_api_call_output import AsyncApiCallOutput
 from .attachment_ref import AttachmentRef
 from .auth_api_key_response import AuthApiKeyResponse
 from .auth_callback import AuthCallback
+from .auto_repurchase import AutoRepurchase
 from .axis import Axis
 from .axis_direction_pair import AxisDirectionPair
 from .base import KittyCadBaseModel
@@ -85,6 +87,14 @@ from .boolean_intersection import BooleanIntersection
 from .boolean_subtract import BooleanSubtract
 from .boolean_union import BooleanUnion
 from .bounding_box import BoundingBox
+from .bundle_approval import BundleApproval
+from .bundle_checkout import BundleCheckout
+from .bundle_offer import BundleOffer
+from .bundle_overview import BundleOverview
+from .bundle_purchase import BundlePurchase
+from .bundle_purchase_status import BundlePurchaseStatus
+from .bundle_quote import BundleQuote
+from .bundle_quote_request import BundleQuoteRequest
 from .cad_design_workflow import CadDesignWorkflow
 from .cad_discovery_source import CadDiscoverySource
 from .cad_experience_level import CadExperienceLevel
@@ -259,15 +269,20 @@ from .factory_customer_job_version_results_page import (
     FactoryCustomerJobVersionResultsPage,
 )
 from .factory_customer_quote import FactoryCustomerQuote
+from .factory_customer_quote_line import FactoryCustomerQuoteLine
+from .factory_intake_form import FactoryIntakeForm
 from .factory_invoice_document import FactoryInvoiceDocument
 from .factory_invoice_line import FactoryInvoiceLine
 from .factory_invoice_summary import FactoryInvoiceSummary
 from .factory_invoice_summary_results_page import FactoryInvoiceSummaryResultsPage
 from .factory_job_response import FactoryJobResponse
+from .factory_part_request import FactoryPartRequest
 from .factory_payment_authorization import FactoryPaymentAuthorization
 from .factory_quote_acceptance import FactoryQuoteAcceptance
 from .factory_quote_detail import FactoryQuoteDetail
 from .factory_quote_preview import FactoryQuotePreview
+from .factory_revision_form import FactoryRevisionForm
+from .factory_supporting_file_request import FactorySupportingFileRequest
 from .failure_web_socket_response import FailureWebSocketResponse
 from .fbx_storage import FbxStorage
 from .feature import Feature
@@ -476,6 +491,7 @@ from .project_library_scope import ProjectLibraryScope
 from .project_points_to_plane import ProjectPointsToPlane
 from .project_publication_info_response import ProjectPublicationInfoResponse
 from .project_response import ProjectResponse
+from .project_scene import ProjectScene
 from .project_semantic_search_match import ProjectSemanticSearchMatch
 from .project_semantic_search_request import ProjectSemanticSearchRequest
 from .project_share_link_response import ProjectShareLinkResponse
@@ -495,6 +511,7 @@ from .projection_curve_geometry import ProjectionCurveGeometry
 from .projection_curve_source import ProjectionCurveSource
 from .projection_curve_visibility import ProjectionCurveVisibility
 from .projection_hidden_line_mode import ProjectionHiddenLineMode
+from .public_bundle_offer import PublicBundleOffer
 from .public_email_marketing_consent_request import PublicEmailMarketingConsentRequest
 from .public_mailing_list_membership_request import PublicMailingListMembershipRequest
 from .public_project_owner_response import PublicProjectOwnerResponse
@@ -514,6 +531,7 @@ from .region_version import RegionVersion
 from .relative_to import RelativeTo
 from .remove_scene_objects import RemoveSceneObjects
 from .rename_project_library_request import RenameProjectLibraryRequest
+from .repurchase_approval import RepurchaseApproval
 from .revolve import Revolve
 from .revolve_about_edge import RevolveAboutEdge
 from .rotation import Rotation
@@ -591,8 +609,12 @@ from .step_presentation import StepPresentation
 from .step_schema import StepSchema
 from .stl_storage import StlStorage
 from .storage_provider import StorageProvider
+from .submitted_inputs import SubmittedInputs
+from .submitted_part import SubmittedPart
 from .subscription_action_type import SubscriptionActionType
 from .subscription_billing_mode import SubscriptionBillingMode
+from .subscription_checkout import SubscriptionCheckout
+from .subscription_checkout_status import SubscriptionCheckoutStatus
 from .subscription_tier_feature import SubscriptionTierFeature
 from .subscription_tier_price import SubscriptionTierPrice
 from .subscription_tier_type import SubscriptionTierType
@@ -600,6 +622,7 @@ from .subscription_training_data_behavior import SubscriptionTrainingDataBehavio
 from .success_web_socket_response import SuccessWebSocketResponse
 from .support_inquiry_type import SupportInquiryType
 from .support_tier import SupportTier
+from .supporting_file import SupportingFile
 from .surface_area import SurfaceArea
 from .surface_blend import SurfaceBlend
 from .surface_created import SurfaceCreated

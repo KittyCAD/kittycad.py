@@ -53,13 +53,17 @@ class OptionModelingCmdBatchReq(KittyCadBaseModel):
 
 
 class OptionPreviewExport(KittyCadBaseModel):
-    """Capture scene geometry at this point in the command stream and return a 3DM export.
+    """Capture scene geometry and return a 3DM export.
+
+    By default, the capture runs at its place in the command stream. With an `execution_id`, it runs at the next eligible batch boundary of that KCL execution.
 
     On success, the server sends a binary MessagePack `export` response with the 3DM file in `resp.data.files`. If the encoded file exceeds `max_bytes`, the server sends a JSON text error with code `preview_too_large`."""
 
     compression: Optional[CompressionType] = None
 
     entity_ids: Optional[List[Uuid]] = []
+
+    execution_id: Optional[Uuid] = None
 
     max_bytes: Optional[int] = None
 
