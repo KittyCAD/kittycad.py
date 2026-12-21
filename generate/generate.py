@@ -334,8 +334,9 @@ def generate_type_and_example_python(
             and "additionalProperties" in schema
             and schema["additionalProperties"] is not False
         ):
+            value_schema = schema["additionalProperties"]
             items_type, items_example, items_imports = generate_type_and_example_python(
-                "", schema["additionalProperties"], data, None, None
+                "", {} if value_schema is True else value_schema, data, None, None
             )
             example_imports = example_imports + items_imports
             parameter_type = "Dict[str, " + items_type + "]"

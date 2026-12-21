@@ -31,7 +31,7 @@ def get_refs(schema: dict) -> List[str]:
                         for ref in schema_refs:
                             if ref not in refs:
                                 refs.append(ref)
-                elif "additionalProperties" in schema:
+                elif isinstance(schema.get("additionalProperties"), dict):
                     schema_refs = get_refs(schema["additionalProperties"])
                     for ref in schema_refs:
                         if ref not in refs:
@@ -395,7 +395,7 @@ def get_type_name(schema: dict) -> str:
                 else:
                     return "List[" + item_type + "]"
         elif schema["type"] == "object":
-            if "additionalProperties" in schema:
+            if isinstance(schema.get("additionalProperties"), dict):
                 item_type = get_type_name(schema["additionalProperties"])
                 return "Dict[str, " + item_type + "]"
             elif "properties" in schema:
