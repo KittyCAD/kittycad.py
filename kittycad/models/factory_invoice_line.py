@@ -1,3 +1,5 @@
+from typing import Optional
+
 from .base import KittyCadBaseModel
 
 
@@ -7,3 +9,7 @@ class FactoryInvoiceLine(KittyCadBaseModel):
     amount_cents: int
 
     description: str
+
+    path: Optional[str] = None
+
+    quantity: Optional[int] = None

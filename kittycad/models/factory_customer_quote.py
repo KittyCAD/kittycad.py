@@ -1,6 +1,7 @@
 import datetime
-from typing import Optional
+from typing import List, Optional
 
+from ..models.factory_customer_quote_line import FactoryCustomerQuoteLine
 from ..models.uuid import Uuid
 from .base import KittyCadBaseModel
 
@@ -25,6 +26,8 @@ class FactoryCustomerQuote(KittyCadBaseModel):
     price_per_part_cents: Optional[int] = None
 
     published_at: datetime.datetime
+
+    quote_lines: Optional[List[FactoryCustomerQuoteLine]] = None
 
     shipping_cents: int
 

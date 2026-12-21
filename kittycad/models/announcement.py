@@ -1,6 +1,7 @@
 import datetime
 from typing import Optional
 
+from ..models.announcement_video import AnnouncementVideo
 from ..models.uuid import Uuid
 from .base import KittyCadBaseModel
 
@@ -21,3 +22,5 @@ class Announcement(KittyCadBaseModel):
     title: str
 
     updated_at: datetime.datetime
+
+    video: Optional[AnnouncementVideo] = None

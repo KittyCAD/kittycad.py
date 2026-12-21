@@ -14,6 +14,10 @@ class FactoryCustomerJobSummary(KittyCadBaseModel):
 
     id: Uuid
 
+    part_count: Optional[int] = None
+
+    project_id: Optional[Uuid] = None
+
     status: str
 
     updated_at: datetime.datetime

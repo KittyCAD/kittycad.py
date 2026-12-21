@@ -6,6 +6,7 @@ from ..models.kcl_project_publication_status import KclProjectPublicationStatus
 from ..models.project_access_response import ProjectAccessResponse
 from ..models.project_file_response import ProjectFileResponse
 from ..models.project_publication_info_response import ProjectPublicationInfoResponse
+from ..models.project_scene import ProjectScene
 from ..models.uuid import Uuid
 from .base import KittyCadBaseModel
 
@@ -42,6 +43,8 @@ class ProjectResponse(KittyCadBaseModel):
     publication_status: KclProjectPublicationStatus
 
     revision: str
+
+    scene: Optional[ProjectScene] = None
 
     title: str
 

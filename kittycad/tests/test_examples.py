@@ -15,6 +15,10 @@ from kittycad.models import (
     ApiTokenWithFullToken,
     AsyncApiCallOutput,
     AuthApiKeyResponse,
+    AutoRepurchase,
+    BundleCheckout,
+    BundleOverview,
+    BundleQuote,
     ClientErrorReportAccepted,
     CodeOutput,
     Conversation,
@@ -73,6 +77,7 @@ from kittycad.models import (
     ProjectSummaryResponse,
     ProjectVersionDetailResponse,
     ProjectVersionSummaryResponse,
+    PublicBundleOffer,
     PublicProjectResponse,
     PublicProjectVoteResponse,
     PurchaseOutcome,
@@ -114,7 +119,10 @@ from kittycad.models.api_token_uuid import ApiTokenUuid
 from kittycad.models.artifact_upload_spec import ArtifactUploadSpec
 from kittycad.models.axis import Axis
 from kittycad.models.axis_direction_pair import AxisDirectionPair
+from kittycad.models.base64data import Base64Data
 from kittycad.models.billing_info import BillingInfo
+from kittycad.models.bundle_approval import BundleApproval
+from kittycad.models.bundle_quote_request import BundleQuoteRequest
 from kittycad.models.client_error_report import ClientErrorReport
 from kittycad.models.code_language import CodeLanguage
 from kittycad.models.code_option import CodeOption
@@ -144,12 +152,18 @@ from kittycad.models.execution_job_input import ExecutionJobInput
 from kittycad.models.execution_job_output import ExecutionJobOutput
 from kittycad.models.execution_job_status import ExecutionJobStatus
 from kittycad.models.execution_log_stream import ExecutionLogStream
+from kittycad.models.factory_intake_form import FactoryIntakeForm
 from kittycad.models.factory_payment_authorization import FactoryPaymentAuthorization
+from kittycad.models.factory_revision_form import FactoryRevisionForm
 from kittycad.models.file_export_format import FileExportFormat
 from kittycad.models.file_import_format import FileImportFormat
 from kittycad.models.id_sort_mode import IdSortMode
-from kittycad.models.idp_metadata_source import IdpMetadataSource, OptionUrl
-from kittycad.models.input_format3d import InputFormat3d, OptionPly
+from kittycad.models.idp_metadata_source import (
+    IdpMetadataSource,
+    OptionBase64EncodedXml,
+    OptionUrl,
+)
+from kittycad.models.input_format3d import InputFormat3d, OptionParasolid
 from kittycad.models.kcl_code_completion_params import KclCodeCompletionParams
 from kittycad.models.kcl_code_completion_request import KclCodeCompletionRequest
 from kittycad.models.kcl_project_library_source import KclProjectLibrarySource
@@ -158,12 +172,14 @@ from kittycad.models.kcl_project_share_link_access_mode import (
 )
 from kittycad.models.kcl_version import KclVersion
 from kittycad.models.lenient_url import LenientUrl
-from kittycad.models.ml_copilot_client_message import OptionProjectContext, OptionUser
-from kittycad.models.ml_copilot_file import MlCopilotFile
+from kittycad.models.ml_copilot_client_command import MlCopilotClientCommand
+from kittycad.models.ml_copilot_client_message import (
+    OptionFetchAttachments,
+    OptionUpdateClientCommandSchema,
+)
 from kittycad.models.ml_copilot_replay_attachment_mode import (
     MlCopilotReplayAttachmentMode,
 )
-from kittycad.models.ml_copilot_tool import MlCopilotTool
 from kittycad.models.ml_feedback import MlFeedback
 from kittycad.models.o_auth2_app_grant_type import OAuth2AppGrantType
 from kittycad.models.org_dataset_source import OrgDatasetSource
@@ -182,14 +198,14 @@ from kittycad.models.public_mailing_list_membership_request import (
     PublicMailingListMembershipRequest,
 )
 from kittycad.models.rename_project_library_request import RenameProjectLibraryRequest
+from kittycad.models.repurchase_approval import RepurchaseApproval
+from kittycad.models.rtc_sdp_type import RtcSdpType
+from kittycad.models.rtc_session_description import RtcSessionDescription
 from kittycad.models.sales_inquiry_type import SalesInquiryType
 from kittycad.models.saml_identity_provider_create import SamlIdentityProviderCreate
-from kittycad.models.selection import OptionSceneByName, Selection
+from kittycad.models.selection import OptionMeshByIndex, Selection
 from kittycad.models.service_account_uuid import ServiceAccountUuid
 from kittycad.models.session_uuid import SessionUuid
-from kittycad.models.source_position import SourcePosition
-from kittycad.models.source_range import SourceRange
-from kittycad.models.source_range_prompt import SourceRangePrompt
 from kittycad.models.stl_storage import StlStorage
 from kittycad.models.storage_provider import StorageProvider
 from kittycad.models.support_inquiry_type import SupportInquiryType
@@ -220,7 +236,7 @@ from kittycad.models.update_user import UpdateUser
 from kittycad.models.user_identifier import UserIdentifier
 from kittycad.models.user_org_role import UserOrgRole
 from kittycad.models.uuid import Uuid
-from kittycad.models.web_socket_request import OptionPing
+from kittycad.models.web_socket_request import OptionSdpOffer
 from kittycad.models.website_sales_form import WebsiteSalesForm
 from kittycad.models.website_support_form import WebsiteSupportForm
 from kittycad.models.zoo_product_subscriptions_org_request import (
@@ -503,6 +519,26 @@ async def test_post_auth_saml_async():
         provider_id=Uuid("00000000-0000-4000-8000-000000000001"),
         body=bytes("some bytes", "utf-8"),
     )
+
+
+@pytest.mark.skip
+def test_get_public_credit_bundles():
+    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+    result: List[PublicBundleOffer] = client.payments.get_public_credit_bundles()
+
+    body: List[PublicBundleOffer] = result
+    print(body)
+
+
+# OR run async
+@pytest.mark.asyncio
+@pytest.mark.skip
+async def test_get_public_credit_bundles_async():
+
+    client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+    result: List[PublicBundleOffer] = await client.payments.get_public_credit_bundles()
 
 
 @pytest.mark.skip
@@ -882,8 +918,8 @@ def test_create_file_conversion_options():
                         ),
                     ),
                     selection=Selection(
-                        OptionSceneByName(
-                            name="<string>",
+                        OptionMeshByIndex(
+                            index=10,
                         )
                     ),
                     storage=StlStorage.ASCII,
@@ -891,7 +927,7 @@ def test_create_file_conversion_options():
                 )
             ),
             src_format=InputFormat3d(
-                OptionPly(
+                OptionParasolid(
                     coords=System(
                         forward=AxisDirectionPair(
                             axis=Axis.Y,
@@ -902,7 +938,7 @@ def test_create_file_conversion_options():
                             direction=Direction.POSITIVE,
                         ),
                     ),
-                    units=UnitLength.CM,
+                    split_closed_faces=False,
                 )
             ),
         ),
@@ -938,8 +974,8 @@ async def test_create_file_conversion_options_async():
                         ),
                     ),
                     selection=Selection(
-                        OptionSceneByName(
-                            name="<string>",
+                        OptionMeshByIndex(
+                            index=10,
                         )
                     ),
                     storage=StlStorage.ASCII,
@@ -947,7 +983,7 @@ async def test_create_file_conversion_options_async():
                 )
             ),
             src_format=InputFormat3d(
-                OptionPly(
+                OptionParasolid(
                     coords=System(
                         forward=AxisDirectionPair(
                             axis=Axis.Y,
@@ -958,7 +994,7 @@ async def test_create_file_conversion_options_async():
                             direction=Direction.POSITIVE,
                         ),
                     ),
-                    units=UnitLength.CM,
+                    split_closed_faces=False,
                 )
             ),
         ),
@@ -2523,7 +2559,16 @@ def test_create_org_factory_job_version():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryJobResponse = client.factory.create_org_factory_job_version(
-        job_id=Uuid("00000000-0000-4000-8000-000000000001")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        body=FactoryRevisionForm(
+            fields={"<string>": {}},
+            project_id=Uuid("00000000-0000-4000-8000-000000000001"),
+            removed_files=["<string>"],
+        ),
+        file_attachments={
+            "main.kcl": Path("path/to/main.kcl"),
+            "helper.kcl": Path("path/to/helper.kcl"),
+        },
     )
 
     body: FactoryJobResponse = result
@@ -2538,7 +2583,16 @@ async def test_create_org_factory_job_version_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryJobResponse = await client.factory.create_org_factory_job_version(
-        job_id=Uuid("00000000-0000-4000-8000-000000000001")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        body=FactoryRevisionForm(
+            fields={"<string>": {}},
+            project_id=Uuid("00000000-0000-4000-8000-000000000001"),
+            removed_files=["<string>"],
+        ),
+        file_attachments={
+            "main.kcl": Path("path/to/main.kcl"),
+            "helper.kcl": Path("path/to/helper.kcl"),
+        },
     )
 
 
@@ -3079,7 +3133,9 @@ async def test_set_default_payment_method_for_org_async():
 def test_get_org_subscription():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: ZooProductSubscriptions = client.payments.get_org_subscription()
+    result: ZooProductSubscriptions = client.payments.get_org_subscription(
+        checkout=None
+    )
 
     body: ZooProductSubscriptions = result
     print(body)
@@ -3092,7 +3148,9 @@ async def test_get_org_subscription_async():
 
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: ZooProductSubscriptions = await client.payments.get_org_subscription()
+    result: ZooProductSubscriptions = await client.payments.get_org_subscription(
+        checkout=None
+    )
 
 
 @pytest.mark.skip
@@ -3293,8 +3351,8 @@ def test_create_org_saml_idp():
         body=SamlIdentityProviderCreate(
             idp_entity_id="<string>",
             idp_metadata_source=IdpMetadataSource(
-                OptionUrl(
-                    url="<string>",
+                OptionBase64EncodedXml(
+                    data=Base64Data(b"<bytes>"),
                 )
             ),
             technical_contact_email="<string>",
@@ -3316,8 +3374,8 @@ async def test_create_org_saml_idp_async():
         body=SamlIdentityProviderCreate(
             idp_entity_id="<string>",
             idp_metadata_source=IdpMetadataSource(
-                OptionUrl(
-                    url="<string>",
+                OptionBase64EncodedXml(
+                    data=Base64Data(b"<bytes>"),
                 )
             ),
             technical_contact_email="<string>",
@@ -4570,6 +4628,149 @@ async def test_remove_user_avatar_async():
 
 
 @pytest.mark.skip
+def test_revoke_user_bundle_repurchase():
+    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+    client.payments.revoke_user_bundle_repurchase(
+        authorization_id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
+
+
+# OR run async
+@pytest.mark.asyncio
+@pytest.mark.skip
+async def test_revoke_user_bundle_repurchase_async():
+
+    client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+    await client.payments.revoke_user_bundle_repurchase(
+        authorization_id=Uuid("00000000-0000-4000-8000-000000000001")
+    )
+
+
+@pytest.mark.skip
+def test_authorize_user_bundle_repurchase():
+    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+    result: AutoRepurchase = client.payments.authorize_user_bundle_repurchase(
+        body=RepurchaseApproval(
+            accept_automatic_charges=False,
+            approved_quote_id=Uuid("00000000-0000-4000-8000-000000000001"),
+            authorization_id=Uuid("00000000-0000-4000-8000-000000000001"),
+            expected_payment_method_id="<string>",
+            maximum_total_cents=10,
+            period_limit_cents=10,
+            terms_version=10,
+        )
+    )
+
+    body: AutoRepurchase = result
+    print(body)
+
+
+# OR run async
+@pytest.mark.asyncio
+@pytest.mark.skip
+async def test_authorize_user_bundle_repurchase_async():
+
+    client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+    result: AutoRepurchase = await client.payments.authorize_user_bundle_repurchase(
+        body=RepurchaseApproval(
+            accept_automatic_charges=False,
+            approved_quote_id=Uuid("00000000-0000-4000-8000-000000000001"),
+            authorization_id=Uuid("00000000-0000-4000-8000-000000000001"),
+            expected_payment_method_id="<string>",
+            maximum_total_cents=10,
+            period_limit_cents=10,
+            terms_version=10,
+        )
+    )
+
+
+@pytest.mark.skip
+def test_purchase_user_bundle():
+    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+    result: BundleCheckout = client.payments.purchase_user_bundle(
+        body=BundleApproval(
+            accept_prepaid_billing=False,
+            authorized_amount_cents=10,
+            expected_payment_method_id="<string>",
+            quote_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        )
+    )
+
+    body: BundleCheckout = result
+    print(body)
+
+
+# OR run async
+@pytest.mark.asyncio
+@pytest.mark.skip
+async def test_purchase_user_bundle_async():
+
+    client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+    result: BundleCheckout = await client.payments.purchase_user_bundle(
+        body=BundleApproval(
+            accept_prepaid_billing=False,
+            authorized_amount_cents=10,
+            expected_payment_method_id="<string>",
+            quote_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        )
+    )
+
+
+@pytest.mark.skip
+def test_quote_user_bundle():
+    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+    result: BundleQuote = client.payments.quote_user_bundle(
+        body=BundleQuoteRequest(
+            bundle_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        )
+    )
+
+    body: BundleQuote = result
+    print(body)
+
+
+# OR run async
+@pytest.mark.asyncio
+@pytest.mark.skip
+async def test_quote_user_bundle_async():
+
+    client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+    result: BundleQuote = await client.payments.quote_user_bundle(
+        body=BundleQuoteRequest(
+            bundle_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        )
+    )
+
+
+@pytest.mark.skip
+def test_get_user_bundles():
+    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+    result: BundleOverview = client.payments.get_user_bundles()
+
+    body: BundleOverview = result
+    print(body)
+
+
+# OR run async
+@pytest.mark.asyncio
+@pytest.mark.skip
+async def test_get_user_bundles_async():
+
+    client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+    result: BundleOverview = await client.payments.get_user_bundles()
+
+
+@pytest.mark.skip
 def test_reset_user_usage_collection_threshold():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
@@ -4893,7 +5094,18 @@ async def test_list_user_factory_jobs_async():
 def test_create_user_factory_job():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: FactoryJobResponse = client.factory.create_user_factory_job()
+    result: FactoryJobResponse = client.factory.create_user_factory_job(
+        body=FactoryIntakeForm(
+            fields={},
+            is_expedited=False,
+            project_id=Uuid("00000000-0000-4000-8000-000000000001"),
+            shipping_address_revision_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        ),
+        file_attachments={
+            "main.kcl": Path("path/to/main.kcl"),
+            "helper.kcl": Path("path/to/helper.kcl"),
+        },
+    )
 
     body: FactoryJobResponse = result
     print(body)
@@ -4906,7 +5118,18 @@ async def test_create_user_factory_job_async():
 
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: FactoryJobResponse = await client.factory.create_user_factory_job()
+    result: FactoryJobResponse = await client.factory.create_user_factory_job(
+        body=FactoryIntakeForm(
+            fields={},
+            is_expedited=False,
+            project_id=Uuid("00000000-0000-4000-8000-000000000001"),
+            shipping_address_revision_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        ),
+        file_attachments={
+            "main.kcl": Path("path/to/main.kcl"),
+            "helper.kcl": Path("path/to/helper.kcl"),
+        },
+    )
 
 
 @pytest.mark.skip
@@ -5167,7 +5390,16 @@ def test_create_user_factory_job_version():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryJobResponse = client.factory.create_user_factory_job_version(
-        job_id=Uuid("00000000-0000-4000-8000-000000000001")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        body=FactoryRevisionForm(
+            fields={"<string>": {}},
+            project_id=Uuid("00000000-0000-4000-8000-000000000001"),
+            removed_files=["<string>"],
+        ),
+        file_attachments={
+            "main.kcl": Path("path/to/main.kcl"),
+            "helper.kcl": Path("path/to/helper.kcl"),
+        },
     )
 
     body: FactoryJobResponse = result
@@ -5182,7 +5414,16 @@ async def test_create_user_factory_job_version_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: FactoryJobResponse = await client.factory.create_user_factory_job_version(
-        job_id=Uuid("00000000-0000-4000-8000-000000000001")
+        job_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        body=FactoryRevisionForm(
+            fields={"<string>": {}},
+            project_id=Uuid("00000000-0000-4000-8000-000000000001"),
+            removed_files=["<string>"],
+        ),
+        file_attachments={
+            "main.kcl": Path("path/to/main.kcl"),
+            "helper.kcl": Path("path/to/helper.kcl"),
+        },
     )
 
 
@@ -5672,7 +5913,9 @@ async def test_set_default_payment_method_for_user_async():
 def test_get_user_subscription():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: ZooProductSubscriptions = client.payments.get_user_subscription()
+    result: ZooProductSubscriptions = client.payments.get_user_subscription(
+        checkout=None
+    )
 
     body: ZooProductSubscriptions = result
     print(body)
@@ -5685,7 +5928,9 @@ async def test_get_user_subscription_async():
 
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
-    result: ZooProductSubscriptions = await client.payments.get_user_subscription()
+    result: ZooProductSubscriptions = await client.payments.get_user_subscription(
+        checkout=None
+    )
 
 
 @pytest.mark.skip
@@ -6038,7 +6283,7 @@ def test_get_project():
     client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ProjectResponse = client.projects.get_project(
-        id=Uuid("00000000-0000-4000-8000-000000000001")
+        id=Uuid("00000000-0000-4000-8000-000000000001"), include_scene=False
     )
 
     body: ProjectResponse = result
@@ -6053,7 +6298,7 @@ async def test_get_project_async():
     client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
     result: ProjectResponse = await client.projects.get_project(
-        id=Uuid("00000000-0000-4000-8000-000000000001")
+        id=Uuid("00000000-0000-4000-8000-000000000001"), include_scene=False
     )
 
 
@@ -6406,6 +6651,7 @@ def test_get_project_version():
     result: ProjectVersionDetailResponse = client.projects.get_project_version(
         id=Uuid("00000000-0000-4000-8000-000000000001"),
         version_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        include_scene=False,
     )
 
     body: ProjectVersionDetailResponse = result
@@ -6422,6 +6668,7 @@ async def test_get_project_version_async():
     result: ProjectVersionDetailResponse = await client.projects.get_project_version(
         id=Uuid("00000000-0000-4000-8000-000000000001"),
         version_id=Uuid("00000000-0000-4000-8000-000000000001"),
+        include_scene=False,
     )
 
 
@@ -7126,32 +7373,11 @@ def test_ml_copilot_ws():
         # Send a message.
         websocket.send(
             MlCopilotClientMessage(
-                OptionUser(
-                    additional_files=[
-                        MlCopilotFile(
-                            data=b"<bytes>",
-                            mimetype="<string>",
-                            name="<string>",
-                        )
-                    ],
-                    content="<string>",
-                    current_files={"<string>": b"<bytes>"},
-                    forced_tools=[MlCopilotTool.EDIT_KCL_CODE],
-                    source_ranges=[
-                        SourceRangePrompt(
-                            prompt="<string>",
-                            range=SourceRange(
-                                end=SourcePosition(
-                                    column=10,
-                                    line=10,
-                                ),
-                                start=SourcePosition(
-                                    column=10,
-                                    line=10,
-                                ),
-                            ),
-                        )
-                    ],
+                OptionFetchAttachments(
+                    indices=[10],
+                    prompt_id=Uuid("00000000-0000-4000-8000-000000000001"),
+                    seq=10,
+                    supports_attachments_error=False,
                 )
             )
         )
@@ -7197,8 +7423,17 @@ def test_ml_reasoning_ws():
         # Send a message.
         websocket.send(
             MlCopilotClientMessage(
-                OptionProjectContext(
-                    current_files={"<string>": b"<bytes>"},
+                OptionUpdateClientCommandSchema(
+                    commands=[
+                        MlCopilotClientCommand(
+                            description="<string>",
+                            id="<string>",
+                            input_schema={},
+                            title="<string>",
+                        )
+                    ],
+                    protocol_version=10,
+                    revision=10,
                 )
             )
         )
@@ -7250,7 +7485,16 @@ def test_modeling_commands_ws():
         pr=None,
     ) as websocket:
         # Send a message.
-        websocket.send(WebSocketRequest(OptionPing()))
+        websocket.send(
+            WebSocketRequest(
+                OptionSdpOffer(
+                    offer=RtcSessionDescription(
+                        sdp="<string>",
+                        type=RtcSdpType.UNSPECIFIED,
+                    ),
+                )
+            )
+        )
 
         # Get a message.
         message = websocket.recv()
