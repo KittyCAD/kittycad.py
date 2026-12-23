@@ -2065,6 +2065,22 @@
   },
   {
     "op": "add",
+    "path": "/paths/~1user~1zookeeper~1simulation-permission/get/x-python",
+    "value": {
+      "example": "from kittycad.models import SimulationPermissionSettings\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_get_simulation_permission():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: SimulationPermissionSettings = client.ml.get_simulation_permission()\n\n\n    body: SimulationPermissionSettings = result\n    print(body)\n\n",
+      "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.ml"
+    }
+  },
+  {
+    "op": "add",
+    "path": "/paths/~1user~1zookeeper~1simulation-permission/put/x-python",
+    "value": {
+      "example": "from kittycad.models.simulation_permission import SimulationPermission\nfrom kittycad.models import SimulationPermissionSettings\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_set_simulation_permission():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: SimulationPermissionSettings = client.ml.set_simulation_permission(body=SimulationPermissionSettings(\n        permission=SimulationPermission.ASK,\n        version=10,\n        ))\n\n\n    body: SimulationPermissionSettings = result\n    print(body)\n\n",
+      "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.ml"
+    }
+  },
+  {
+    "op": "add",
     "path": "/paths/~1website~1email-marketing-consent~1request/put/x-python",
     "value": {
       "example": "from kittycad.models.public_email_marketing_consent_request import PublicEmailMarketingConsentRequest\ndef example_put_public_email_marketing_consent_request():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    client.users.put_public_email_marketing_consent_request(body=PublicEmailMarketingConsentRequest(\n        email=\"<string>\",\n        ))\n\n",

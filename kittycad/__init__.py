@@ -234,6 +234,7 @@ from .models.service_account_uuid import ServiceAccountUuid
 from .models.session import Session
 from .models.session_uuid import SessionUuid
 from .models.shortlink_results_page import ShortlinkResultsPage
+from .models.simulation_permission_settings import SimulationPermissionSettings
 from .models.text_to_cad_response import TextToCadResponse
 from .models.text_to_cad_response_results_page import TextToCadResponseResultsPage
 from .models.token_revoke_request_form import TokenRevokeRequestForm
@@ -7165,6 +7166,62 @@ class MlAPI:
 
         return response.json() if response.content else None
 
+    def get_simulation_permission(
+        self,
+    ) -> SimulationPermissionSettings:
+        """Get the signed-in user's simulation permission."""
+
+        url = "{}/user/zookeeper/simulation-permission".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return SimulationPermissionSettings.model_validate(json_data, extra="ignore")
+
+    def set_simulation_permission(
+        self,
+        body: SimulationPermissionSettings,
+    ) -> SimulationPermissionSettings:
+        """Send the version from the last read or save. A stale version returns 409."""
+
+        url = "{}/user/zookeeper/simulation-permission".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = _client.put(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return SimulationPermissionSettings.model_validate(json_data, extra="ignore")
+
     def ml_copilot_ws(
         self,
         replay: Optional[bool] = None,
@@ -7669,6 +7726,62 @@ class AsyncMlAPI:
             raise_for_status(response)
 
         return response.json() if response.content else None
+
+    async def get_simulation_permission(
+        self,
+    ) -> SimulationPermissionSettings:
+        """Get the signed-in user's simulation permission."""
+
+        url = "{}/user/zookeeper/simulation-permission".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.get(
+            url=url,
+            headers=self.client.get_headers(),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return SimulationPermissionSettings.model_validate(json_data, extra="ignore")
+
+    async def set_simulation_permission(
+        self,
+        body: SimulationPermissionSettings,
+    ) -> SimulationPermissionSettings:
+        """Send the version from the last read or save. A stale version returns 409."""
+
+        url = "{}/user/zookeeper/simulation-permission".format(self.client.base_url)
+
+        _client = self.client.get_http_client()
+
+        response = await _client.put(
+            url=url,
+            headers=self.client.get_headers(),
+            content=serialize_request_body(body),
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return SimulationPermissionSettings.model_validate(json_data, extra="ignore")
 
     async def ml_copilot_ws(
         self,
@@ -13938,7 +14051,7 @@ class FactoryAPI:
     ) -> FactoryJobResponse:
         """The request is `multipart/form-data`: - one JSON part named `body` (`FactoryIntakeForm`) whose `fields` object holds   intake data (material, finish, quantity, notes, …). Material and finish   are required customer-visible catalog names; all other fields are stored   verbatim so they can be added or renamed without an API change.   The same JSON part requires `shipping_address_revision_id` and `is_expedited`.   First create a delivery address through `/user/addresses` or `/org/addresses`   for the job's owner, then submit its `revision_id`, not its stable card `id`.   All delivery fields except company and street2 are required for Factory.   `is_expedited` is required and accepts booleans or the exact strings "true"/"false".   The job pins that revision without changing billing or following later address-book edits. - uploaded file parts, unless selecting models from a saved Project.
 
-        For an itemized job, put an ordered array named `parts` beside `fields` in the JSON. Each part specifies `path`, `quantity`, `material`, `finish`, optional `notes` and `supporting_files`. Link each supporting PDF by path. Upload STEP or STP files, or supply a `project_id` and select KCL files from one saved Project version. In the latter case each model and PDF also specifies its `project_version_id`. Keep only shared `needed_by` and `notes` in `fields`.
+        For an itemized job, put an ordered array named `parts` beside `fields` in the JSON. Each part specifies `path`, `quantity`, `material`, `finish`, optional `notes` and `supporting_files`. Link each supporting PDF by path. Upload STEP or STP files, or supply a `project_id` and select any mix of KCL, STEP, and STP models from one saved Project version. In the latter case each model and PDF also specifies its `project_version_id`. Keep only shared `needed_by` and `notes` in `fields`.
 
         The submitter's identity (email, name, user id) comes from the authenticated account, not the form.
 
@@ -15461,7 +15574,7 @@ class AsyncFactoryAPI:
     ) -> FactoryJobResponse:
         """The request is `multipart/form-data`: - one JSON part named `body` (`FactoryIntakeForm`) whose `fields` object holds   intake data (material, finish, quantity, notes, …). Material and finish   are required customer-visible catalog names; all other fields are stored   verbatim so they can be added or renamed without an API change.   The same JSON part requires `shipping_address_revision_id` and `is_expedited`.   First create a delivery address through `/user/addresses` or `/org/addresses`   for the job's owner, then submit its `revision_id`, not its stable card `id`.   All delivery fields except company and street2 are required for Factory.   `is_expedited` is required and accepts booleans or the exact strings "true"/"false".   The job pins that revision without changing billing or following later address-book edits. - uploaded file parts, unless selecting models from a saved Project.
 
-        For an itemized job, put an ordered array named `parts` beside `fields` in the JSON. Each part specifies `path`, `quantity`, `material`, `finish`, optional `notes` and `supporting_files`. Link each supporting PDF by path. Upload STEP or STP files, or supply a `project_id` and select KCL files from one saved Project version. In the latter case each model and PDF also specifies its `project_version_id`. Keep only shared `needed_by` and `notes` in `fields`.
+        For an itemized job, put an ordered array named `parts` beside `fields` in the JSON. Each part specifies `path`, `quantity`, `material`, `finish`, optional `notes` and `supporting_files`. Link each supporting PDF by path. Upload STEP or STP files, or supply a `project_id` and select any mix of KCL, STEP, and STP models from one saved Project version. In the latter case each model and PDF also specifies its `project_version_id`. Keep only shared `needed_by` and `notes` in `fields`.
 
         The submitter's identity (email, name, user id) comes from the authenticated account, not the form.
 

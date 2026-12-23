@@ -85,6 +85,7 @@ from kittycad.models import (
     ServiceAccount,
     Session,
     Shortlink,
+    SimulationPermissionSettings,
     TextToCadResponse,
     UnitAngleConversion,
     UnitAreaConversion,
@@ -206,6 +207,7 @@ from kittycad.models.saml_identity_provider_create import SamlIdentityProviderCr
 from kittycad.models.selection import OptionMeshByIndex, Selection
 from kittycad.models.service_account_uuid import ServiceAccountUuid
 from kittycad.models.session_uuid import SessionUuid
+from kittycad.models.simulation_permission import SimulationPermission
 from kittycad.models.stl_storage import StlStorage
 from kittycad.models.storage_provider import StorageProvider
 from kittycad.models.support_inquiry_type import SupportInquiryType
@@ -7084,6 +7086,56 @@ async def test_create_text_to_cad_part_feedback_async():
 
     await client.ml.create_text_to_cad_part_feedback(
         id=Uuid("00000000-0000-4000-8000-000000000001"), feedback=MlFeedback.THUMBS_UP
+    )
+
+
+@pytest.mark.skip
+def test_get_simulation_permission():
+    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+    result: SimulationPermissionSettings = client.ml.get_simulation_permission()
+
+    body: SimulationPermissionSettings = result
+    print(body)
+
+
+# OR run async
+@pytest.mark.asyncio
+@pytest.mark.skip
+async def test_get_simulation_permission_async():
+
+    client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+    result: SimulationPermissionSettings = await client.ml.get_simulation_permission()
+
+
+@pytest.mark.skip
+def test_set_simulation_permission():
+    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+    result: SimulationPermissionSettings = client.ml.set_simulation_permission(
+        body=SimulationPermissionSettings(
+            permission=SimulationPermission.ASK,
+            version=10,
+        )
+    )
+
+    body: SimulationPermissionSettings = result
+    print(body)
+
+
+# OR run async
+@pytest.mark.asyncio
+@pytest.mark.skip
+async def test_set_simulation_permission_async():
+
+    client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+    result: SimulationPermissionSettings = await client.ml.set_simulation_permission(
+        body=SimulationPermissionSettings(
+            permission=SimulationPermission.ASK,
+            version=10,
+        )
     )
 
 
