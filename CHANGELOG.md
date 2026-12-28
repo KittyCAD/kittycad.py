@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## v1.15.0
+
+### Added
+
+- Submit Factory jobs with CAD files or saved Studio models. Set material,
+  finish, quantity, and supporting files for each part.
+- Read submitted parts from a job version and inspect `quote_lines` for
+  per-part prices or reasons a part could not be quoted.
+- List, quote, and purchase credit bundles and authorize automatic repurchases.
+- Pass `checkout` to `get_user_subscription` or `get_org_subscription` to
+  check the status of a subscription checkout.
+- Pass `include_scene=True` to `get_project` or `get_project_version` to
+  retrieve saved scene metadata.
+- Set `execution_id` on a `preview_export` WebSocket request to capture a
+  3DM preview at the next eligible batch boundary of a KCL execution.
+- Read video and cover image URLs from `Announcement.video`.
+
+### Fixed
+
+- Handle free-form OpenAPI objects with `additionalProperties: true` during
+  SDK generation.
+
+### Migration
+
+- Pass `body` and `file_attachments` to `client.factory.create_user_factory_job`
+  using a `FactoryIntakeForm` and a dictionary mapping filenames to uploads.
+  For `create_user_factory_job_version` and `create_org_factory_job_version`,
+  pass `job_id`, a `FactoryRevisionForm` as `body`, and only new or replacement
+  files. Use `file_attachments={}` when no files need uploading.
+- Remove references to `Feature.EXECUTION_JOBS`, `Feature.HOSTED_MCP`,
+  `Feature.ZDS_PROJECT_SHELL_REFACTOR`, and `Feature.ZOOKEEPER_KCL_MIGRATION`.
+
 ## v1.14.0
 
 ### Added
