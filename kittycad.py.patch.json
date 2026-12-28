@@ -659,7 +659,7 @@
     "op": "add",
     "path": "/paths/~1org~1factory~1jobs~1{job_id}~1versions/post/x-python",
     "value": {
-      "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models.factory_revision_form import FactoryRevisionForm\nfrom typing import Any\nfrom kittycad.models.uuid import Uuid\nfrom typing import List\nfrom pathlib import Path\nfrom typing import Dict\nfrom kittycad._io_types import SyncUpload\nfrom kittycad.models import FactoryJobResponse\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_create_org_factory_job_version():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: FactoryJobResponse = client.factory.create_org_factory_job_version(job_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        body=FactoryRevisionForm(\n        fields={\"<string>\": {}},\n        project_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        removed_files=[\"<string>\"],\n        ),\n        file_attachments={\n        \"main.kcl\": Path(\"path/to/main.kcl\"),\n        \"helper.kcl\": Path(\"path/to/helper.kcl\"),\n        })\n\n\n    body: FactoryJobResponse = result\n    print(body)\n\n",
+      "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models.factory_revision_form import FactoryRevisionForm\nfrom kittycad.models.uuid import Uuid\nfrom typing import Any\nfrom kittycad.models.uuid import Uuid\nfrom typing import List\nfrom pathlib import Path\nfrom typing import Dict\nfrom kittycad._io_types import SyncUpload\nfrom kittycad.models import FactoryJobResponse\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_create_org_factory_job_version():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: FactoryJobResponse = client.factory.create_org_factory_job_version(job_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        body=FactoryRevisionForm(\n        expected_version_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        fields={\"<string>\": {}},\n        project_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        removed_files=[\"<string>\"],\n        ),\n        file_attachments={\n        \"main.kcl\": Path(\"path/to/main.kcl\"),\n        \"helper.kcl\": Path(\"path/to/helper.kcl\"),\n        })\n\n\n    body: FactoryJobResponse = result\n    print(body)\n\n",
       "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.factory"
     }
   },
@@ -1547,7 +1547,7 @@
     "op": "add",
     "path": "/paths/~1user~1factory~1jobs~1{job_id}~1versions/post/x-python",
     "value": {
-      "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models.factory_revision_form import FactoryRevisionForm\nfrom typing import Any\nfrom kittycad.models.uuid import Uuid\nfrom typing import List\nfrom pathlib import Path\nfrom typing import Dict\nfrom kittycad._io_types import SyncUpload\nfrom kittycad.models import FactoryJobResponse\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_create_user_factory_job_version():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: FactoryJobResponse = client.factory.create_user_factory_job_version(job_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        body=FactoryRevisionForm(\n        fields={\"<string>\": {}},\n        project_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        removed_files=[\"<string>\"],\n        ),\n        file_attachments={\n        \"main.kcl\": Path(\"path/to/main.kcl\"),\n        \"helper.kcl\": Path(\"path/to/helper.kcl\"),\n        })\n\n\n    body: FactoryJobResponse = result\n    print(body)\n\n",
+      "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models.factory_revision_form import FactoryRevisionForm\nfrom kittycad.models.uuid import Uuid\nfrom typing import Any\nfrom kittycad.models.uuid import Uuid\nfrom typing import List\nfrom pathlib import Path\nfrom typing import Dict\nfrom kittycad._io_types import SyncUpload\nfrom kittycad.models import FactoryJobResponse\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_create_user_factory_job_version():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: FactoryJobResponse = client.factory.create_user_factory_job_version(job_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        body=FactoryRevisionForm(\n        expected_version_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        fields={\"<string>\": {}},\n        project_id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        removed_files=[\"<string>\"],\n        ),\n        file_attachments={\n        \"main.kcl\": Path(\"path/to/main.kcl\"),\n        \"helper.kcl\": Path(\"path/to/helper.kcl\"),\n        })\n\n\n    body: FactoryJobResponse = result\n    print(body)\n\n",
       "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.factory"
     }
   },
@@ -2060,6 +2060,22 @@
     "path": "/paths/~1user~1text-to-cad~1{id}/post/x-python",
     "value": {
       "example": "from kittycad.models.uuid import Uuid\nfrom kittycad.models.ml_feedback import MlFeedback\ndef example_create_text_to_cad_part_feedback():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    client.ml.create_text_to_cad_part_feedback(id=Uuid(\"00000000-0000-4000-8000-000000000001\"),\n        feedback=MlFeedback.THUMBS_UP)\n\n",
+      "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.ml"
+    }
+  },
+  {
+    "op": "add",
+    "path": "/paths/~1user~1zookeeper~1simulation-permission/get/x-python",
+    "value": {
+      "example": "from kittycad.models import SimulationPermissionSettings\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_get_simulation_permission():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: SimulationPermissionSettings = client.ml.get_simulation_permission()\n\n\n    body: SimulationPermissionSettings = result\n    print(body)\n\n",
+      "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.ml"
+    }
+  },
+  {
+    "op": "add",
+    "path": "/paths/~1user~1zookeeper~1simulation-permission/put/x-python",
+    "value": {
+      "example": "from kittycad.models.simulation_permission import SimulationPermission\nfrom kittycad.models import SimulationPermissionSettings\nfrom typing import Union, Any, Optional, List, Tuple\nfrom kittycad.types import Response\ndef example_set_simulation_permission():\n    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable\n\n    result: SimulationPermissionSettings = client.ml.set_simulation_permission(body=SimulationPermissionSettings(\n        permission=SimulationPermission.ASK,\n        version=10,\n        ))\n\n\n    body: SimulationPermissionSettings = result\n    print(body)\n\n",
       "libDocsLink": "https://python.api.docs.zoo.dev/_autosummary/kittycad.KittyCAD.html#kittycad.KittyCAD.ml"
     }
   },

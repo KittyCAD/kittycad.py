@@ -578,6 +578,8 @@ from .set_tool import SetTool
 from .shortlink import Shortlink
 from .shortlink_results_page import ShortlinkResultsPage
 from .side_face import SideFace
+from .simulation_permission import SimulationPermission
+from .simulation_permission_settings import SimulationPermissionSettings
 from .sketch_get_info import SketchGetInfo
 from .sketch_mode_disable import SketchModeDisable
 from .solid2d_add_hole import Solid2dAddHole

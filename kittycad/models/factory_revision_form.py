@@ -8,6 +8,8 @@ from .base import KittyCadBaseModel
 class FactoryRevisionForm(KittyCadBaseModel):
     """Staged customer-facing changes submitted as the JSON multipart part named `body`."""
 
+    expected_version_id: Optional[Uuid] = None
+
     fields: Optional[Dict[str, Any]] = {}
 
     parts: Optional[List[FactoryPartRequest]] = None
