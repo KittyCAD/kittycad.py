@@ -131,10 +131,12 @@ from .models.factory_payment_authorization import FactoryPaymentAuthorization
 from .models.factory_quote_acceptance import FactoryQuoteAcceptance
 from .models.factory_quote_detail import FactoryQuoteDetail
 from .models.factory_revision_form import FactoryRevisionForm
+from .models.feature_report import FeatureReport
 from .models.file_bounding_box import FileBoundingBox
 from .models.file_center_of_mass import FileCenterOfMass
 from .models.file_conversion import FileConversion
 from .models.file_density import FileDensity
+from .models.file_dfm_feature_report_format import FileDfmFeatureReportFormat
 from .models.file_export_format import FileExportFormat
 from .models.file_import_format import FileImportFormat
 from .models.file_mass import FileMass
@@ -5881,7 +5883,7 @@ class FileAPI:
         Examples:
         ```python
         from kittycad.models.conversion_params import ConversionParams
-        from kittycad.models.output_format3d import OptionStl
+        from kittycad.models.output_format3d import OptionStep
         from kittycad.models.system import System
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
@@ -5889,12 +5891,20 @@ class FileAPI:
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
         from kittycad.models.direction import Direction
-        from kittycad.models.selection import OptionMeshByIndex
-        from kittycad.models.selection import Selection
-        from kittycad.models.stl_storage import StlStorage
+        from kittycad.models.step_presentation import StepPresentation
+        from kittycad.models.step_schema import StepSchema
         from kittycad.models.unit_length import UnitLength
+        from kittycad.models.named_view import NamedView
+        from kittycad.models.visibility import Visibility
+        from kittycad.models.modeling_cmd_id import ModelingCmdId
+        from typing import List
+        from kittycad.models.projection import OptionOrthographic
+        from kittycad.models.projection import Projection
+        from kittycad.models.point3d import Point3d
+        from kittycad.models.point3d import Point3d
+        from kittycad.models.point3d import Point3d
         from kittycad.models.output_format3d import OutputFormat3d
-        from kittycad.models.input_format3d import OptionParasolid
+        from kittycad.models.input_format3d import OptionCatia
         from kittycad.models.system import System
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
@@ -5913,7 +5923,7 @@ class FileAPI:
             client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
             result: FileConversion = client.file.create_file_conversion_options(body=ConversionParams(
-                output_format=OutputFormat3d(OptionStl(
+                output_format=OutputFormat3d(OptionStep(
                 coords=System(
                 forward=AxisDirectionPair(
                 axis=Axis.Y,
@@ -5924,13 +5934,31 @@ class FileAPI:
                 direction=Direction.POSITIVE,
                 ),
                 ),
-                selection=Selection(OptionMeshByIndex(
-                index=10,
-                )),
-                storage=StlStorage.ASCII,
+                presentation=StepPresentation.COMPACT,
+                schema=StepSchema.AP203,
                 units=UnitLength.CM,
+                views={"<string>": NamedView(
+                baseline=Visibility.SHOW,
+                except_ids=[ModelingCmdId("00000000-0000-4000-8000-000000000001")],
+                projection=Projection(OptionOrthographic()),
+                target=Point3d(
+                x=3.14,
+                y=3.14,
+                z=3.14,
+                ),
+                up=Point3d(
+                x=3.14,
+                y=3.14,
+                z=3.14,
+                ),
+                vantage=Point3d(
+                x=3.14,
+                y=3.14,
+                z=3.14,
+                ),
+                )},
                 )),
-                src_format=InputFormat3d(OptionParasolid(
+                src_format=InputFormat3d(OptionCatia(
                 coords=System(
                 forward=AxisDirectionPair(
                 axis=Axis.Y,
@@ -6084,6 +6112,39 @@ class FileAPI:
 
         # Validate into a Pydantic model (works for BaseModel and RootModel)
         return FileDensity.model_validate(json_data, extra="ignore")
+
+    def create_file_dfm_feature_report(
+        self,
+        src_format: FileDfmFeatureReportFormat,
+        body: bytes,
+    ) -> FeatureReport:
+        """Upload a STEP or Rhino 3DM file containing a single B-rep solid. The engine imports the solid and returns its manufacturing feature report as JSON. Currently, only blind and through holes are reported. Lengths are in meters and angles are in radians. The request body can be up to 25 MB."""
+
+        url = "{}/file/dfm-feature-report".format(self.client.base_url)
+
+        if src_format is not None:
+            url = str(httpx.URL(url).copy_add_param("src_format", str(src_format)))
+
+        _client = self.client.get_http_client()
+
+        response = _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+            content=body,
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return FeatureReport.model_validate(json_data, extra="ignore")
 
     def create_file_mass(
         self,
@@ -6346,7 +6407,7 @@ class AsyncFileAPI:
         Examples:
         ```python
         from kittycad.models.conversion_params import ConversionParams
-        from kittycad.models.output_format3d import OptionStl
+        from kittycad.models.output_format3d import OptionStep
         from kittycad.models.system import System
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
@@ -6354,12 +6415,20 @@ class AsyncFileAPI:
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
         from kittycad.models.direction import Direction
-        from kittycad.models.selection import OptionMeshByIndex
-        from kittycad.models.selection import Selection
-        from kittycad.models.stl_storage import StlStorage
+        from kittycad.models.step_presentation import StepPresentation
+        from kittycad.models.step_schema import StepSchema
         from kittycad.models.unit_length import UnitLength
+        from kittycad.models.named_view import NamedView
+        from kittycad.models.visibility import Visibility
+        from kittycad.models.modeling_cmd_id import ModelingCmdId
+        from typing import List
+        from kittycad.models.projection import OptionOrthographic
+        from kittycad.models.projection import Projection
+        from kittycad.models.point3d import Point3d
+        from kittycad.models.point3d import Point3d
+        from kittycad.models.point3d import Point3d
         from kittycad.models.output_format3d import OutputFormat3d
-        from kittycad.models.input_format3d import OptionParasolid
+        from kittycad.models.input_format3d import OptionCatia
         from kittycad.models.system import System
         from kittycad.models.axis_direction_pair import AxisDirectionPair
         from kittycad.models.axis import Axis
@@ -6378,7 +6447,7 @@ class AsyncFileAPI:
             client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
 
             result: FileConversion = client.file.create_file_conversion_options(body=ConversionParams(
-                output_format=OutputFormat3d(OptionStl(
+                output_format=OutputFormat3d(OptionStep(
                 coords=System(
                 forward=AxisDirectionPair(
                 axis=Axis.Y,
@@ -6389,13 +6458,31 @@ class AsyncFileAPI:
                 direction=Direction.POSITIVE,
                 ),
                 ),
-                selection=Selection(OptionMeshByIndex(
-                index=10,
-                )),
-                storage=StlStorage.ASCII,
+                presentation=StepPresentation.COMPACT,
+                schema=StepSchema.AP203,
                 units=UnitLength.CM,
+                views={"<string>": NamedView(
+                baseline=Visibility.SHOW,
+                except_ids=[ModelingCmdId("00000000-0000-4000-8000-000000000001")],
+                projection=Projection(OptionOrthographic()),
+                target=Point3d(
+                x=3.14,
+                y=3.14,
+                z=3.14,
+                ),
+                up=Point3d(
+                x=3.14,
+                y=3.14,
+                z=3.14,
+                ),
+                vantage=Point3d(
+                x=3.14,
+                y=3.14,
+                z=3.14,
+                ),
+                )},
                 )),
-                src_format=InputFormat3d(OptionParasolid(
+                src_format=InputFormat3d(OptionCatia(
                 coords=System(
                 forward=AxisDirectionPair(
                 axis=Axis.Y,
@@ -6549,6 +6636,39 @@ class AsyncFileAPI:
 
         # Validate into a Pydantic model (works for BaseModel and RootModel)
         return FileDensity.model_validate(json_data, extra="ignore")
+
+    async def create_file_dfm_feature_report(
+        self,
+        src_format: FileDfmFeatureReportFormat,
+        body: bytes,
+    ) -> FeatureReport:
+        """Upload a STEP or Rhino 3DM file containing a single B-rep solid. The engine imports the solid and returns its manufacturing feature report as JSON. Currently, only blind and through holes are reported. Lengths are in meters and angles are in radians. The request body can be up to 25 MB."""
+
+        url = "{}/file/dfm-feature-report".format(self.client.base_url)
+
+        if src_format is not None:
+            url = str(httpx.URL(url).copy_add_param("src_format", str(src_format)))
+
+        _client = self.client.get_http_client()
+
+        response = await _client.post(
+            url=url,
+            headers=self.client.get_headers(),
+            content=body,
+        )
+
+        if not response.is_success:
+            from kittycad.response_helpers import raise_for_status
+
+            raise_for_status(response)
+
+        if not response.content:
+            return None  # type: ignore
+
+        json_data = response.json()
+
+        # Validate into a Pydantic model (works for BaseModel and RootModel)
+        return FeatureReport.model_validate(json_data, extra="ignore")
 
     async def create_file_mass(
         self,

@@ -44,6 +44,7 @@ from kittycad.models import (
     FactoryJobResponse,
     FactoryQuoteAcceptance,
     FactoryQuoteDetail,
+    FeatureReport,
     FileBoundingBox,
     FileCenterOfMass,
     FileConversion,
@@ -120,7 +121,6 @@ from kittycad.models.api_token_uuid import ApiTokenUuid
 from kittycad.models.artifact_upload_spec import ArtifactUploadSpec
 from kittycad.models.axis import Axis
 from kittycad.models.axis_direction_pair import AxisDirectionPair
-from kittycad.models.base64data import Base64Data
 from kittycad.models.billing_info import BillingInfo
 from kittycad.models.bundle_approval import BundleApproval
 from kittycad.models.bundle_quote_request import BundleQuoteRequest
@@ -156,42 +156,46 @@ from kittycad.models.execution_log_stream import ExecutionLogStream
 from kittycad.models.factory_intake_form import FactoryIntakeForm
 from kittycad.models.factory_payment_authorization import FactoryPaymentAuthorization
 from kittycad.models.factory_revision_form import FactoryRevisionForm
+from kittycad.models.file_dfm_feature_report_format import FileDfmFeatureReportFormat
 from kittycad.models.file_export_format import FileExportFormat
 from kittycad.models.file_import_format import FileImportFormat
 from kittycad.models.id_sort_mode import IdSortMode
-from kittycad.models.idp_metadata_source import (
-    IdpMetadataSource,
-    OptionBase64EncodedXml,
-    OptionUrl,
-)
-from kittycad.models.input_format3d import InputFormat3d, OptionParasolid
+from kittycad.models.idp_metadata_source import IdpMetadataSource, OptionUrl
+from kittycad.models.input_format3d import InputFormat3d, OptionCatia
 from kittycad.models.kcl_code_completion_params import KclCodeCompletionParams
 from kittycad.models.kcl_code_completion_request import KclCodeCompletionRequest
+from kittycad.models.kcl_migration_request import KclMigrationRequest
+from kittycad.models.kcl_migration_target import KclMigrationTarget
 from kittycad.models.kcl_project_library_source import KclProjectLibrarySource
 from kittycad.models.kcl_project_share_link_access_mode import (
     KclProjectShareLinkAccessMode,
 )
 from kittycad.models.kcl_version import KclVersion
 from kittycad.models.lenient_url import LenientUrl
-from kittycad.models.ml_copilot_client_command import MlCopilotClientCommand
-from kittycad.models.ml_copilot_client_message import (
-    OptionFetchAttachments,
-    OptionUpdateClientCommandSchema,
+from kittycad.models.ml_copilot_client_message import OptionMigrateKcl, OptionSystem
+from kittycad.models.ml_copilot_project_snapshot_metadata import (
+    MlCopilotProjectSnapshotMetadata,
 )
 from kittycad.models.ml_copilot_replay_attachment_mode import (
     MlCopilotReplayAttachmentMode,
 )
+from kittycad.models.ml_copilot_system_command import MlCopilotSystemCommand
 from kittycad.models.ml_feedback import MlFeedback
+from kittycad.models.modeling_cmd import ModelingCmd, OptionSetSelectionType
+from kittycad.models.modeling_cmd_id import ModelingCmdId
+from kittycad.models.named_view import NamedView
 from kittycad.models.o_auth2_app_grant_type import OAuth2AppGrantType
 from kittycad.models.org_dataset_source import OrgDatasetSource
 from kittycad.models.org_details import OrgDetails
-from kittycad.models.output_format3d import OptionStl, OutputFormat3d
+from kittycad.models.output_format3d import OptionStep, OutputFormat3d
+from kittycad.models.point3d import Point3d
 from kittycad.models.post_effect_type import PostEffectType
 from kittycad.models.privacy_settings import PrivacySettings
 from kittycad.models.project_access_scope import ProjectAccessScope
 from kittycad.models.project_archive_format import ProjectArchiveFormat
 from kittycad.models.project_library_scope import ProjectLibraryScope
 from kittycad.models.project_semantic_search_request import ProjectSemanticSearchRequest
+from kittycad.models.projection import OptionOrthographic, Projection
 from kittycad.models.public_email_marketing_consent_request import (
     PublicEmailMarketingConsentRequest,
 )
@@ -200,15 +204,14 @@ from kittycad.models.public_mailing_list_membership_request import (
 )
 from kittycad.models.rename_project_library_request import RenameProjectLibraryRequest
 from kittycad.models.repurchase_approval import RepurchaseApproval
-from kittycad.models.rtc_sdp_type import RtcSdpType
-from kittycad.models.rtc_session_description import RtcSessionDescription
 from kittycad.models.sales_inquiry_type import SalesInquiryType
 from kittycad.models.saml_identity_provider_create import SamlIdentityProviderCreate
-from kittycad.models.selection import OptionMeshByIndex, Selection
+from kittycad.models.scene_selection_type import SceneSelectionType
 from kittycad.models.service_account_uuid import ServiceAccountUuid
 from kittycad.models.session_uuid import SessionUuid
 from kittycad.models.simulation_permission import SimulationPermission
-from kittycad.models.stl_storage import StlStorage
+from kittycad.models.step_presentation import StepPresentation
+from kittycad.models.step_schema import StepSchema
 from kittycad.models.storage_provider import StorageProvider
 from kittycad.models.support_inquiry_type import SupportInquiryType
 from kittycad.models.system import System
@@ -238,7 +241,8 @@ from kittycad.models.update_user import UpdateUser
 from kittycad.models.user_identifier import UserIdentifier
 from kittycad.models.user_org_role import UserOrgRole
 from kittycad.models.uuid import Uuid
-from kittycad.models.web_socket_request import OptionSdpOffer
+from kittycad.models.visibility import Visibility
+from kittycad.models.web_socket_request import OptionModelingCmdReq
 from kittycad.models.website_sales_form import WebsiteSalesForm
 from kittycad.models.website_support_form import WebsiteSupportForm
 from kittycad.models.zoo_product_subscriptions_org_request import (
@@ -908,7 +912,7 @@ def test_create_file_conversion_options():
     result: FileConversion = client.file.create_file_conversion_options(
         body=ConversionParams(
             output_format=OutputFormat3d(
-                OptionStl(
+                OptionStep(
                     coords=System(
                         forward=AxisDirectionPair(
                             axis=Axis.Y,
@@ -919,17 +923,37 @@ def test_create_file_conversion_options():
                             direction=Direction.POSITIVE,
                         ),
                     ),
-                    selection=Selection(
-                        OptionMeshByIndex(
-                            index=10,
-                        )
-                    ),
-                    storage=StlStorage.ASCII,
+                    presentation=StepPresentation.COMPACT,
+                    schema=StepSchema.AP203,
                     units=UnitLength.CM,
+                    views={
+                        "<string>": NamedView(
+                            baseline=Visibility.SHOW,
+                            except_ids=[
+                                ModelingCmdId("00000000-0000-4000-8000-000000000001")
+                            ],
+                            projection=Projection(OptionOrthographic()),
+                            target=Point3d(
+                                x=3.14,
+                                y=3.14,
+                                z=3.14,
+                            ),
+                            up=Point3d(
+                                x=3.14,
+                                y=3.14,
+                                z=3.14,
+                            ),
+                            vantage=Point3d(
+                                x=3.14,
+                                y=3.14,
+                                z=3.14,
+                            ),
+                        )
+                    },
                 )
             ),
             src_format=InputFormat3d(
-                OptionParasolid(
+                OptionCatia(
                     coords=System(
                         forward=AxisDirectionPair(
                             axis=Axis.Y,
@@ -964,7 +988,7 @@ async def test_create_file_conversion_options_async():
     result: FileConversion = await client.file.create_file_conversion_options(
         body=ConversionParams(
             output_format=OutputFormat3d(
-                OptionStl(
+                OptionStep(
                     coords=System(
                         forward=AxisDirectionPair(
                             axis=Axis.Y,
@@ -975,17 +999,37 @@ async def test_create_file_conversion_options_async():
                             direction=Direction.POSITIVE,
                         ),
                     ),
-                    selection=Selection(
-                        OptionMeshByIndex(
-                            index=10,
-                        )
-                    ),
-                    storage=StlStorage.ASCII,
+                    presentation=StepPresentation.COMPACT,
+                    schema=StepSchema.AP203,
                     units=UnitLength.CM,
+                    views={
+                        "<string>": NamedView(
+                            baseline=Visibility.SHOW,
+                            except_ids=[
+                                ModelingCmdId("00000000-0000-4000-8000-000000000001")
+                            ],
+                            projection=Projection(OptionOrthographic()),
+                            target=Point3d(
+                                x=3.14,
+                                y=3.14,
+                                z=3.14,
+                            ),
+                            up=Point3d(
+                                x=3.14,
+                                y=3.14,
+                                z=3.14,
+                            ),
+                            vantage=Point3d(
+                                x=3.14,
+                                y=3.14,
+                                z=3.14,
+                            ),
+                        )
+                    },
                 )
             ),
             src_format=InputFormat3d(
-                OptionParasolid(
+                OptionCatia(
                     coords=System(
                         forward=AxisDirectionPair(
                             axis=Axis.Y,
@@ -1064,6 +1108,30 @@ async def test_create_file_density_async():
         material_mass_unit=UnitMass.G,
         output_unit=UnitDensity.LB_FT3,
         body=bytes("some bytes", "utf-8"),
+    )
+
+
+@pytest.mark.skip
+def test_create_file_dfm_feature_report():
+    client = KittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+    result: FeatureReport = client.file.create_file_dfm_feature_report(
+        src_format=FileDfmFeatureReportFormat.STEP, body=bytes("some bytes", "utf-8")
+    )
+
+    body: FeatureReport = result
+    print(body)
+
+
+# OR run async
+@pytest.mark.asyncio
+@pytest.mark.skip
+async def test_create_file_dfm_feature_report_async():
+
+    client = AsyncKittyCAD()  # Uses KITTYCAD_API_TOKEN environment variable
+
+    result: FeatureReport = await client.file.create_file_dfm_feature_report(
+        src_format=FileDfmFeatureReportFormat.STEP, body=bytes("some bytes", "utf-8")
     )
 
 
@@ -3355,8 +3423,8 @@ def test_create_org_saml_idp():
         body=SamlIdentityProviderCreate(
             idp_entity_id="<string>",
             idp_metadata_source=IdpMetadataSource(
-                OptionBase64EncodedXml(
-                    data=Base64Data(b"<bytes>"),
+                OptionUrl(
+                    url="<string>",
                 )
             ),
             technical_contact_email="<string>",
@@ -3378,8 +3446,8 @@ async def test_create_org_saml_idp_async():
         body=SamlIdentityProviderCreate(
             idp_entity_id="<string>",
             idp_metadata_source=IdpMetadataSource(
-                OptionBase64EncodedXml(
-                    data=Base64Data(b"<bytes>"),
+                OptionUrl(
+                    url="<string>",
                 )
             ),
             technical_contact_email="<string>",
@@ -7429,11 +7497,18 @@ def test_ml_copilot_ws():
         # Send a message.
         websocket.send(
             MlCopilotClientMessage(
-                OptionFetchAttachments(
-                    indices=[10],
-                    prompt_id=Uuid("00000000-0000-4000-8000-000000000001"),
-                    seq=10,
-                    supports_attachments_error=False,
+                OptionMigrateKcl(
+                    request=KclMigrationRequest(
+                        allow_preview=False,
+                        current_files={"<string>": b"<bytes>"},
+                        entrypoint="<string>",
+                        project_snapshot=MlCopilotProjectSnapshotMetadata(
+                            project_id="<string>",
+                            snapshot_id="<string>",
+                        ),
+                        request_id=Uuid("00000000-0000-4000-8000-000000000001"),
+                        target=KclMigrationTarget.VAL_3_0_PREVIEW,
+                    ),
                 )
             )
         )
@@ -7479,17 +7554,8 @@ def test_ml_reasoning_ws():
         # Send a message.
         websocket.send(
             MlCopilotClientMessage(
-                OptionUpdateClientCommandSchema(
-                    commands=[
-                        MlCopilotClientCommand(
-                            description="<string>",
-                            id="<string>",
-                            input_schema={},
-                            title="<string>",
-                        )
-                    ],
-                    protocol_version=10,
-                    revision=10,
+                OptionSystem(
+                    command=MlCopilotSystemCommand.NEW,
                 )
             )
         )
@@ -7543,11 +7609,13 @@ def test_modeling_commands_ws():
         # Send a message.
         websocket.send(
             WebSocketRequest(
-                OptionSdpOffer(
-                    offer=RtcSessionDescription(
-                        sdp="<string>",
-                        type=RtcSdpType.UNSPECIFIED,
+                OptionModelingCmdReq(
+                    cmd=ModelingCmd(
+                        OptionSetSelectionType(
+                            selection_type=SceneSelectionType.REPLACE,
+                        )
                     ),
+                    cmd_id=ModelingCmdId("00000000-0000-4000-8000-000000000001"),
                 )
             )
         )

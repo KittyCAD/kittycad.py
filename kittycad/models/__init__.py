@@ -86,6 +86,7 @@ from .boolean_imprint import BooleanImprint
 from .boolean_intersection import BooleanIntersection
 from .boolean_subtract import BooleanSubtract
 from .boolean_union import BooleanUnion
+from .bottom import Bottom
 from .bounding_box import BoundingBox
 from .bundle_approval import BundleApproval
 from .bundle_checkout import BundleCheckout
@@ -254,6 +255,7 @@ from .face_get_center import FaceGetCenter
 from .face_get_gradient import FaceGetGradient
 from .face_get_position import FaceGetPosition
 from .face_is_planar import FaceIsPlanar
+from .face_map import FaceMap
 from .factory_customer_catalog_option import FactoryCustomerCatalogOption
 from .factory_customer_catalog_option_results_page import (
     FactoryCustomerCatalogOptionResultsPage,
@@ -286,10 +288,14 @@ from .factory_supporting_file_request import FactorySupportingFileRequest
 from .failure_web_socket_response import FailureWebSocketResponse
 from .fbx_storage import FbxStorage
 from .feature import Feature
+from .feature_report import FeatureReport
+from .feature_report_command_response import FeatureReportCommandResponse
+from .features import Features
 from .file_bounding_box import FileBoundingBox
 from .file_center_of_mass import FileCenterOfMass
 from .file_conversion import FileConversion
 from .file_density import FileDensity
+from .file_dfm_feature_report_format import FileDfmFeatureReportFormat
 from .file_export_format import FileExportFormat
 from .file_import_format import FileImportFormat
 from .file_mass import FileMass
@@ -309,6 +315,8 @@ from .handle_mouse_drag_start import HandleMouseDragStart
 from .hidden_state import HiddenState
 from .highlight_set_entities import HighlightSetEntities
 from .highlight_set_entity import HighlightSetEntity
+from .hole import Hole
+from .hole_section import HoleSection
 from .ice_server import IceServer
 from .id_sort_mode import IdSortMode
 from .idp_metadata_source import IdpMetadataSource
@@ -414,6 +422,7 @@ from .object_visible import ObjectVisible
 from .offset_surface import OffsetSurface
 from .ok_modeling_cmd_response import OkModelingCmdResponse
 from .ok_web_socket_response_data import OkWebSocketResponseData
+from .opening import Opening
 from .opposite_for_angle import OppositeForAngle
 from .opposite_for_length_unit import OppositeForLengthUnit
 from .org import Org

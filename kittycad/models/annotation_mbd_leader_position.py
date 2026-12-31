@@ -71,6 +71,12 @@ class CutDepthFrom(KittyCadBaseModel):
         return {"cut_depth_from": payload}
 
 
+class AngleFrom(KittyCadBaseModel):
+    """Measures the Angle dimension from the given \"from\" face Currently requires both faces to be planar and non-parallel Note use a negative Y offset within the AnnotationBasicDimension to request an exterior angle measurement, otherwise the interior angle is measured."""
+
+    angle_from: Dict[str, Any]
+
+
 class Auto(KittyCadBaseModel):
     """Used in dimension measurements for the to_entity_leader_pos field. Automatically determines which type of leader position to use. If the entity is planar and this is a to_entity_leader_pos dimension field, then StepFrom is used. If the entity is circular or cylindrical, Centroid is used. If the entity is a linear edge NormalizedPos { 0.5, N/A } is used If no other cases apply, then NormalizedPos { 0.5, 0.5 } is used"""
 
@@ -83,6 +89,7 @@ AnnotationMbdLeaderPosition = RootModel[
         Centroid,
         StepFrom,
         CutDepthFrom,
+        AngleFrom,
         Auto,
     ]
 ]
