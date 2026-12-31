@@ -82,6 +82,7 @@ from ..models.face_get_center import FaceGetCenter
 from ..models.face_get_gradient import FaceGetGradient
 from ..models.face_get_position import FaceGetPosition
 from ..models.face_is_planar import FaceIsPlanar
+from ..models.feature_report_command_response import FeatureReportCommandResponse
 from ..models.get_entity_type import GetEntityType
 from ..models.get_num_objects import GetNumObjects
 from ..models.get_sketch_mode_plane import GetSketchModePlane
@@ -1566,6 +1567,14 @@ class OptionBoundingBox(KittyCadBaseModel):
     type: Literal["bounding_box"] = "bounding_box"
 
 
+class OptionFeatureReport(KittyCadBaseModel):
+    """"""
+
+    data: FeatureReportCommandResponse
+
+    type: Literal["feature_report"] = "feature_report"
+
+
 class OptionOffsetSurface(KittyCadBaseModel):
     """"""
 
@@ -1820,6 +1829,7 @@ OkModelingCmdResponse = RootModel[
             OptionRegionGetQueryPoint,
             OptionSelectRegionFromPoint,
             OptionBoundingBox,
+            OptionFeatureReport,
             OptionOffsetSurface,
             OptionBeginExecution,
             OptionEndExecution,

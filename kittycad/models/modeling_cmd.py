@@ -1918,6 +1918,14 @@ class OptionBoundingBox(KittyCadBaseModel):
     type: Literal["bounding_box"] = "bounding_box"
 
 
+class OptionFeatureReport(KittyCadBaseModel):
+    """Analyze manufacturing features of a solid in the current scene."""
+
+    object_id: Uuid
+
+    type: Literal["feature_report"] = "feature_report"
+
+
 class OptionOffsetSurface(KittyCadBaseModel):
     """Offset a surface by a given distance."""
 
@@ -2180,6 +2188,7 @@ ModelingCmd = RootModel[
             OptionRegionGetQueryPoint,
             OptionSelectRegionFromPoint,
             OptionBoundingBox,
+            OptionFeatureReport,
             OptionOffsetSurface,
             OptionBeginExecution,
             OptionEndExecution,

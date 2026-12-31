@@ -507,6 +507,8 @@ class ZookeeperOpenAiResponseCheckpoint(KittyCadBaseModel):
 
     API persists this on the active prompt and includes the latest completed checkpoint only in replay sent to the text-to-CAD backend. It is never forwarded to browser clients."""
 
+    instruction_prefix_fingerprint: Optional[str] = None
+
     response_id: str
 
     @model_validator(mode="before")
