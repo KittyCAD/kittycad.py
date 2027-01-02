@@ -1180,11 +1180,11 @@ wheels = [
 
 [[package]]
 name = "phonenumbers"
-version = "9.0.45"
+version = "9.0.46"
 source = { registry = "https://pypi.org/simple/" }
-sdist = { url = "https://files.pythonhosted.org/packages/94/92/a6abb78a4dc88b5d25d5f98876b0fd703c551d639060e8a2662942081c6e/phonenumbers-9.0.45.tar.gz", hash = "sha256:965de6fdf10f5f6f2278154ad461713204f75e197f9fa8244710c52808a48794", size = 2315914, upload-time = "2026-12-04T11:24:15.651Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9a/62/cd8ba4905e5432ceea95b997cfeec878b8899d1f82c65ae72f9ef229c358/phonenumbers-9.0.46.tar.gz", hash = "sha256:8d06606ae07b942d7b0824f22ca07e42e434ab13d3fc72a2ae7f4f577c4f0dfb", size = 2227626, upload-time = "2026-12-21T11:42:04.396Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/92/f4/a5e4b654e532aeeb559f75d1a48b42c13e7aba211895b60751f30176bcdb/phonenumbers-9.0.45-py2.py3-none-any.whl", hash = "sha256:2bfce602d4256317daedaf54749d09c37dca6013f2d35b6c640b763206f93b80", size = 2596396, upload-time = "2026-12-04T11:24:12.584Z" },
+    { url = "https://files.pythonhosted.org/packages/28/3a/77a13bee1669b218842e2ec49f1e8c13fc35585863d7faf39f78645fc726/phonenumbers-9.0.46-py2.py3-none-any.whl", hash = "sha256:d136471fcdcffcb335afe2707fbb741cc6e607186ca0e067922714a4ff352b83", size = 2498927, upload-time = "2026-12-21T11:42:02.831Z" },
 ]
 
 [[package]]
